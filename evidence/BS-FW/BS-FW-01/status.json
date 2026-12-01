@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 5,
+  "sequence": 6,
   "state": "submitted",
-  "recorded_at": "2026-12-01T08:15:08Z",
+  "recorded_at": "2026-12-01T09:50:00Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -23,24 +23,30 @@
     "Library: three exact-name source PDFs, SHA-256 matched (no private IDs)",
     "User-uploaded YTM32B1LE0 SDK 1.5.0 and four manuals; SHA-256 in sdk-intake-review.md",
     "User-uploaded Gpio_Interrupt_Demo.zip; hash in keil-reference-review.md",
-    "Owner: use Keil and own code organization; vendor resources only as necessary"
+    "Owner: use Keil and own code organization; vendor resources only as necessary",
+    "Project-AI-Sys@7b51a301a21c8d547e7d07f2a9c7f34d22cea49b (review only, not adopted)",
+    "main@4a04b7969f619ed84bc68bd729f9f73c5462d1c7 (README-only tree)",
+    "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:docs/DESIGN.md"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
     "evidence/BS-FW/BS-FW-01/target-input-recovery.md",
     "evidence/BS-FW/BS-FW-01/sdk-intake-review.md",
-    "evidence/BS-FW/BS-FW-01/keil-reference-review.md"
+    "evidence/BS-FW/BS-FW-01/keil-reference-review.md",
+    "evidence/BS-FW/BS-FW-01/keil-startup-design.md"
   ],
-  "summary": "已实际检查用户提供的 GPIO Keil 示例、历史编译日志及 SDK 文件一致性；明确负责人要求：只复用必要厂商技术资源，自研 ASW/BSW 与运行时。目标工程具备真实参考；未建立新产品工程或编译。",
-  "next": "BS-MGR 回读，协调新工程实施授权及实际板型；BS-FW 按自有架构建立 Keil 最小目标工程（授权后）。",
+  "summary": "已复核新框架候选及现行 Skills/质量规范，重新读取两 ZIP，完成 SDK 原生与 YCT 生成启动链对照、IRQ/OSIF/pTMR 真实源码审查、最小 Keil 实施工作包与本地验证方案；main 树仅 README。建议优先评估 SDK 原生完整启动/链接组合，尚未批准或构建。",
+  "next": "BS-MGR 回读，处理框架更新、YCT旧路径与自主Keil要求的规范差异，收敛重要设计并明确新工程分支及W0实施授权；取得授权后建立最小目标工程，本地Keil构建。",
   "blockers": [
-    "SDK、Keil 示例及历史 MDK/AC6/DFP 证据已获得；实际开发板/MCU 封装、当前工具链及调试器仍待确认。",
+    "#6 当前仍仅研究；需 BS-MGR 明确 W0 实施分支/写入路径与范围，不自行授权。",
+    "真实开发板/当前 MDK、AC6、DFP、调试器以及纳入 SDK 文件许可仍待核验；本容器无 Keil。",
     "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
-    "未授权产品代码或设备操作；真实制动功率禁止。"
+    "真实制动功率禁止。"
   ],
   "decision_requests": [
-    "D-FW-01：ASW/BSW 与协作式调度候选（以时序证据为条件）",
-    "D-FW-02：新工程与 Git/目录组织",
-    "D-FW-03：逻辑请求、许可、反馈的正式系统安全接口"
+    "D-FW-01：ASW/BSW，协作调度以时序证据验收",
+    "D-FW-02：自主 Keil 工程，优先 SDK 原生配套启动/链接候选；与历史规范冲突、干净分支和实施授权由 BS-MGR 收敛",
+    "D-FW-03：逻辑请求、许可、反馈正式安全接口",
+    "建议 BS-MGR 评估 Project-AI-Sys 新候选 ref 及本地衔接，不静默升级"
   ]
 }

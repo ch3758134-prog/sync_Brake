@@ -1,0 +1,24 @@
+# BS-FW-01｜Keil 新工程启动路径与最小实施工作包研究
+2026-12-01T09:50:00Z，epoch 1/revision 2。候选设计及实施建议，不是正式架构批准或产品代码。关联既有 sdk-intake-review.md、keil-reference-review.md，不重复原件登记。
+## 1. 本轮实际 Skill 应用及框架更新
+正式框架仍为 436900b4c9d016d571db5948020096f4554d8537。实际重读 project-context、embedded-engineering、system-research、system-design、engineering-decision、delivery-engineering、quality-review、knowledge-management、project-progression 及 core/AGENTS/GOVERNANCE/KNOWLEDGE/OPERATING；在本轮以真实代码依赖分析、候选方案比较、最小功能实施、验收与变更授权落实方法。新候选 Project-AI-Sys@7b51a301a21c8d547e7d07f2a9c7f34d22cea49b 与当前版本比较有 23 文件变化，含本地工作台 V0.2、交互触发、能力复审报告；阅读新版 AGENTS、能力目录、STATUS、ENVIRONMENT、WORK、工作台使用/验证、embedded-capability-review。专业复审仍是研究，不是新嵌入式 Skill 已实施；未运行或安装外部 Skill/脚本，未做 A/B 评价。建议 BS-MGR 评估固定 ref 增量升级并落实本地衔接；未擅自替换正式 ref。保持项目 BS-SW-STD-001 V1.0（原文和 APPROVAL 已重读）质量要求。该规范的强制 YCT 路径与负责人明确的自主 Keil 组织要求存在具体冲突：建议只修订工具生成路径及目录契约，不废止 C11、接口、并发、供应商控制、静态分析和质量要求。重要设计由负责人确认、管理者整合。
+## 2. 真实原件再检查
+两 ZIP 重新使用 Python zipfile.testzip，均返回 None；SHA-256 与此前登记一致。解析 Demo uvprojx：目标 YTM32B1LE05、AC6、Microlib、DFP 1.4.0、scatter ../board/yt_linker.scf；工程 CPU CLOCK 12MHz 不是运行频率。以实际编译器选项和 MAP 验证，不能从 IDE 标志推断 C11 已启用。main@4a04b7969f619ed84bc68bd729f9f73c5462d1c7 递归树仅 README.md，满足本轮无历史软件资产检查，作为建议新分支起点。未创建分支。
+## 3. 两套完整启动契约的取舍
+|候选|真实源码依据|优缺点与验证|
+|---|---|---|
+|A：SDK 原生 Arm Compiler 启动/链接|platform/devices/YTM32B1LE0/startup/armc/YTM32B1LE0_startup_armc.S、startup/system_YTM32B1LE0.c、platform/devices/startup.c、linker/armc/YTM32B1LE0_flash.scf|启动/链接为独立版本化资源；保留 ECC、可写向量、SystemInit、Arm C 运行库入口，较少生成依赖；尚无此组合本轮 AC6 构建证据，必须核对链接对象名及 scatter 符号|
+|B：Demo 的 YCT 生成启动/链接|board/startup.S、RamInit0.S、RamInit1.c、RamInit2.c、vector.S、vector_table_copy.c、yt_linker.scf|已有该组合历史构建；手动 SRAM 初始化/数据搬移、固定地址及生成区段耦合，修改资源需要同步多份文件，直接跳 main 而非 __main；必须核对运行库语义与向量复制，不能因历史 Build PASS 直接当产品方案|
+推荐 A 作为第一个验证候选，若真实 AC6 构建出现契约不匹配，先调查原因；仅在确有依据时评估 B 整套契约，不混用。YCT 可作参考工具，不作为自有目录和日常构建的强制依赖。以下源码行号按上传 ZIP 内文本计数，供合法原件持有者复核，不复制源码。
+- A 的 Reset_Handler（152–245）屏蔽中断、初始化 vector SRAM/SafLib/SRAM ECC、装载 MSP、SystemInit、init_data_bss、恢复 IRQ、跳 __main；启动汇编 38–83 的 Image$$ 符号与 scatter 的 VECTOR_ROM/RAM、RW_m_data、SAFLIB_RAM、ARM_LIB_STACK/HEAP 配对。SDK startup.c 190–197 完成向量复制后设置 VTOR；数据/BSS 由 ARM 运行库负责。需检查 NMI/HardFault、初始化前中断和复位路径，不删除 ECC、不启用 START_NO_ECC_INIT 作为便捷选项。确认链接后向量区及 RAM 区段真实大小、对齐、入口、堆栈和 DFlash 不重叠。
+- B 的 Reset_Handler（28–76）调用 RamInit0、设置栈、RamInit1、VectorTableCopy、SystemInit、RamInit2、恢复 IRQ 后 main；RamInit0.S 固定范围随生成配置，RamInit1.c 按 scatter Image/Load 符号手工复制和清零。vector_table_copy.c 22–33 在复制前先设 VTOR，虽普通 IRQ 屏蔽，仍需核对不可屏蔽异常窗口。两路径不互换链接文件。
+- interrupt_manager.c 50–83：INT_SYS_InstallHandler 直接写当前 VTOR 指向表，断言依构建宏。若后续使用该接口，必须保证 RAM 向量有效、IRQ 编号及调用权限、安装时未启用对应 IRQ；不能切到 Flash 向量仍调用动态注册。首个工程只保留唯一向量源，不引入动态注册机制作为额外框架。
+- system_YTM32B1LE0.c 39–60、71–73：SystemInit 条件性关 WDG，SystemCoreClockUpdate 空函数；header 30–48 提供默认宏。明确选项并验证真实时钟；首次工程若需调试期看门狗例外应明确仅非功率开发及退出条件，不能无声继承关狗或在中断无条件喂狗。实际 WDG 启动窗口及硬件供电方案待核实。
+## 4. 第一批实现的最小闭环（不预造空目录）
+W0（建议实施工作包）：目标 LE05 非功率候选、使用 Keil AC6。创建独立活跃固件分支（建议 firmware-next，从已核验 main SHA；最终由管理者决定）；新 uvprojx、scatter/启动与系统初始化的配套引用、真实最小 app 入口及版本标识、必要供应商源码、README/构建复现说明。只选择有直接编译/链接依赖的文件；保留 vendor 原层次及许可，自研部分按 src/asw、src/bsw、config、target/ytm32b1le0/keil 等职责与现有规范协调；实际目录随功能加入。无外设时不引入 UART/DMA、GPIO 测试、printf、OSIF 或 RTOS（最终依赖闭合检查后决定）；不定义真实制动输出 API。启动本身涉及厂商芯片特定行为，不能用空函数或 Host 替身代替。固定 SDK 1.5.0 原件 SHA，逐个纳入文件核对许可；如未核定再分发使用本地依赖路径，公开仓库仅存合法自研和依赖说明。实际 DFP/编译器/探针版本由本地采集，不要求用户再次提供已上传示例。
+W1：在 W0 实际构建和许可确认后，加入真实 Clock、Reset、IRQ、Timebase。pTMR 驱动源码 90–110 初始化读取 clock 并复位，151–185 通道配置可同时开 NVIC，故必须在启用前完成处理器安装、状态准备及 pending/外设标志处理。407–433 有独立中断标志读清 API；327–363 可读当前计数。建议用实际计数时间基准评价调度迟到，不把单比特 pending 当累计 tick 数；精度、溢出和调试停顿由实测确认。不先固定控制周期。
+W2：按真实引脚与通信使用者加入 GPIO/CAN 等驱动；E300002 影响 GPIO 标志，驱动需审查写寄存器与事件保留；仅用于非功率观测。DMA 暂不默认引入，后续以吞吐/时序证据决定，勘误 E010003 等必须进入配置审查。
+OSIF 预留依赖审查：osif_baremetal.c 64–98 实际独占 SysTick_Handler，CLOCK_SYS_GetFreq 后按 core_freq/1000u 设置 LOAD（需核对包含零计数的周期误差），141–153 每次 TimeDelay 更新配置再阻塞，166–175 GetMilliseconds 不做初始化。不能在关中断或 ISR 里依赖 tick 等待，也不能仅靠宏关闭 SysTick 就让时间函数正常工作。W0 不使用时不链接；引入有依赖的驱动时审查超时、初始化及实际时钟。候选 pTMR 独立业务时间基准，OSIF 只服务 SDK，避免两个所有者抢占 SysTick；不承诺绝对时序，待实测。
+## 5. 本地交付、验收与管理待决
+当前容器检查只有 clang，未找到 UV4 或 arm-none-eabi-gcc；本轮未编译。Keil 新工程的 Build PASS 必须由真实 Windows Keil/AC6 执行并回读命令、返回码、日志、AXF/HEX/MAP/依赖哈希；检查 Reset_Handler、vector、SP、RAM 初始化、堆栈占用、无未解析符号、无 semihosting 误依赖、零警告；启动、烧录、实板 GPIO/时序分别授权与记录。不要把旧 Demo 0 error/0 warning 当 W0 证据。MISRA 工具及合法规则仍待核验，不能声明合规。拟用 Git/GitHub Desktop 管本地工程、Codex 按授权执行文件和构建、Keil 为真实 IDE；新版工作台 V0.2 可读专项回执、关联本地目录，不自动 clone/build/回传实测。尚无活跃产品 ref，不拉历史固件；总管理有正式 ref 后再关联本地工程。
+需要 BS-MGR 处理的不是重复报告，而是依据已提交研究收敛 D-FW-01/02，确认 W0 的分支、路径、供应商许可和明确实施权限，核对用户已明确使用 Keil 和自主组织的要求。具体 D-FW-03 及实体功率始终保留独立安全准入。新框架候选升级由 BS-MGR 明确处理。当前只读源码与研究，未改正式规范、产品代码、设备、框架或管理 Issue。
