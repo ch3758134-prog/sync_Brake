@@ -1,0 +1,27 @@
+{
+  "schema": "project-ai-sys/worker-receipt/1",
+  "project": "BrakeSync",
+  "issue": 6,
+  "assignment": "BS-FW-01",
+  "worker": "BS-FW",
+  "epoch": 1,
+  "revision": 2,
+  "sequence": 1,
+  "state": "active",
+  "recorded_at": "2026-12-01T06:34:04Z",
+  "input_refs": [
+    "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
+    "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
+    "#3",
+    "#4",
+    "#5",
+    "#6"
+  ],
+  "artifacts": [],
+  "summary": "原 BS-FW 会话恢复，核对新版授权与独占成果分支；首轮架构研究已在本会话完成，正在转换为可回读的研究成果并补充具体场景。无代码、编译、烧录或设备操作。",
+  "next": "提交架构研究报告与新版要求的场景、接口、运行模型和验证证据条件。",
+  "blockers": [
+    "#5 尚无真实 MCU/SDK/工具链及实物核验结果。"
+  ],
+  "decision_requests": []
+}
