@@ -6,8 +6,8 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 1,
-  "state": "active",
+  "sequence": 2,
+  "state": "submitted",
   "recorded_at": "2026-12-01T06:34:04Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
@@ -15,13 +15,24 @@
     "#3",
     "#4",
     "#5",
-    "#6"
+    "#6",
+    "https://www.keil.arm.com/devices/ytmicro-ytm32b1le05/processors/",
+    "https://ytmicro.com/product-5.php",
+    "https://forum.ytmicro.com/topic/1122/yt-config-tool-2-7-6-release-note"
   ],
-  "artifacts": [],
-  "summary": "原 BS-FW 会话恢复，核对新版授权与独占成果分支；首轮架构研究已在本会话完成，正在转换为可回读的研究成果并补充具体场景。无代码、编译、烧录或设备操作。",
-  "next": "提交架构研究报告与新版要求的场景、接口、运行模型和验证证据条件。",
+  "artifacts": [
+    "evidence/BS-FW/BS-FW-01/architecture-research.md"
+  ],
+  "summary": "首轮研究已从会话转换为独占成果文档，补充 V1 场景、数据责任、运行模型/时序条件、目标工程、验证工作包；公共厂商资料复核。候选待 BS-MGR 审查；无代码与实物验证。",
+  "next": "BS-MGR 回读并协调重要架构决定；BS-FW 结合 #4/#5 后续证据独立深化目标工程、接口与时序研究。",
   "blockers": [
-    "#5 尚无真实 MCU/SDK/工具链及实物核验结果。"
+    "#5：实际料号/板 Rev、SDK/YCT/DFP/编译器/探针及许可未核验，阻塞具体目标工程和驱动。",
+    "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
+    "未授权产品代码或设备操作；真实制动功率禁止。"
   ],
-  "decision_requests": []
+  "decision_requests": [
+    "D-FW-01：ASW/BSW 与协作式调度候选（以时序证据为条件）",
+    "D-FW-02：新工程与 Git/目录组织",
+    "D-FW-03：逻辑请求、许可、反馈的正式系统安全接口"
+  ]
 }
