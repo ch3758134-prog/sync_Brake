@@ -1,0 +1,12 @@
+# BrakeSync 研发入口
+
+- 正式管理：ch3758134-prog/sync_Brake / management；本分支是唯一当前管理入口。
+- 框架：https://github.com/ch3758134-prog/Project-AI-Sys/tree/e65539763f1c2727380b0a96b35c12f1d937ecd1（固定 commit，不自动升级）。
+- 知识入口：[docs/INDEX.md](docs/INDEX.md)；[当前状态](docs/STATUS.md)。
+- 管理控制：[Issue #3](https://github.com/ch3758134-prog/sync_Brake/issues/3)；现任总管理 BS-MGR，epoch 1。
+- 项目领域：embedded、automotive electronics、system design、mobile。
+- 工程：产品需求、版本路线已确定；软件研发从零开始，无有效软件资产。main 保持中性入口；firmware、firmware-keil-simple、app 为历史分支，不作为实施起点。新工程分支待设计与任务授权。
+- 当前授权：总管理可维护管理知识和组织任务；专项必须按当前 Issue 的范围工作。未经具体授权不修改产品代码，不合并/发布，不执行设备动作。EVB_NO_BRAKE_POWER；真实制动功率独立安全准入前严禁操作。公开仓库不上传受限资料。
+- 旧 ProjectControl、P0–P8 管理流程、旧任务授权全部退出；历史有效产品决定、安全和工程质量要求保留。
+
+开始任务先读固定框架 AGENTS、core、相关 Skill、本项目 INDEX、控制 Issue 和任务。以实际证据区分事实、要求、设计、实现、验证。重要技术设计与负责人共同决定，普通可逆研究/管理判断主动推进。不得把旧源码当新项目资产或以管理文件数量当成果。写入前核对授权及 HEAD；正式发布由人确认。
