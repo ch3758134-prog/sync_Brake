@@ -1,0 +1,12 @@
+#ifndef BRAKESYNC_TEST_CONFIG_H
+#define BRAKESYNC_TEST_CONFIG_H
+/* 开发板测试模式：仅需修改 BRAKESYNC_TEST_MODE 一处。
+ * 当前无任何真实制动功率输出。
+ */
+#define BRAKESYNC_TEST_GPIO      (1U)
+#define BRAKESYNC_TEST_TIMEBASE  (2U)
+#define BRAKESYNC_TEST_UART1     (3U)
+
+#define BRAKESYNC_TEST_MODE      BRAKESYNC_TEST_GPIO
+
+#endif /* BRAKESYNC_TEST_CONFIG_H */
