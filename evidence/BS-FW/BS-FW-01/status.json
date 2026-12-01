@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 3,
+  "sequence": 4,
   "state": "submitted",
-  "recorded_at": "2026-12-01T07:06:18Z",
+  "recorded_at": "2026-12-01T07:42:12Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -20,16 +20,18 @@
     "https://ytmicro.com/product-5.php",
     "https://forum.ytmicro.com/topic/1122/yt-config-tool-2-7-6-release-note",
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:assets/hardware/README.md",
-    "Library: three exact-name source PDFs, SHA-256 matched (no private IDs)"
+    "Library: three exact-name source PDFs, SHA-256 matched (no private IDs)",
+    "User-uploaded YTM32B1LE0 SDK 1.5.0 and four manuals; SHA-256 in sdk-intake-review.md"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
-    "evidence/BS-FW/BS-FW-01/target-input-recovery.md"
+    "evidence/BS-FW/BS-FW-01/target-input-recovery.md",
+    "evidence/BS-FW/BS-FW-01/sdk-intake-review.md"
   ],
-  "summary": "新取得实际证据：从个人 Library 恢复云途 RevC 原理图、RevA 手册、BMA510 原件，三份 SHA-256 均与历史登记一致；补充目标工程最小输入门槛及 V1 非功率时序观测方案，供 BS-MGR/#5 直接读取。未审查 PDF 新电气细节、未确认实物、未构建。",
-  "next": "BS-MGR 回读本成果并更新 #5 正式事实；BS-FW 继续依据真实 MCU/SDK 进行源代码级目标工程审查，待共同决定和独立实施授权。",
+  "summary": "实际接收 SDK 1.5.0 和四份手册；ZIP CRC/内部版本/文件哈希核验，首次只读源码检查确认官方目标工程路径、SysTick/OSIF、默认 watchdog、链接模板、勘误审查重点。SDK 原件缺口解除；未编译或实板验证。",
+  "next": "BS-MGR 回读 #5 输入恢复及 #6 研究；确认真实板型/工具链和架构/新工程实施授权，BS-FW 深化实际启动/外设调用及勘误覆盖审查。",
   "blockers": [
-    "#5：三份历史原件已恢复及校验；实物料号/PCB Rev 与原件对应、合法 SDK/YCT/DFP/编译器/探针及许可仍未核验。WLT8016 未定位。",
+    "#5：SDK 1.5.0 及芯片资料已获得；真实实物料号/PCB Rev、安装工具链/DFP/探针及组件许可仍待核验；WLT8016 未定位。",
     "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
     "未授权产品代码或设备操作；真实制动功率禁止。"
   ],
