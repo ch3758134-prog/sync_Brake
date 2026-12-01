@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 4,
+  "sequence": 5,
   "state": "submitted",
-  "recorded_at": "2026-12-01T07:42:12Z",
+  "recorded_at": "2026-12-01T08:15:08Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -21,17 +21,20 @@
     "https://forum.ytmicro.com/topic/1122/yt-config-tool-2-7-6-release-note",
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:assets/hardware/README.md",
     "Library: three exact-name source PDFs, SHA-256 matched (no private IDs)",
-    "User-uploaded YTM32B1LE0 SDK 1.5.0 and four manuals; SHA-256 in sdk-intake-review.md"
+    "User-uploaded YTM32B1LE0 SDK 1.5.0 and four manuals; SHA-256 in sdk-intake-review.md",
+    "User-uploaded Gpio_Interrupt_Demo.zip; hash in keil-reference-review.md",
+    "Owner: use Keil and own code organization; vendor resources only as necessary"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
     "evidence/BS-FW/BS-FW-01/target-input-recovery.md",
-    "evidence/BS-FW/BS-FW-01/sdk-intake-review.md"
+    "evidence/BS-FW/BS-FW-01/sdk-intake-review.md",
+    "evidence/BS-FW/BS-FW-01/keil-reference-review.md"
   ],
-  "summary": "实际接收 SDK 1.5.0 和四份手册；ZIP CRC/内部版本/文件哈希核验，首次只读源码检查确认官方目标工程路径、SysTick/OSIF、默认 watchdog、链接模板、勘误审查重点。SDK 原件缺口解除；未编译或实板验证。",
-  "next": "BS-MGR 回读 #5 输入恢复及 #6 研究；确认真实板型/工具链和架构/新工程实施授权，BS-FW 深化实际启动/外设调用及勘误覆盖审查。",
+  "summary": "已实际检查用户提供的 GPIO Keil 示例、历史编译日志及 SDK 文件一致性；明确负责人要求：只复用必要厂商技术资源，自研 ASW/BSW 与运行时。目标工程具备真实参考；未建立新产品工程或编译。",
+  "next": "BS-MGR 回读，协调新工程实施授权及实际板型；BS-FW 按自有架构建立 Keil 最小目标工程（授权后）。",
   "blockers": [
-    "#5：SDK 1.5.0 及芯片资料已获得；真实实物料号/PCB Rev、安装工具链/DFP/探针及组件许可仍待核验；WLT8016 未定位。",
+    "SDK、Keil 示例及历史 MDK/AC6/DFP 证据已获得；实际开发板/MCU 封装、当前工具链及调试器仍待确认。",
     "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
     "未授权产品代码或设备操作；真实制动功率禁止。"
   ],
