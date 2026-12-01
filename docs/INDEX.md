@@ -8,4 +8,4 @@
 - [历史研究及证据入口](verification/INDEX.md)：原始设计、原始日志与证据边界。
 - [研发组织与任务](https://github.com/ch3758134-prog/sync_Brake/issues/3)；[Issue 列表](https://github.com/ch3758134-prog/sync_Brake/issues)；[PR](https://github.com/ch3758134-prog/sync_Brake/pulls)。
 
-通用研发框架固定于 [Project-AI-Sys](https://github.com/ch3758134-prog/Project-AI-Sys/tree/e65539763f1c2727380b0a96b35c12f1d937ecd1)。历史原文属于证据，不是旧管理授权。当前生效的产品要求以负责人决定及 SYSTEM/DESIGN 为准；尚未完成细节恢复时回查原文，不重复审批已确定需求。
+通用研发框架固定于 [Project-AI-Sys](https://github.com/ch3758134-prog/Project-AI-Sys/tree/436900b4c9d016d571db5948020096f4554d8537)。历史原文属于证据，不是旧管理授权。当前生效的产品要求以负责人决定及 SYSTEM/DESIGN 为准；尚未完成细节恢复时回查原文，不重复审批已确定需求。
