@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 16,
+  "sequence": 17,
   "state": "submitted",
-  "recorded_at": "2026-12-02T08:18:03.271Z",
+  "recorded_at": "2026-12-02T08:33:10.929Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -43,7 +43,9 @@
     "firmware@852a10a9f913db43d2b38d9981d30c12dd9cae27",
     "Owner-reported successful local Keil build with screenshot (2026-12-02); remote HEAD checked, local SHA unconfirmed",
     "Owner confirms YTM32B1LE0 EVB Q64 Rev.A and requests LED-based startup verification; owner handles flashing",
-    "Private EVB reference manual RM-YTM32B1LE0-Q64-EVB-REVA V1.0 sections 6–7, reread"
+    "Private EVB reference manual RM-YTM32B1LE0-Q64-EVB-REVA V1.0 sections 6–7, reread",
+    "Owner explicitly instructed implementation and owner-performed isolated EVB flashing/test",
+    "firmware@9bfbf899289a9c171515d564304c073991978f5d"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -59,13 +61,14 @@
     "evidence/BS-FW/BS-FW-01/sdk-publication-preparation.md",
     "evidence/BS-FW/BS-FW-01/sdk-github-delivery.md",
     "evidence/BS-FW/BS-FW-01/w0-user-keil-build.md",
-    "evidence/BS-FW/BS-FW-01/w0-evb-led-test-design.md"
+    "evidence/BS-FW/BS-FW-01/w0-evb-led-test-design.md",
+    "evidence/BS-FW/BS-FW-01/w0-evb-led-delivery.md"
   ],
-  "summary": "已核实 Rev.A 评估板手册用户 LED、跳线和有效电平；提出绿常亮/蓝心跳/红异常的 W0 非功率验证方案并核对 GPIO 与 SysTick 真实 SDK 源码。尚未实施。",
-  "next": "BS-MGR 同步负责人 LED 验证要求及 W0 测试实施范围；BS-FW 按独立 EVB 模块完成代码，用户负责烧录和现象反馈。",
+  "summary": "负责人直接批准的 EVB LED 启动验证已实现并提交 firmware@9bfbf899289a9c171515d564304c073991978f5d；10 C 单元独立 ARM Clang -Werror 检查通过，169 工程引用有效。待用户 Keil 实际构建和 LED 运行观察。",
+  "next": "负责人本地拉取、编译及隔离功率 EVB LED 实测；BS-MGR 同步本次直接指令并审查交付。",
   "blockers": [
-    "#6 revision 3 不含新增 GPIO/LED 测试实现及设备验证授权；当前仅设计。",
-    "现场 J14 跳线状态和具体构建/运行证据待核对；实际制动功率禁止。"
+    "本版本真实 Keil AC6 构建及评估板运行尚未验证。",
+    "总管理 #6 revision 3 尚未同步负责人本轮明确的 LED 测试实施指令；不扩大其他功能/设备授权，实际制动功率禁止。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
