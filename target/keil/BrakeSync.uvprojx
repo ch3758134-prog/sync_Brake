@@ -4,7 +4,7 @@
   <Header>### uVision Project, (C) Keil Software</Header>
   <Targets>
     <Target>
-      <TargetName>Base_LE05_NoPower</TargetName>
+      <TargetName>YTM32B1LE05</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
       <pCCUsed>6240000::V6.24::ARMCLANG</pCCUsed>
@@ -379,7 +379,7 @@
       </TargetOption>
       <Groups>
         <Group>
-          <GroupName>BrakeSync - Entry</GroupName>
+          <GroupName>src</GroupName>
           <Files>
             <File>
               <FileName>main.c</FileName>
@@ -389,7 +389,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>BrakeSync - BSW Board</GroupName>
+          <GroupName>src/bsw/board</GroupName>
           <Files>
             <File>
               <FileName>board_info.c</FileName>
@@ -404,7 +404,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Startup and Linker</GroupName>
+          <GroupName>startup</GroupName>
           <Files>
             <File>
               <FileName>YTM32B1LE0_flash.scf</FileName>
@@ -439,7 +439,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - CMSIS Core</GroupName>
+          <GroupName>CMSIS</GroupName>
           <Files>
             <File>
               <FileName>cachel1_armv7.h</FileName>
@@ -584,7 +584,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Device</GroupName>
+          <GroupName>device</GroupName>
           <Files>
             <File>
               <FileName>YTM32B1LE0.svd</FileName>
@@ -634,7 +634,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Clock</GroupName>
+          <GroupName>clock</GroupName>
           <Files>
             <File>
               <FileName>clock.h</FileName>
@@ -679,7 +679,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Interrupt</GroupName>
+          <GroupName>interrupt</GroupName>
           <Files>
             <File>
               <FileName>interrupt_manager.h</FileName>
@@ -694,7 +694,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Reset (RCU)</GroupName>
+          <GroupName>rcu</GroupName>
           <Files>
             <File>
               <FileName>rcu_driver.h</FileName>
@@ -714,7 +714,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - ACMP</GroupName>
+          <GroupName>acmp</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -757,7 +757,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - ADC</GroupName>
+          <GroupName>adc</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -795,7 +795,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - CRC</GroupName>
+          <GroupName>crc</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -838,7 +838,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - DIVSQRT</GroupName>
+          <GroupName>divsqrt</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -871,7 +871,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - DMA</GroupName>
+          <GroupName>dma</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -924,7 +924,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - EEPROM Emulation</GroupName>
+          <GroupName>ee_emulation</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -972,7 +972,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - EMU</GroupName>
+          <GroupName>emu</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1015,7 +1015,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - eTMR PWM and Capture</GroupName>
+          <GroupName>etmr</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1078,7 +1078,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - FEE</GroupName>
+          <GroupName>fee</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1131,7 +1131,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Flash</GroupName>
+          <GroupName>flash</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1169,7 +1169,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - CAN</GroupName>
+          <GroupName>flexcan</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1222,7 +1222,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - I2C</GroupName>
+          <GroupName>i2c</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1270,7 +1270,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - LIN</GroupName>
+          <GroupName>lin</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1313,7 +1313,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - lpTMR</GroupName>
+          <GroupName>lptmr</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1356,7 +1356,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - GPIO and PinMux</GroupName>
+          <GroupName>pins</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1404,7 +1404,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Power</GroupName>
+          <GroupName>power</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1447,7 +1447,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - pTMR</GroupName>
+          <GroupName>ptmr</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1485,7 +1485,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - RTC</GroupName>
+          <GroupName>rtc</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1533,7 +1533,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - SPI</GroupName>
+          <GroupName>spi</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1601,7 +1601,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - TMU</GroupName>
+          <GroupName>tmu</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1644,7 +1644,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - UART</GroupName>
+          <GroupName>uart</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1707,7 +1707,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - Watchdog</GroupName>
+          <GroupName>wdg</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1750,7 +1750,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - OSIF Baremetal</GroupName>
+          <GroupName>osif/baremetal</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>
@@ -1783,7 +1783,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>SDK - OSIF FreeRTOS</GroupName>
+          <GroupName>osif/freertos</GroupName>
           <GroupOption>
             <CommonProperty>
               <UseCPPCompiler>0</UseCPPCompiler>

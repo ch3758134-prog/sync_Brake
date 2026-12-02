@@ -13,12 +13,12 @@
    ```
 
    路径替换为原 ZIP 的实际位置。导入工具核对原件摘要、CRC、1229 个文件及写入内容；完整导入 `vendor/ytmicro/sdk-1.5.0/`。如果已存在完全一致的 SDK，则只校验，不覆盖。如果不一致则停止，先备份再处理。供应商许可和原始布局完整保留；公开仓库不存 SDK 原件，`.gitignore` 排除本地 vendor。
-4. 打开 `target/keil/BrakeSync.uvprojx`，选择 `Base_LE05_NoPower`。如果本地缺 DFP 1.4.0 或 AC6，请安装合法工具链并核对实际版本。
+4. 打开 `target/keil/BrakeSync.uvprojx`，选择 `YTM32B1LE05`。如果本地缺 DFP 1.4.0 或 AC6，请安装合法工具链并核对实际版本。
 5. 只执行 Rebuild all target files。保留完整编译日志、AXF/HEX/MAP（若生成）。禁止 Download、调试连接、设备动作及实际制动功率。
 
 ## 工程边界
 
-`src/main.c` 检查 RW/ZI 初始化并读取板级观测；`src/bsw/board/board_info.c/.h` 读取复位原始标志和 SDK 推算的时钟值，不重新配置时钟或引脚。保留 SDK 原生 startup / scatter 配套方案，含 ECC、RAM vector、__main；不使用 YCT 生成工程。Keil 32 个分组，25 类官方驱动资源就绪；默认启用 7 个 C 单元和 1 个汇编单元，未使用的 58 个 C/汇编文件排除编译。引入外设前独立核对实际依赖、配置和勘误。未初始化 PWM、CAN、UART 或 GPIO，不含制动输出接口。临时 `DISABLE_WDOG=1` 仅限 W0 非功率验证，不作为正式产品策略；IDE CLOCK 12MHz 不是实测时钟。默认堆栈为 SDK 模板值（1 KiB / 512 B），自研代码无动态分配。
+`src/main.c` 检查 RW/ZI 初始化并读取板级观测；`src/bsw/board/board_info.c/.h` 读取复位原始标志和 SDK 推算的时钟值，不重新配置时钟或引脚。保留 SDK 原生 startup / scatter 配套方案，含 ECC、RAM vector、__main；不使用 YCT 生成工程。Keil 32 个分组按源码目录及 SDK 原模块短名称组织（例如 `src/bsw/board`、`clock`、`flexcan`）；不重复添加项目名或 SDK 前缀，不把阶段、安全限制写入 Target 名称。25 类官方驱动资源就绪；默认启用 7 个 C 单元和 1 个汇编单元，未使用的 58 个 C/汇编文件排除编译。引入外设前独立核对实际依赖、配置和勘误。未初始化 PWM、CAN、UART 或 GPIO，不含制动输出接口。临时 `DISABLE_WDOG=1` 仅限 W0 非功率验证，不作为正式产品策略；IDE CLOCK 12MHz 不是实测时钟。默认堆栈为 SDK 模板值（1 KiB / 512 B），自研代码无动态分配。
 
 ## 当前证据
 
