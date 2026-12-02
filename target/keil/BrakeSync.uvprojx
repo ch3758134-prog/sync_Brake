@@ -379,7 +379,7 @@
       </TargetOption>
       <Groups>
         <Group>
-          <GroupName>src</GroupName>
+          <GroupName>Application</GroupName>
           <Files>
             <File>
               <FileName>main.c</FileName>
@@ -389,7 +389,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>src/bsw/board</GroupName>
+          <GroupName>Board</GroupName>
           <Files>
             <File>
               <FileName>board_info.c</FileName>
@@ -404,7 +404,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>startup</GroupName>
+          <GroupName>Startup</GroupName>
           <Files>
             <File>
               <FileName>YTM32B1LE0_flash.scf</FileName>
@@ -584,7 +584,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>device</GroupName>
+          <GroupName>Device</GroupName>
           <Files>
             <File>
               <FileName>YTM32B1LE0.svd</FileName>
@@ -634,7 +634,7 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>clock</GroupName>
+          <GroupName>Drivers</GroupName>
           <Files>
             <File>
               <FileName>clock.h</FileName>
@@ -676,11 +676,6 @@
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\clock\YTM32B1Lx\scu_hw_access.h</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>interrupt</GroupName>
-          <Files>
             <File>
               <FileName>interrupt_manager.h</FileName>
               <FileType>5</FileType>
@@ -691,11 +686,6 @@
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\interrupt\interrupt_manager.c</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>rcu</GroupName>
-          <Files>
             <File>
               <FileName>rcu_driver.h</FileName>
               <FileType>5</FileType>
@@ -711,1102 +701,2512 @@
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\rcu\rcu_hw_access.h</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>acmp</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>acmp_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\acmp_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>acmp_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\acmp\acmp_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>acmp_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\acmp\acmp_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>acmp_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\acmp\acmp_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>adc</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>adc_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\adc_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>adc_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\adc\adc_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>adc_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\adc\adc_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>crc</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>crc_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\crc_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>crc_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\crc\crc_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>crc_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\crc\crc_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>crc_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\crc\crc_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>divsqrt</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>divsqrt_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\divsqrt_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>divsqrt_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\divsqrt\divsqrt_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>dma</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>dma_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\dma_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>dma_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\dma\dma_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>dma_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\dma\dma_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>dma_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\dma\dma_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>dma_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\dma\dma_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>dma_irq.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\dma\dma_irq.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>ee_emulation</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>ee_emulation.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\ee_emulation.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ee_hardware.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ee_emulation\ee_hardware.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ee_high_level.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ee_emulation\ee_high_level.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ee_low_level.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ee_emulation\ee_low_level.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ee_middle_level.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ee_emulation\ee_middle_level.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>emu</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>emu_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\emu_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>emu_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\emu\emu_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>emu_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\emu\emu_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>emu_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\emu\emu_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>etmr</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>etmr_common.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_common.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_ic_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_ic_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_mc_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_mc_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_oc_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_oc_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_pwm_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_pwm_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>etmr_qd_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\etmr\etmr_qd_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>fee</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>fee.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\fee.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>fee.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\fee\fee.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>fls_async_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\fee\fls_async_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>fls_async_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\fee\fls_async_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>fls_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\fee\fls_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>fls_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\fee\fls_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>flash</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>flash_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\flash_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flash_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flash\flash_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flash_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flash\flash_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>flexcan</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>flexcan_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\flexcan_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flexcan_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flexcan\flexcan_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flexcan_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flexcan\flexcan_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flexcan_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flexcan\flexcan_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flexcan_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flexcan\flexcan_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>flexcan_irq.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\flexcan\flexcan_irq.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>i2c</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>i2c_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\i2c_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>i2c_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\i2c\i2c_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>i2c_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\i2c\i2c_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>i2c_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\i2c\i2c_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>i2c_irq.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\i2c\i2c_irq.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>lin</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>lin_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\lin_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lin_common.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lin\lin_common.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lin_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lin\lin_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lin_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lin\lin_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>lptmr</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>lptmr_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\lptmr_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lptmr_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lptmr\lptmr_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lptmr_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lptmr\lptmr_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lptmr_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\lptmr\lptmr_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>pins</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>pins_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\pins_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>pins_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\pins\pins_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>pins_gpio_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\pins\pins_gpio_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>pins_port_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\pins\pins_port_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>pins_port_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\pins\pins_port_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>power</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>power_manager.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\power_manager.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>power_manager_YTM32B1Lx.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\power\YTM32B1Lx\power_manager_YTM32B1Lx.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>power_manager_YTM32B1Lx.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\power\YTM32B1Lx\power_manager_YTM32B1Lx.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>power_manager.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\power\power_manager.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>ptmr</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>ptmr_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\ptmr_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ptmr_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ptmr\ptmr_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>ptmr_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ptmr\ptmr_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>rtc</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>rtc_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\rtc_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>rtc_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\rtc\rtc_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>rtc_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\rtc\rtc_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>rtc_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\rtc\rtc_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>rtc_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\rtc\rtc_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>spi</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>spi_master_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\spi_master_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_shared_function.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\spi_shared_function.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_slave_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\spi_slave_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_master_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_master_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_shared_function.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_shared_function.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>spi_slave_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\spi\spi_slave_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>tmu</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>tmu_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\tmu_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>tmu_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\tmu\tmu_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>tmu_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\tmu\tmu_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>tmu_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\tmu\tmu_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>uart</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>uart_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\uart_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lin_uart_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\lin_uart_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>lin_uart_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\lin_uart_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>uart_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\uart_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>uart_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\uart_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>uart_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\uart_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>uart_irq.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\uart_irq.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>uart_irq.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\uart\uart_irq.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>wdg</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>wdg_driver.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\inc\wdg_driver.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>wdg_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\wdg\wdg_driver.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>wdg_hw_access.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\wdg\wdg_hw_access.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>wdg_hw_access.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\wdg\wdg_hw_access.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>osif/baremetal</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>osif.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\rtos\osif\osif.h</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
             <File>
               <FileName>osif_baremetal.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\rtos\osif\osif_baremetal.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>osif/freertos</GroupName>
-          <GroupOption>
-            <CommonProperty>
-              <UseCPPCompiler>0</UseCPPCompiler>
-              <RVCTCodeConst>0</RVCTCodeConst>
-              <RVCTZI>0</RVCTZI>
-              <RVCTOtherData>0</RVCTOtherData>
-              <ModuleSelection>0</ModuleSelection>
-              <IncludeInBuild>0</IncludeInBuild>
-              <AlwaysBuild>0</AlwaysBuild>
-              <GenerateAssemblyFile>0</GenerateAssemblyFile>
-              <AssembleAssemblyFile>0</AssembleAssemblyFile>
-              <PublicsOnly>0</PublicsOnly>
-              <StopOnExitCode>3</StopOnExitCode>
-              <CustomArgument/>
-              <IncludeLibraryModules/>
-              <ComprImg>1</ComprImg>
-            </CommonProperty>
-          </GroupOption>
-          <Files>
             <File>
               <FileName>osif_freertos.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\rtos\osif\osif_freertos.c</FilePath>
+              <FileOption>
+                <CommonProperty>
+                  <UseCPPCompiler>0</UseCPPCompiler>
+                  <RVCTCodeConst>0</RVCTCodeConst>
+                  <RVCTZI>0</RVCTZI>
+                  <RVCTOtherData>0</RVCTOtherData>
+                  <ModuleSelection>0</ModuleSelection>
+                  <IncludeInBuild>0</IncludeInBuild>
+                  <AlwaysBuild>0</AlwaysBuild>
+                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
+                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
+                  <PublicsOnly>0</PublicsOnly>
+                  <StopOnExitCode>3</StopOnExitCode>
+                  <CustomArgument/>
+                  <IncludeLibraryModules/>
+                  <ComprImg>1</ComprImg>
+                </CommonProperty>
+              </FileOption>
             </File>
           </Files>
         </Group>

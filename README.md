@@ -18,7 +18,7 @@
 
 ## 工程边界
 
-`src/main.c` 检查 RW/ZI 初始化并读取板级观测；`src/bsw/board/board_info.c/.h` 读取复位原始标志和 SDK 推算的时钟值，不重新配置时钟或引脚。保留 SDK 原生 startup / scatter 配套方案，含 ECC、RAM vector、__main；不使用 YCT 生成工程。Keil 32 个分组按源码目录及 SDK 原模块短名称组织（例如 `src/bsw/board`、`clock`、`flexcan`）；不重复添加项目名或 SDK 前缀，不把阶段、安全限制写入 Target 名称。25 类官方驱动资源就绪；默认启用 7 个 C 单元和 1 个汇编单元，未使用的 58 个 C/汇编文件排除编译。引入外设前独立核对实际依赖、配置和勘误。未初始化 PWM、CAN、UART 或 GPIO，不含制动输出接口。临时 `DISABLE_WDOG=1` 仅限 W0 非功率验证，不作为正式产品策略；IDE CLOCK 12MHz 不是实测时钟。默认堆栈为 SDK 模板值（1 KiB / 512 B），自研代码无动态分配。
+`src/main.c` 检查 RW/ZI 初始化并读取板级观测；`src/bsw/board/board_info.c/.h` 读取复位原始标志和 SDK 推算的时钟值，不重新配置时钟或引脚。保留 SDK 原生 startup / scatter 配套方案，含 ECC、RAM vector、__main；不使用 YCT 生成工程。Keil 仅设 Application、Board、Startup、CMSIS、Device、Drivers 六个逻辑分组。完整 SDK 按原始目录保存，工程视图不映射所有物理目录；暂未使用的驱动通过文件级 Include in Target Build 排除。25 类官方驱动资源就绪；默认启用 7 个 C 单元和 1 个汇编单元，未使用的 58 个 C/汇编文件排除编译。引入外设前独立核对实际依赖、配置和勘误。未初始化 PWM、CAN、UART 或 GPIO，不含制动输出接口。临时 `DISABLE_WDOG=1` 仅限 W0 非功率验证，不作为正式产品策略；IDE CLOCK 12MHz 不是实测时钟。默认堆栈为 SDK 模板值（1 KiB / 512 B），自研代码无动态分配。
 
 ## 当前证据
 
