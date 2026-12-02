@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 7,
+  "sequence": 8,
   "state": "submitted",
-  "recorded_at": "2026-12-02T01:14:00Z",
+  "recorded_at": "2026-12-02T01:38:00Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -27,7 +27,8 @@
     "Project-AI-Sys@7b51a301a21c8d547e7d07f2a9c7f34d22cea49b (review only, not adopted)",
     "main@4a04b7969f619ed84bc68bd729f9f73c5462d1c7 (README-only tree)",
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:docs/DESIGN.md",
-    "Owner explicitly accepted SDK native startup/scatter and W0 minimum Keil project"
+    "Owner explicitly accepted SDK native startup/scatter and W0 minimum Keil project",
+    "Owner clarified minimum project means complete SDK resource preparation; requested adjustment"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -35,10 +36,11 @@
     "evidence/BS-FW/BS-FW-01/sdk-intake-review.md",
     "evidence/BS-FW/BS-FW-01/keil-reference-review.md",
     "evidence/BS-FW/BS-FW-01/keil-startup-design.md",
-    "evidence/BS-FW/BS-FW-01/w0-local-candidate.md"
+    "evidence/BS-FW/BS-FW-01/w0-local-candidate.md",
+    "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md"
   ],
-  "summary": "按负责人明确决定生成 W0 独立本地 Keil 工程候选 ZIP，16 个原版 SDK 文件，3 个 C 编译单元经独立 ARM-target Clang 检查通过，无真实 AC6 汇编或链接；未修改远端产品代码。交付记录含包哈希及验证条件。",
-  "next": "BS-MGR 直接回读并确认正式工程分支、授权与本地 Keil build-only 验证；当前候选在用户会话附件，尚非远程正式源码。",
+  "summary": "已按负责人要求制作完整 SDK Keil 基础工程候选，1229 原始 SDK 文件逐字节一致、32 分组、168 引用，7 个默认 C 单元独立 ARM Clang 检查通过；Clock/RCU 只读观测，未启用实体输出。真实 Keil 构建仍待验。",
+  "next": "BS-MGR 回读并同步正式产品分支与实施授权；本地 Keil 仅 Rebuild 核对分组、汇编链接及 MAP。",
   "blockers": [
     "#6 远端产品分支/写入权限尚未同步负责人 W0 决定。",
     "真实 AC6/DFP、实际开发板和编译链接未验证；临时关看门狗例外不可推广。",
