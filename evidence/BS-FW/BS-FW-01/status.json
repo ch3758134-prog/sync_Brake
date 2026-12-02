@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 11,
+  "sequence": 12,
   "state": "submitted",
-  "recorded_at": "2026-12-02T04:00:34.101Z",
+  "recorded_at": "2026-12-02T06:06:58.883Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -35,7 +35,9 @@
     "firmware@ff7eb49cb80531fe28e3d019f6c83871c7fe81b4 (W0 landed and read back)",
     "firmware@ff7eb49cb80531fe28e3d019f6c83871c7fe81b4:docs/w0-verification.md",
     "firmware@062b016f1635562d46daa481542c9babf7b4400c",
-    "Owner feedback on Keil target/group readability"
+    "Owner feedback on Keil target/group readability",
+    "firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b",
+    "Owner approved six functional Keil groups"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -46,10 +48,11 @@
     "evidence/BS-FW/BS-FW-01/w0-local-candidate.md",
     "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md",
     "evidence/BS-FW/BS-FW-01/w0-firmware-delivery.md",
-    "evidence/BS-FW/BS-FW-01/w0-keil-naming.md"
+    "evidence/BS-FW/BS-FW-01/w0-keil-naming.md",
+    "evidence/BS-FW/BS-FW-01/w0-keil-view.md"
   ],
-  "summary": "W0 命名可读性修正 firmware@062b016f1635562d46daa481542c9babf7b4400c，32 组按实际目录/模块短名、Target YTM32B1LE05；除名称外 XML 完全一致，仅修改 uvprojx 和 README。",
-  "next": "BS-MGR 验收当前 W0 提交；现场打开工程确认分组并 Rebuild only。",
+  "summary": "Keil 工程视图按负责人确认收敛为六组，firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b，168 引用及有效属性、组外 XML 全部一致。真实 Keil 尚未执行。",
+  "next": "BS-MGR 验收；现场关闭旧工程，更新 firmware 后重新打开，核对六组及排除属性，Rebuild only。",
   "blockers": [
     "SDK 全包逐组件公开再分发许可未完全核定；通过本地原件导入完整 SDK，不阻塞本次工程落位。",
     "真实 Windows Keil/AC6/DFP、实际板型与 AC6 汇编链接/MAP 尚未核验；本轮 NOT_RUN。",
