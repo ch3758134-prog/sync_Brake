@@ -337,7 +337,7 @@
               <MiscControls>-std=c11</MiscControls>
               <Define>CPU_YTM32B1LE0,YTM32B1LE0,DISABLE_WDOG=1</Define>
               <Undefine/>
-              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
+              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../src/bsw/driver/clock;../../src/bsw/driver/gpio;../../src/bsw/driver/interrupt;../../src/bsw/driver/reset;../../src/bsw/driver/timer;../../src/bsw/service/timebase;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -410,6 +410,26 @@
               <FileName>evb_led.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\src\bsw\board\evb_led.h</FilePath>
+            </File>
+            <File>
+              <FileName>board.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\board\board.c</FilePath>
+            </File>
+            <File>
+              <FileName>board.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\board\board.h</FilePath>
+            </File>
+            <File>
+              <FileName>board_cfg.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\board\board_cfg.c</FilePath>
+            </File>
+            <File>
+              <FileName>board_cfg.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\board\board_cfg.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -2376,24 +2396,6 @@
               <FileName>ptmr_driver.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\drivers\src\ptmr\ptmr_driver.c</FilePath>
-              <FileOption>
-                <CommonProperty>
-                  <UseCPPCompiler>0</UseCPPCompiler>
-                  <RVCTCodeConst>0</RVCTCodeConst>
-                  <RVCTZI>0</RVCTZI>
-                  <RVCTOtherData>0</RVCTOtherData>
-                  <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
-                  <AlwaysBuild>0</AlwaysBuild>
-                  <GenerateAssemblyFile>0</GenerateAssemblyFile>
-                  <AssembleAssemblyFile>0</AssembleAssemblyFile>
-                  <PublicsOnly>0</PublicsOnly>
-                  <StopOnExitCode>3</StopOnExitCode>
-                  <CustomArgument/>
-                  <IncludeLibraryModules/>
-                  <ComprImg>1</ComprImg>
-                </CommonProperty>
-              </FileOption>
             </File>
             <File>
               <FileName>ptmr_hw_access.h</FileName>
@@ -3176,6 +3178,81 @@
                   <ComprImg>1</ComprImg>
                 </CommonProperty>
               </FileOption>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Driver</GroupName>
+          <Files>
+            <File>
+              <FileName>bs_clock.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\clock\bs_clock.c</FilePath>
+            </File>
+            <File>
+              <FileName>bs_clock.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\clock\bs_clock.h</FilePath>
+            </File>
+            <File>
+              <FileName>gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\gpio\gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\gpio\gpio.h</FilePath>
+            </File>
+            <File>
+              <FileName>interrupt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\interrupt\interrupt.c</FilePath>
+            </File>
+            <File>
+              <FileName>interrupt.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\interrupt\interrupt.h</FilePath>
+            </File>
+            <File>
+              <FileName>reset.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\reset\reset.c</FilePath>
+            </File>
+            <File>
+              <FileName>reset.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\reset\reset.h</FilePath>
+            </File>
+            <File>
+              <FileName>timer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\timer\timer.c</FilePath>
+            </File>
+            <File>
+              <FileName>timer.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\timer\timer.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Service</GroupName>
+          <Files>
+            <File>
+              <FileName>osif_adapter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\service\timebase\osif_adapter.c</FilePath>
+            </File>
+            <File>
+              <FileName>timebase.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\service\timebase\timebase.c</FilePath>
+            </File>
+            <File>
+              <FileName>timebase.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\service\timebase\timebase.h</FilePath>
             </File>
           </Files>
         </Group>
