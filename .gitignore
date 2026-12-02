@@ -1,0 +1,10 @@
+target/keil/Objects/
+target/keil/Listings/
+*.uvguix.*
+*.uvoptx
+*.uvopt
+*.bak
+*.log
+
+# 原厂 SDK 由固定原始 ZIP 本地导入，不公开提交。
+/vendor/
