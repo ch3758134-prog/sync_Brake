@@ -587,11 +587,6 @@
           <GroupName>Device</GroupName>
           <Files>
             <File>
-              <FileName>YTM32B1LE0.svd</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\devices\YTM32B1LE0\YTM32B1LE0.svd</FilePath>
-            </File>
-            <File>
               <FileName>YTM32B1LE0.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\vendor\ytmicro\sdk-1.5.0\YTM32Bx_SDK\platform\devices\YTM32B1LE0\include\YTM32B1LE0.h</FilePath>

@@ -1,0 +1,380 @@
+/*!
+@defgroup lin
+@ingroup mod_communication LIN Driver (LIN)
+@brief UART-based LIN 2.x protocol driver for Master and Slave node communication.
+
+@details
+The LIN (Local Interconnect Network) driver provides a complete software
+interface for LIN 2.x Master and Slave node operation over UART hardware.
+It supports blocking and non-blocking frame data transfer, automatic
+checksum computation (classic and enhanced), automatic baud rate detection
+(autobaud), sleep/wakeup management, and configurable event callbacks.
+
+The driver is organized in a two-layer architecture: a public abstraction
+layer (LIN_DRV_*) and an internal UART implementation layer (LIN_UART_DRV_*).
+Application code should only use the LIN_DRV_* API declared in lin_driver.h.
+
+@section lin_features Key Features
+- **Master and Slave** node operation in a single driver.
+- **Blocking and non-blocking** frame data transmission and reception.
+- **Automatic checksum** — classic checksum for diagnostic frames (ID 0x3C–0x3F),
+  enhanced checksum for all other frames. Custom classic-PID list supported.
+- **Automatic baud rate detection** (autobaud) for Slave nodes — measures
+  sync byte timing to detect Master baud rate (2400, 4800, 9600, 14400,
+  19200 bps).
+- **Frame header generation** (Master only) — transmits Break + Sync + PID
+  with automatic parity computation.
+- **Sleep/wakeup management** — supports LIN_NODE_STATE_SLEEP_MODE with
+  wakeup signal detection and transmission.
+- **Timer-based timeout** — optional periodic timeout service for
+  non-blocking transfer supervision.
+- **Event callback** — application-installable callback for all LIN bus events
+  (PID received, Tx/Rx complete, errors, wakeup, autobaud adjust).
+
+@section lin_arch Module Architecture
+
+@verbatim
+┌──────────────────────────────────────────────────┐
+│               Application Code                   │
+│          (calls LIN_DRV_* functions)             │
+├──────────────────────────────────────────────────┤
+│       LIN Driver Layer (lin_driver.h / .c)       │
+│  ● Public API: LIN_DRV_Init, LIN_DRV_Send*, ... │
+│  ● Delegates to UART implementation layer        │
+│  ● Protocol utilities: parity, checksum          │
+├──────────────────────────────────────────────────┤
+│    LIN UART Layer (lin_uart_driver.h / .c)       │
+│  ● UART register-level LIN implementation        │
+│  ● Break field, Rx polarity, autobaud capture    │
+│  ● Full state machine: header, data, sleep       │
+├──────────────────────────────────────────────────┤
+│      LIN Common (lin_common.c)                   │
+│  ● LIN_DRV_ProcessParity() — PID parity          │
+│  ● LIN_DRV_MakeChecksumByte() — frame checksum   │
+├──────────────────────────────────────────────────┤
+│      LIN IRQ (lin_irq.c)                         │
+│  ● Per-instance ISR shim functions               │
+│  ● ISR dispatch tables (g_linUartIsrs)           │
+├──────────────────────────────────────────────────┤
+│            UART Peripheral Hardware              │
+│    (DATA, CTRL1, STAT registers + interrupts)    │
+└──────────────────────────────────────────────────┘
+@endverbatim
+
+@section lin_config Configuration Parameters
+
+@subsection lin_config_struct lin_user_config_t Fields
+| Field                          | Type                          | Description                                                    | Default           |
+|--------------------------------|-------------------------------|----------------------------------------------------------------|-------------------|
+| baudRate                       | uint32_t                      | LIN bus baud rate in bps.                                      | 19200             |
+| nodeFunction                   | bool                          | Node role: true = MASTER, false = SLAVE.                       | (user-specified)  |
+| autobaudEnable                 | bool                          | Enable automatic baud rate detection (Slave only).             | false             |
+| timerGetTimeIntervalCallback   | lin_timer_get_time_interval_t | Application callback for edge-timing measurement (nanoseconds).| NULL              |
+| classicPID                     | uint8_t *                     | Array of PIDs that require classic checksum.                   | NULL              |
+| numOfClassicPID                | uint8_t                       | Number of entries in the classicPID array.                     | 0                 |
+
+@subsection lin_config_state lin_state_t Key Fields
+| Field             | Type             | Description                                            |
+|-------------------|------------------|--------------------------------------------------------|
+| currentId         | uint8_t          | Current frame ID (0x00–0x3F, without parity).          |
+| currentPid        | uint8_t          | Current protected ID (frame ID + parity bits P0, P1).  |
+| currentEventId    | lin_event_id_t   | Most recent LIN bus event identifier.                  |
+| currentNodeState  | lin_node_state_t | Current node state machine state.                      |
+| timeoutCounter    | uint32_t         | Timeout tick counter (decremented by TimeoutService).  |
+| isTxBusy          | bool             | True when a frame data transmission is in progress.    |
+| isRxBusy          | bool             | True when a frame data reception is in progress.       |
+| isBusBusy         | bool             | True when the bus is occupied (header or data phase).  |
+
+@section lin_usage Usage Patterns
+
+@subsection lin_usage_master Pattern 1: Master Node — Send Header and Frame Data
+
+A typical Master node flow: initialize, send a frame header, then transmit
+frame data using the blocking API.
+
+@code{.c}
+#define LIN_INST (0U)
+
+lin_state_t      linState;
+lin_user_config_t linConfig;
+
+/* Step 1: Get default configuration for Master node */
+LIN_DRV_GetDefaultConfig(true, &linConfig);
+linConfig.baudRate = 19200U;
+linConfig.timerGetTimeIntervalCallback = myTimerCallback;
+
+/* Step 2: Initialize LIN driver */
+LIN_DRV_Init(LIN_INST, &linConfig, &linState);
+
+/* Step 3: Send frame header (Break + Sync + PID) for ID 0x10 */
+LIN_DRV_MasterSendHeader(LIN_INST, 0x10U);
+
+/* Step 4: Wait for PID transmission complete (via callback or polling) */
+/* ... */
+
+/* Step 5: Send 4 bytes of frame data (blocking, 100 ms timeout) */
+uint8_t txData[4] = { 0x11, 0x22, 0x33, 0x44 };
+status_t status = LIN_DRV_SendFrameDataBlocking(LIN_INST, txData, 4U, 100U);
+
+/* Step 6: De-initialize when done */
+LIN_DRV_Deinit(LIN_INST);
+@endcode
+
+@subsection lin_usage_slave Pattern 2: Slave Node — Receive Frame Data (Non-blocking)
+
+A Slave node typically starts reception in the PID-received callback and
+polls for completion.
+
+@code{.c}
+#define LIN_INST (0U)
+
+lin_state_t       linState;
+lin_user_config_t linConfig;
+uint8_t           rxBuffer[8];
+
+/* Step 1: Get default configuration for Slave node */
+LIN_DRV_GetDefaultConfig(false, &linConfig);
+linConfig.baudRate = 19200U;
+linConfig.timerGetTimeIntervalCallback = myTimerCallback;
+
+/* Step 2: Initialize LIN driver */
+LIN_DRV_Init(LIN_INST, &linConfig, &linState);
+
+/* Step 3: Install event callback */
+LIN_DRV_InstallCallback(LIN_INST, myLinCallback);
+
+/* Step 4: Set timeout counter for non-blocking operations */
+LIN_DRV_SetTimeoutCounter(LIN_INST, 1000U);
+
+/* In the callback, on LIN_PID_OK event, start reception: */
+/* LIN_DRV_ReceiveFrameData(LIN_INST, rxBuffer, 4U); */
+
+/* Step 5: Poll for reception completion */
+uint8_t remaining;
+while (LIN_DRV_GetReceiveStatus(LIN_INST, &remaining) == STATUS_BUSY)
+{
+    /* Wait or do other work */
+}
+@endcode
+
+@subsection lin_usage_autobaud Pattern 3: Slave Node with Autobaud
+
+Enable autobaud so the Slave automatically detects the Master's baud rate
+from the sync byte timing.
+
+@code{.c}
+#define LIN_INST (0U)
+
+lin_state_t       linState;
+lin_user_config_t linConfig;
+
+/* Step 1: Configure Slave with autobaud enabled */
+LIN_DRV_GetDefaultConfig(false, &linConfig);
+linConfig.autobaudEnable = true;
+linConfig.timerGetTimeIntervalCallback = myTimerCallback;
+
+/* Step 2: Initialize — initial baud rate is set to 19200 bps */
+LIN_DRV_Init(LIN_INST, &linConfig, &linState);
+
+/* Step 3: In timer input-capture ISR (both edges), call: */
+/* LIN_DRV_AutoBaudCapture(LIN_INST); */
+
+/* When baud rate is detected, the driver sets currentEventId to
+ * LIN_BAUDRATE_ADJUSTED and invokes the callback. */
+@endcode
+
+@subsection lin_usage_sleep Pattern 4: Sleep and Wakeup
+
+@code{.c}
+#define LIN_INST (0U)
+
+/* Enter sleep mode — disables data interrupts, enables wakeup detection */
+LIN_DRV_GoToSleepMode(LIN_INST);
+
+/* ... MCU can enter low-power mode ... */
+
+/* On wakeup event (detected via Rx active edge), callback is invoked
+ * with LIN_WAKEUP_SIGNAL event. Application should call: */
+LIN_DRV_GotoIdleState(LIN_INST);
+
+/* Alternatively, Master can wake the bus explicitly: */
+LIN_DRV_SendWakeupSignal(LIN_INST);
+@endcode
+
+@subsection lin_usage_timer Pattern 5: Timer Callback Implementation
+
+The timerGetTimeIntervalCallback measures elapsed time between consecutive
+calls using a hardware timer in input-capture mode.
+
+@code{.c}
+static uint16_t timerCounterValue[2] = { 0U };
+static uint16_t timerOverflowCount  = 0U;
+
+uint32_t myTimerCallback(uint32_t *ns)
+{
+    timerCounterValue[1] = (uint16_t)(pTMR0->CNT);
+    *ns = ((uint32_t)(timerCounterValue[1]
+           + timerOverflowCount * 65536U
+           - timerCounterValue[0])) * 1000U / TIMER_1US;
+    timerOverflowCount = 0U;
+    timerCounterValue[0] = timerCounterValue[1];
+    return 0U;
+}
+@endcode
+
+@section lin_autobaud Autobaud Feature
+
+The autobaud feature allows a Slave node to automatically detect and adapt
+to the Master's baud rate by analyzing the sync byte (0x55) timing.
+
+**How it works:**
+1. During initialization with autobaudEnable = true, the Slave baud rate
+   defaults to 19200 bps.
+2. The application configures a hardware timer in input-capture mode (both
+   rising and falling edges) with the capture pin connected to the UART RXD
+   line.
+3. On each timer capture interrupt, the application calls
+   LIN_DRV_AutoBaudCapture().
+4. The driver measures the falling-edge intervals of the sync byte to
+   determine the two-bit time and calculates the Master's baud rate.
+5. Once detected, the UART baud rate is updated and the LIN_BAUDRATE_ADJUSTED
+   event is reported via the callback.
+
+**Supported baud rates:** 2400, 4800, 9600, 14400, 19200 bps.
+
+**Baud rate tolerance:** ±2% from nominal values.
+
+@warning The LIN driver must be initialized before the capture timer
+interrupt is enabled. Reversing this order may cause undefined behavior.
+
+@warning Once autobaud detection completes, if the Master changes its baud
+rate during runtime, the MCU must be reset to re-execute the autobaud
+evaluation process.
+
+@section lin_api API Quick Reference
+
+@subsection lin_api_init Initialization & De-initialization
+| Function                   | Description                                            |
+|----------------------------|--------------------------------------------------------|
+| LIN_DRV_Init()             | Initialize LIN instance with user configuration.       |
+| LIN_DRV_Deinit()           | Shut down LIN instance and release resources.          |
+| LIN_DRV_GetDefaultConfig() | Fill configuration struct with default values.         |
+
+@subsection lin_api_callback Callback Management
+| Function                     | Description                                          |
+|------------------------------|------------------------------------------------------|
+| LIN_DRV_InstallCallback()    | Install or replace the LIN event callback function.  |
+
+@subsection lin_api_tx Frame Data Transmission
+| Function                          | Description                                     |
+|-----------------------------------|-------------------------------------------------|
+| LIN_DRV_SendFrameDataBlocking()   | Send frame data with checksum (blocking).       |
+| LIN_DRV_SendFrameData()           | Send frame data with checksum (non-blocking).   |
+| LIN_DRV_GetTransmitStatus()       | Query non-blocking transmission progress.       |
+
+@subsection lin_api_rx Frame Data Reception
+| Function                             | Description                                  |
+|--------------------------------------|----------------------------------------------|
+| LIN_DRV_ReceiveFrameDataBlocking()   | Receive frame data with checksum (blocking). |
+| LIN_DRV_ReceiveFrameData()           | Receive frame data with checksum (non-blocking). |
+| LIN_DRV_GetReceiveStatus()           | Query non-blocking reception progress.       |
+
+@subsection lin_api_transfer Transfer Control
+| Function                      | Description                                        |
+|-------------------------------|----------------------------------------------------|
+| LIN_DRV_AbortTransferData()   | Abort an ongoing non-blocking transfer.            |
+
+@subsection lin_api_header Frame Header (Master Only)
+| Function                    | Description                                          |
+|-----------------------------|------------------------------------------------------|
+| LIN_DRV_MasterSendHeader()  | Send Break + Sync + PID header (Master, non-blocking).|
+
+@subsection lin_api_power Node State & Power Management
+| Function                        | Description                                      |
+|---------------------------------|--------------------------------------------------|
+| LIN_DRV_GoToSleepMode()        | Transition node to sleep mode.                   |
+| LIN_DRV_GotoIdleState()        | Transition node to idle state.                   |
+| LIN_DRV_SendWakeupSignal()     | Send a wakeup signal on the bus.                 |
+| LIN_DRV_GetCurrentNodeState()  | Query current node state machine state.          |
+
+@subsection lin_api_timeout Timeout Management
+| Function                      | Description                                        |
+|-------------------------------|----------------------------------------------------|
+| LIN_DRV_TimeoutService()      | Timer tick handler for transfer timeout detection. |
+| LIN_DRV_SetTimeoutCounter()   | Set the timeout counter initial value.             |
+
+@subsection lin_api_irq Interrupt Management
+| Function                | Description                                            |
+|-------------------------|--------------------------------------------------------|
+| LIN_DRV_EnableIRQ()    | Enable LIN-related UART interrupts.                    |
+| LIN_DRV_DisableIRQ()   | Disable LIN-related UART interrupts.                   |
+| LIN_DRV_IRQHandler()   | Top-level interrupt dispatcher (called from ISR table).|
+
+@subsection lin_api_proto Protocol Utilities
+| Function                    | Description                                          |
+|-----------------------------|------------------------------------------------------|
+| LIN_DRV_ProcessParity()     | Compute or verify PID parity bits.                   |
+| LIN_DRV_MakeChecksumByte()  | Compute classic or enhanced frame checksum.          |
+
+@subsection lin_api_autobaud Autobaud
+| Function                    | Description                                          |
+|-----------------------------|------------------------------------------------------|
+| LIN_DRV_AutoBaudCapture()   | Capture sync byte timing for baud rate detection.    |
+
+@section lin_notes Important Notes
+
+@warning The UART peripheral clock must be enabled via clock_manager
+**before** calling LIN_DRV_Init(). The driver does not manage clocks
+internally.
+
+@warning The timerGetTimeIntervalCallback field is set to NULL by
+LIN_DRV_GetDefaultConfig(). The application **must** assign a valid timer
+callback before calling LIN_DRV_Init() if autobaud or wakeup signal
+measurement is needed.
+
+@note Frame data size (txSize / rxSize) must be in the range 1–8 bytes.
+Values outside this range cause STATUS_ERROR.
+
+@note The driver does not statically allocate memory. The application must
+provide memory for the lin_state_t structure and ensure it remains valid
+for the lifetime of the driver instance.
+
+@note After installing a callback via LIN_DRV_InstallCallback(), the
+callback bypasses part of the default IRQ handler logic. The callback is
+then responsible for managing txBuff/txSize indexing during frame data
+transmission.
+
+@note When the vector table is in flash (__flash_vector_table__ = 1),
+INT_SYS_InstallHandler checks if the handler is already present. The
+application may need to manually add the correct ISR entries in the
+startup file.
+
+@section lin_integration Integration Guide
+
+@subsection lin_integration_files Compilation Units
+The following source files must be added to the project build:
+@verbatim
+${SDK_PATH}/platform/drivers/src/lin/lin_common.c
+${SDK_PATH}/platform/drivers/src/lin/lin_driver.c
+${SDK_PATH}/platform/drivers/src/lin/lin_irq.c
+${SDK_PATH}/platform/drivers/src/uart/lin_uart_driver.c
+@endverbatim
+
+@subsection lin_integration_include Include Paths
+Add the following directories to the toolchain include path:
+@verbatim
+${SDK_PATH}/platform/drivers/inc/
+${SDK_PATH}/platform/drivers/src/uart/
+@endverbatim
+
+@subsection lin_integration_symbols Compile Symbols
+No special compile-time symbols are required for this module.
+
+@subsection lin_integration_deps Dependencies
+- @ref clock_manager — Required for enabling the UART peripheral clock.
+- @ref interrupt_manager — Required for ISR installation and NVIC management.
+- @ref osif — Required for semaphore operations in blocking transfer modes.
+- @ref uart — Underlying UART hardware access layer.
+
+@}
+*/

@@ -1,0 +1,377 @@
+/*!
+@defgroup uart_driver
+@ingroup mod_communication UART Driver
+@brief Hardware UART serial communication driver for the YTMicro SDK.
+
+@details
+The UART driver provides a high-level, instance-based API for serial
+communication using the UART peripheral. It supports interrupt-driven,
+DMA-driven, and polling transfer modes, with both blocking and non-blocking
+variants.
+
+@section uart_features Key Features
+- Interrupt-based, DMA-based, and polling transmit / receive.
+- Blocking and non-blocking API variants for both directions.
+- Configurable baud rate with automatic best-fit oversampling ratio selection.
+- 7 / 8 / 9 / 10 data bits per character.
+- Configurable parity (none / even / odd) and stop bits (1 / 2).
+- Line-idle detection with configurable idle length.
+- Tx / Rx callback support for continuous (streaming) transfers.
+- Hardware flow control (CTS / RTS) on supported instances.
+- One-wire (half-duplex) mode on supported instances.
+- Per-instance FIFO with configurable watermark (on supported devices).
+
+@section uart_arch Module Architecture
+
+@verbatim
+┌─────────────────────────────────────────────────────┐
+│                 Application Code                    │
+│           (calls UART_DRV_* functions)              │
+├─────────────────────────────────────────────────────┤
+│        UART Driver Layer (uart_driver.h / .c)       │
+│  ● Instance-based API (UART_DRV_Init, etc.)         │
+│  ● Manages state, semaphores, DMA channels          │
+│  ● Resolves instance index → base address           │
+├─────────────────────────────────────────────────────┤
+│    UART HW Access Layer (uart_hw_access.h / .c)     │
+│  ● Direct register-level access (UART_Init,         │
+│    UART_Putchar, UART_GetStatusFlag, etc.)           │
+│  ● Mostly inline functions for performance          │
+├─────────────────────────────────────────────────────┤
+│        UART IRQ Layer (uart_irq.h / .c)             │
+│  ● Instance-specific ISR entry points               │
+│  ● Dispatches to UART_DRV_IRQHandler()              │
+├─────────────────────────────────────────────────────┤
+│            UART Peripheral Hardware                 │
+│     (BAUD, CTRL0, CTRL1, INTF, INTE, DATA,          │
+│      MATCH, TXFIFO, RXFIFO registers)               │
+└─────────────────────────────────────────────────────┘
+@endverbatim
+
+@section uart_config Configuration Parameters
+
+@subsection uart_config_struct uart_user_config_t Fields
+| Field            | Type                        | Description                                                                                     | Default Value          |
+|------------------|-----------------------------|-------------------------------------------------------------------------------------------------|------------------------|
+| baudRate         | uint32_t                    | Desired baud rate in bps.                                                                       | 9600                   |
+| parityMode       | uart_parity_mode_t          | Parity mode: UART_PARITY_DISABLED / UART_PARITY_EVEN / UART_PARITY_ODD.                        | UART_PARITY_DISABLED   |
+| stopBitCount     | uart_stop_bit_count_t       | Number of stop bits: UART_ONE_STOP_BIT / UART_TWO_STOP_BIT.                                     | UART_ONE_STOP_BIT      |
+| bitCountPerChar  | uart_bit_count_per_char_t   | Data bits per character: 7 / 8 / 9 / 10. For 9/10-bit mode the tx/rx buffer size must be even. | UART_8_BITS_PER_CHAR   |
+| transferType     | uart_transfer_type_t        | Transfer engine: UART_USING_INTERRUPTS / UART_USING_DMA.                                        | UART_USING_INTERRUPTS  |
+| rxDMAChannel     | uint8_t                     | DMA channel for reception (ignored in interrupt mode).                                          | 0                      |
+| txDMAChannel     | uint8_t                     | DMA channel for transmission (ignored in interrupt mode).                                       | 0                      |
+| idleErrorIntEnable | bool                      | Enable line-idle interrupt during active reception.                                              | false                  |
+
+@subsection uart_config_features Device Feature Macros
+| Macro                               | Description                                                   |
+|-------------------------------------|---------------------------------------------------------------|
+| FEATURE_UART_HAS_DMA_ENABLE         | Set to 1 if the UART instance supports DMA requests.          |
+| FEATURE_UART_HAS_MODEM_SUPPORT      | Set to 1 if the instance has hardware CTS / RTS pins.         |
+| FEATURE_UART_HAS_ONE_WIRE_MODE_SUPPORT | Set to 1 if one-wire (half-duplex) mode is available.       |
+| FEATURE_UART_HAS_ADDRESS_MATCHING   | Set to 1 if hardware address-match is available.              |
+| FEATURE_UART_HAS_BAUD_RATE_OVER_SAMPLING_SUPPORT | Set to 1 if programmable oversampling ratio is available. |
+| FEATURE_UART_HAS_BOTH_EDGE_SAMPLING_SUPPORT | Set to 1 if both-edge sampling is available.            |
+| FEATURE_UART_FIFO_SIZE              | Hardware FIFO depth (0 if no FIFO).                           |
+| FEATURE_UART_DEFAULT_OSR            | Default oversampling ratio written during UART_Init().        |
+| FEATURE_UART_DEFAULT_DIV            | Default baud-rate divisor written during UART_Init().         |
+
+@section uart_usage Usage Patterns
+
+@subsection uart_usage_basic Pattern 1 — Polling Transmit and Receive
+The simplest usage: send and receive data by polling hardware flags.
+No interrupt or DMA overhead.
+
+@code{.c}
+#define INST_UART (0U)
+
+uart_user_config_t config;
+uart_state_t       state;
+uint8_t txData[] = "Hello";
+uint8_t rxData[8];
+
+UART_DRV_GetDefaultConfig(&config);
+config.baudRate = 115200U;
+UART_DRV_Init(INST_UART, &state, &config);
+
+/* Blocking polling transmit */
+UART_DRV_SendDataPolling(INST_UART, txData, sizeof(txData));
+
+/* Blocking polling receive */
+UART_DRV_ReceiveDataPolling(INST_UART, rxData, 8U);
+
+UART_DRV_Deinit(INST_UART);
+@endcode
+
+@subsection uart_usage_int Pattern 2 — Interrupt-based Non-Blocking Transfer
+Start an asynchronous transfer and poll the status, or wait for a callback.
+
+@code{.c}
+#define INST_UART (0U)
+
+uart_user_config_t config;
+uart_state_t       state;
+uint8_t txBuf[] = { 0x01, 0x02, 0x03, 0x04 };
+uint32_t remaining;
+
+UART_DRV_GetDefaultConfig(&config);
+config.transferType = UART_USING_INTERRUPTS;
+UART_DRV_Init(INST_UART, &state, &config);
+
+/* Start non-blocking send */
+UART_DRV_SendData(INST_UART, txBuf, sizeof(txBuf));
+
+/* Poll until done */
+while (UART_DRV_GetTransmitStatus(INST_UART, &remaining) == STATUS_BUSY)
+{
+    /* Optionally do other work */
+}
+
+UART_DRV_Deinit(INST_UART);
+@endcode
+
+@subsection uart_usage_blocking Pattern 3 — Interrupt-based Blocking Transfer
+The function blocks until the transfer completes or a timeout occurs.
+
+@code{.c}
+#define INST_UART (0U)
+
+uart_user_config_t config;
+uart_state_t       state;
+uint8_t rxBuf[16];
+
+UART_DRV_GetDefaultConfig(&config);
+UART_DRV_Init(INST_UART, &state, &config);
+
+/* Blocking receive with 1000 ms timeout */
+status_t st = UART_DRV_ReceiveDataBlocking(INST_UART, rxBuf, 16U, 1000U);
+if (st == STATUS_TIMEOUT)
+{
+    /* Handle timeout */
+}
+
+UART_DRV_Deinit(INST_UART);
+@endcode
+
+@subsection uart_usage_dma Pattern 4 — DMA-based Transfer
+Use DMA for high-throughput transfers. Only 8-bit character mode is
+supported in DMA mode.
+
+@code{.c}
+#define INST_UART  (0U)
+#define DMA_CH_TX  (0U)
+#define DMA_CH_RX  (1U)
+
+uart_user_config_t config;
+uart_state_t       state;
+uint8_t txBuf[256];
+
+UART_DRV_GetDefaultConfig(&config);
+config.transferType = UART_USING_DMA;
+config.txDMAChannel = DMA_CH_TX;
+config.rxDMAChannel = DMA_CH_RX;
+/* DMA mode only supports 8-bit chars */
+config.bitCountPerChar = UART_8_BITS_PER_CHAR;
+
+UART_DRV_Init(INST_UART, &state, &config);
+
+/* Blocking DMA send with 5000 ms timeout */
+UART_DRV_SendDataBlocking(INST_UART, txBuf, sizeof(txBuf), 5000U);
+
+UART_DRV_Deinit(INST_UART);
+@endcode
+
+@subsection uart_usage_callback Pattern 5 — Continuous Transfer with Callbacks
+Install a callback for seamless back-to-back transmission or reception.
+Inside the callback, provide a new buffer via UART_DRV_SetTxBuffer() /
+UART_DRV_SetRxBuffer() to continue the transfer without gaps.
+
+@code{.c}
+#define INST_UART (0U)
+
+static uint8_t nextBuf[64];
+
+void myTxCallback(void *driverState, uart_event_t event, void *param)
+{
+    if (event == UART_EVENT_TX_EMPTY)
+    {
+        /* Provide next buffer for continuous transmission */
+        UART_DRV_SetTxBuffer(INST_UART, nextBuf, sizeof(nextBuf));
+    }
+    else if (event == UART_EVENT_END_TRANSFER)
+    {
+        /* All data sent */
+    }
+}
+
+void example(void)
+{
+    uart_user_config_t config;
+    uart_state_t       state;
+    uint8_t firstBuf[] = "First chunk";
+
+    UART_DRV_GetDefaultConfig(&config);
+    UART_DRV_Init(INST_UART, &state, &config);
+
+    /* Install transmit callback */
+    UART_DRV_InstallTxCallback(INST_UART, myTxCallback, NULL);
+
+    /* Start non-blocking send */
+    UART_DRV_SendData(INST_UART, firstBuf, sizeof(firstBuf));
+}
+@endcode
+
+@subsection uart_usage_modem Pattern 6 — Hardware Flow Control (CTS / RTS)
+Configure CTS and RTS on instances that support modem signals.
+
+@code{.c}
+#define INST_UART (0U)
+
+uart_user_config_t config;
+uart_state_t       state;
+
+UART_DRV_GetDefaultConfig(&config);
+UART_DRV_Init(INST_UART, &state, &config);
+
+/* Configure CTS for transmit flow control */
+uart_tx_cts_config_t ctsConfig;
+ctsConfig.txCtsEnable  = true;
+ctsConfig.txCtsSrc     = UART_TX_CTS_SOURCE_FROM_PIN;
+ctsConfig.txCtsDetTime = UART_TX_CTS_DETECTION_TIME_START_BIT;
+UART_DRV_SetTransmitCTS(INST_UART, &ctsConfig);
+
+/* Configure RTS for receive flow control */
+uart_rx_rts_config_t rtsConfig;
+rtsConfig.rxRtsEnbale   = true;
+rtsConfig.rxRtsWatermark = UART_RX_RTS_WATERMARK_2;
+UART_DRV_SetReceiveRTS(INST_UART, &rtsConfig);
+@endcode
+
+@section uart_api API Quick Reference
+
+@subsection uart_api_init Initialization & De-initialization
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_GetDefaultConfig()   | Fill configuration struct with defaults (9600 8N1).      |
+| UART_DRV_Init()               | Initialize UART instance and install IRQ handler.        |
+| UART_DRV_Deinit()             | Disable UART and release resources.                      |
+
+@subsection uart_api_tx Data Transmission
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_SendDataBlocking()   | Blocking send (interrupt or DMA, with timeout).          |
+| UART_DRV_SendDataPolling()    | Blocking send by polling TX-empty flag.                  |
+| UART_DRV_SendData()           | Non-blocking send (interrupt or DMA).                    |
+| UART_DRV_GetTransmitStatus()  | Query progress of ongoing non-blocking send.             |
+| UART_DRV_AbortSendingData()   | Abort an ongoing non-blocking send.                      |
+| UART_DRV_SetTxBuffer()        | Provide new buffer inside TX callback for streaming.     |
+
+@subsection uart_api_rx Data Reception
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_ReceiveDataBlocking()| Blocking receive (interrupt or DMA, with timeout).       |
+| UART_DRV_ReceiveDataPolling() | Blocking receive by polling RX-full flag.                |
+| UART_DRV_ReceiveData()        | Non-blocking receive (interrupt or DMA).                 |
+| UART_DRV_GetReceiveStatus()   | Query progress of ongoing non-blocking receive.          |
+| UART_DRV_AbortReceivingData() | Abort an ongoing non-blocking receive.                   |
+| UART_DRV_SetRxBuffer()        | Provide new buffer inside RX callback for streaming.     |
+
+@subsection uart_api_baud Baud Rate Configuration
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_SetBaudRate()        | Reconfigure baud rate at runtime (auto-selects best OSR).|
+| UART_DRV_GetBaudRate()        | Read back the currently configured baud rate.            |
+
+@subsection uart_api_callback Callback Management
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_InstallRxCallback()  | Install / replace receive callback.                      |
+| UART_DRV_InstallTxCallback()  | Install / replace transmit callback.                     |
+
+@subsection uart_api_idle Line Idle Detection
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_SetLineIdleDetect()  | Configure idle-line length and interrupt enable.         |
+
+@subsection uart_api_modem Modem (CTS / RTS) Control
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_SetTransmitCTS()     | Configure CTS source, timing and enable.                 |
+| UART_DRV_SetReceiveRTS()      | Configure RTS watermark and enable.                      |
+| UART_DRV_SetTransmitRTS()     | Configure TX-RTS polarity and enable.                    |
+
+@subsection uart_api_onewire One-Wire Mode
+| Function                      | Description                                              |
+|-------------------------------|----------------------------------------------------------|
+| UART_DRV_SetOneWireMode()     | Enable / disable one-wire (half-duplex) mode.            |
+| UART_DRV_SetTxLineDirection() | Set TX line direction (input / output) in one-wire mode. |
+
+@section uart_notes Important Notes
+
+@subsection uart_notes_clock Clock Dependency
+The UART peripheral clock must be enabled via the @ref clock_manager **before**
+calling UART_DRV_Init(). The driver queries the clock frequency internally to
+compute the baud-rate divisor.
+
+@subsection uart_notes_irq Interrupt Priority
+The driver enables the UART interrupt for the configured instance but does
+**not** set its priority. The application must configure NVIC priorities
+before or after initialization.
+
+@subsection uart_notes_pins Pin Configuration
+Board-specific pin muxing for UART TX / RX (and optional CTS / RTS) must be
+configured by the application — the driver has no influence on pin routing.
+
+@subsection uart_notes_dma DMA Constraints
+- The DMA module must be initialized **before** using UART in DMA mode.
+- DMA channels must be pre-allocated by the application; the driver only
+  configures the channels passed in the configuration structure.
+- DMA mode only supports **8-bit** character width.
+
+@subsection uart_notes_9_10bit 9-bit and 10-bit Character Mode
+- For 9/10-bit characters, the application must provide buffers whose size
+  (in bytes) is **even**. Each character occupies two consecutive bytes
+  (LSB first, with bit 8 or bits 8–9 in the second byte).
+- 9/10-bit modes are supported in interrupt-based and polling modes only,
+  **not** DMA mode.
+- For 10-bit character width, parity **cannot** be enabled simultaneously.
+
+@subsection uart_notes_flash_vector Flash Vector Table
+When the vector table resides in flash (`__flash_vector_table__ = 1`),
+`INT_SYS_InstallHandler()` checks whether the new handler pointer is
+already present. In this configuration the user must manually add the
+correct ISR entries in the startup file.
+
+@warning Calling UART_DRV_SetBaudRate() while a transfer is in progress
+returns STATUS_BUSY. Disable or abort ongoing transfers first.
+
+@warning Continuous transmission / reception relies on providing a new
+buffer inside the callback. If no buffer is provided before the callback
+returns, the transfer ends.
+
+@section uart_integration Integration Guide
+
+@subsection uart_integration_files Compilation Units
+The following source files must be added to the project build:
+@verbatim
+${SDK_PATH}/platform/drivers/src/uart/uart_driver.c
+${SDK_PATH}/platform/drivers/src/uart/uart_hw_access.c
+${SDK_PATH}/platform/drivers/src/uart/uart_irq.c
+@endverbatim
+
+@subsection uart_integration_include Include Paths
+Add the following directory to the toolchain include path:
+@verbatim
+${SDK_PATH}/platform/drivers/inc/
+@endverbatim
+
+@subsection uart_integration_symbols Compile Symbols
+No special compile-time symbols are required for this module. Device-specific
+feature macros (`FEATURE_UART_*`) are automatically defined in the device
+features header.
+
+@subsection uart_integration_deps Dependencies
+- @ref clock_manager — Required for querying the UART peripheral clock.
+- @ref interrupt_manager — Required for installing and enabling the UART IRQ.
+- @ref dma — Required when using DMA-based transfers.
+
+*/

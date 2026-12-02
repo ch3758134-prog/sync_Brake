@@ -1,0 +1,178 @@
+/*
+ * Copyright 2020-2022 Yuntu Microelectronics Co., Ltd.
+ * All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+/*!
+ * @file wdg_hw_access.c
+ * @version 1.5.0
+ *
+ * @brief WDG HW Access Layer - non-inline register operations.
+ *
+ * This file implements watchdog hardware-access functions that are emitted as
+ * normal functions instead of static-inline helpers. The source restores the
+ * watchdog to reset-like values, configures interrupt behavior, and programs
+ * or reads back the watchdog configuration image.
+ */
+
+#include "wdg_hw_access.h"
+
+/*******************************************************************************
+ * Code
+ ******************************************************************************/
+
+/*!
+ * @brief Restore the watchdog to reset-like values.
+ *
+ * @param[in] base  WDG base pointer.
+ */
+void WDG_Deinit(WDG_Type *const base)
+{
+    /* Unlock WDG register */
+    WDG_UNLOCK(base);
+    /* Disable WDG, enables support for 32-bit refresh/unlock command, LPO clock source,
+       allow updates and disable watchdog interrupts, window mode, wait/debug/stop mode */
+    base->CR = FEATURE_WDG_CR_RESET_VALUE;
+    /* Default timeout value */
+    base->TOVR = FEATURE_WDG_TOVR_RESET_VALUE;
+    /* Clear window value */
+    base->WVR = FEATURE_WDG_WVR_RESET_VALUE;
+
+    /* Refresh counter value */
+    WDG_Trigger(base);
+
+}
+
+/*!
+ * @brief Enable or disable the WDG timeout interrupt.
+ *
+ * @param[in] base    WDG base pointer.
+ * @param[in] enable  `true` to enable the timeout interrupt.
+ */
+void WDG_SetInt(WDG_Type *const base,
+                bool enable)
+{
+    /* Unlock WDG register */
+    WDG_UNLOCK(base);
+    /* Enable/disable WDG interrupt */
+    if (enable)
+    {
+        base->CR = (base->CR & ~WDG_CR_IBR_MASK) | WDG_CR_IBR(1U);
+    }
+    else
+    {
+        base->CR &= ~WDG_CR_IBR_MASK;
+    }
+}
+
+/*!
+ * @brief Configure all watchdog registers from the user configuration.
+ *
+ * @param[in] base           WDG base pointer.
+ * @param[in] wdgUserConfig  Pointer to the user configuration structure.
+ * @return Execution status.
+ */
+status_t WDG_Config(WDG_Type *const base,
+                    const wdg_user_config_t *wdgUserConfig)
+{
+    status_t status = STATUS_SUCCESS;
+    uint32_t cr = 0;
+    bool tmp1 = WDG_IsEnabled(base);
+    bool tmp2 = WDG_IsUpdateEnabled(base);
+
+    INT_SYS_DisableIRQGlobal();
+
+    if ((tmp1 == false) && (tmp2 == true))
+    {
+#if (defined(WDG_CR_CLKSRC_MASK))
+        /* Update clock source */
+        cr = WDG_CR_CLKSRC(wdgUserConfig->clockSource);
+#endif
+        /* Construct CS register new value */
+        if (wdgUserConfig->winEnable)
+        {
+            cr |= WDG_CR_WIN_MASK;
+        }
+        if (wdgUserConfig->intEnable)
+        {
+            cr |= WDG_CR_IBR_MASK;
+        }
+        if (wdgUserConfig->apbErrorResetEnable)
+        {
+            cr |= WDG_CR_RIA_MASK;
+        }
+        if (!wdgUserConfig->opMode.debug)
+        {
+            cr |= WDG_CR_DBGDIS_MASK;
+        }
+        if (!wdgUserConfig->opMode.deepsleep)
+        {
+            cr |= WDG_CR_DSDIS_MASK;
+        }
+        /* Enable WDG in 32-bit mode */
+        cr |= WDG_CR_EN_MASK;
+
+        while (!WDG_IsUnlocked(base))
+        {
+            /* Wait until registers are unlocked */
+            WDG_UNLOCK(base);
+        }
+
+        base->TOVR = wdgUserConfig->timeoutValue;
+        if (wdgUserConfig->winEnable)
+        {
+            base->WVR = wdgUserConfig->windowValue;
+        }
+        /* Reset interrupt flags */
+        base->INTF |= WDG_INTF_IF_MASK;
+        base->CR = cr;
+        /* Lock configuration */
+        if (wdgUserConfig->updateEnable == false)
+        {
+            base->LR = WDG_LR_HL(1U) | WDG_LR_SL(1U);
+        }
+        else
+        {
+            base->LR = WDG_LR_SL(1U);
+        }
+    } else
+    {
+        status = STATUS_ERROR;
+    }
+
+    INT_SYS_EnableIRQGlobal();
+
+    return status;
+}
+
+/*!
+ * @brief Read back the current watchdog configuration from hardware.
+ *
+ * @param[in] base    WDG base pointer.
+ * @param[out] config Pointer to the structure that receives the current configuration.
+ */
+void WDG_GetConfig(const WDG_Type *base, wdg_user_config_t *const config)
+{
+    uint32_t cr = base->CR;
+
+    /* Construct CS register new value */
+#ifdef WDG_CR_CLKSRC_MASK
+    uint32_t tmp = (cr & WDG_CR_CLKSRC_MASK) >> WDG_CR_CLKSRC_SHIFT;
+    config->clockSource = (wdg_clock_source_t)tmp;
+#endif
+    config->winEnable = ((cr & WDG_CR_WIN_MASK) != 0U);
+    config->intEnable = ((cr & WDG_CR_IBR_MASK) != 0U);
+    config->apbErrorResetEnable = ((cr & WDG_CR_RIA_MASK) != 0U);
+    config->opMode.debug = ((cr & WDG_CR_DBGDIS_MASK) == 0U);
+    config->opMode.deepsleep = ((cr & WDG_CR_DSDIS_MASK) == 0U);
+    config->timeoutValue = (uint32_t) base->TOVR;
+    config->windowValue = (uint32_t) base->WVR;
+    config->updateEnable = ((base->LR & WDG_LR_HL_MASK) == 0U);
+
+}
+
+/*******************************************************************************
+ * EOF
+ ******************************************************************************/

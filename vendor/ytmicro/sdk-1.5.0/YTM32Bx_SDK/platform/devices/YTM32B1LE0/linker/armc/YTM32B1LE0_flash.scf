@@ -1,0 +1,110 @@
+#! armclang --target=arm-arm-none-eabi -xc -E -mcpu=cortex-m0+
+/*
+** ###################################################################
+**     Processor:           YTM32B1LE0 with 16KB SRAM
+**     Compiler:            ARM Compiler
+**
+**     Abstract:
+**         Linker file for the ARM Compiler
+**
+**     Copyright 2020-2024 Yuntu Microelectronics Co., Ltd.
+**     All rights reserved.
+**
+**     SPDX-License-Identifier: BSD-3-Clause
+**
+**     https://www.ytmicro.com
+**
+** ###################################################################
+*/
+/*
+ * System Memory Map
+ * 0x00000000 0x0001FFFF 128KB  PFlash
+ * 0x10000000 0x100007FF 2KB    DFlash
+ * 0x20000000 0x20003FFF 16KB   SRAM
+ */
+
+/*
+ * Application Memory Map
+ * 0x00000000 0x000000BF 192B       PFlash  SDK ISR vector table stored in PFlash
+ * 0x000000C0 0x0001FFFF 128KB-192B PFlash  SDK&APP code and data
+ * 0x10000000 0x100007FF 2KB        DFlash  SDK&APP FEE (Flash EEPROM Emulation)
+ * 0x20000000 0x200000BF 192B       SRAM    SDK ISR Vector Table running in SRAM
+ * 0x200000C0 0x200000CF 16B        SRAM    SafLib data
+ * 0x200000D0 0x20003BFF 15KB-208B  SRAM    SDK&APP code and data
+ * 0x20003C00 0x20003FFF 1KB        SRAM    SDK&APP stack
+ */
+
+#if (defined(SAFLIB_WDGTST_EN))
+    #define WdgTst_Size                8
+#else
+    #define WdgTst_Size                0
+#endif
+
+#if (defined(SAFLIB_RAMTST_EN))
+    #define RamTst_Size                8
+#else
+    #define RamTst_Size                0
+#endif
+
+#define __ram_vector_table_size__      0x000000c0
+
+#define m_interrupts_start             0x00000000
+#define m_interrupts_size              0x000000c0
+
+#define m_text_start                   0x000000c0
+#define m_text_end                     0x0001ffff
+#define m_text_size                    (m_text_end - m_text_start + 1)
+
+#define m_interrupts_ram_start         0x20000000
+#define m_interrupts_ram_size          __ram_vector_table_size__
+
+#define m_saflib_start                 0x200000c0
+#define m_saflib_size                  (WdgTst_Size + RamTst_Size)
+
+#define m_data_start                   (0x200000c0 + m_saflib_size)
+#define m_data_end                     0x20003fff
+#define m_data_size                    (m_data_end - m_data_start + 1)
+
+/* Sizes */
+#if (defined(__stack_size__))
+  #define Stack_Size                   __stack_size__
+#else
+  #define Stack_Size                   0x0400
+#endif
+
+#if (defined(__heap_size__))
+  #define Heap_Size                    __heap_size__
+#else
+  #define Heap_Size                    0x0200
+#endif
+
+LR_m_text m_interrupts_start 
+{ ; load region size_region
+  VECTOR_ROM m_interrupts_start m_interrupts_size {
+	YTM32B1LE0_startup_armc.o (RESET +First)
+  }
+  
+  VECTOR_RAM m_interrupts_ram_start m_interrupts_ram_size {
+    .ANY (RESET)
+  }
+  
+  ER_m_text m_text_start FIXED m_text_size  { ; load address = execution address
+    *(InRoot$$Sections)
+    .ANY (+RO)
+  }
+  
+  RW_m_data m_data_start m_data_size-Stack_Size-Heap_Size { ; RW data
+    .ANY (.code_ram)
+	  .ANY (+RW,+ZI)
+  }
+  
+  ARM_LIB_HEAP ((ImageLimit(RW_m_data) == m_data_start) ? m_data_start : +0) EMPTY Heap_Size { ; Heap region growing up
+  }
+
+  SAFLIB_RAM m_saflib_start UNINIT m_saflib_size {
+    .ANY (.bss.saflib_data)
+  }
+
+  ARM_LIB_STACK m_data_start+m_data_size EMPTY -Stack_Size { ; Stack region growing down
+  }
+}

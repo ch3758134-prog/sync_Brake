@@ -1,0 +1,196 @@
+/*!
+@defgroup divsqrt_driver
+@ingroup mod_system DIVSQRT Driver
+@brief Hardware-accelerated integer division and square root module for the YTMicro SDK.
+
+@details
+The DIVSQRT module provides a hardware-based integer arithmetic accelerator
+that offloads 32-bit integer division (signed/unsigned, quotient or remainder)
+and 32-bit to 16-bit integer square root from the CPU pipeline.  Because the
+peripheral completes the calculation in a fixed number of cycles and blocks
+the result register until it is ready, the API is fully synchronous — no
+polling or interrupt handling is required.
+
+@section divsqrt_features Key Features
+- Hardware-accelerated 32-bit signed and unsigned integer division.
+- Returns either the quotient or the remainder in a single API call.
+- Hardware-accelerated 32-bit integer square root (result: 16-bit floor value).
+- Configurable division trigger mechanism: fast start (write DSOR) or normal
+  start (write CSR[SRT]).
+- Optional divide-by-zero exception: error-terminates the result register read
+  to signal the CPU of an illegal operation.
+- Execution status query to detect whether the peripheral is busy or idle,
+  and which operation was last performed.
+
+@section divsqrt_config Configuration Parameters
+
+@subsection divsqrt_config_enums Type Reference
+
+**dvsq_execution_status_t** — Execution status returned by DIVSQRT_GetExecutionStatus()
+
+| Value                   | Description                                              |
+|-------------------------|----------------------------------------------------------|
+| DIVSQRT_IdleSquareRoot  | Peripheral is idle; last operation was a square root.   |
+| DIVSQRT_IdleDivide      | Peripheral is idle; last operation was a division.      |
+| DIVSQRT_BusySquareRoot  | Peripheral is busy computing a square root.             |
+| DIVSQRT_BusyDivide      | Peripheral is busy computing a division.                |
+
+**dvsq_fast_start_select_t** — Fast-start mode used with DIVSQRT_SetFastStartConfig()
+
+| Value                     | Description                                                     |
+|---------------------------|-----------------------------------------------------------------|
+| DIVSQRT_EnableFastStart   | Division starts automatically when the DSOR register is written. |
+| DIVSQRT_DisableFastStart  | Division starts only after a write to CSR[SRT] = 1.            |
+
+@section divsqrt_usage Usage Patterns
+
+@subsection divsqrt_usage_div Pattern 1: Integer Division (Quotient and Remainder)
+
+@code{.c}
+#include "divsqrt_driver.h"
+
+/* Pointer to the DIVSQRT peripheral (device-specific) */
+DIVSQRT_Type *base = DIVSQRT;
+
+int32_t dividend = -100;
+int32_t divisor  =   7;
+
+/* Signed division: get quotient and remainder */
+int32_t quotient  = DIVSQRT_GetDivideQuotient (base, dividend, divisor, false);
+int32_t remainder = DIVSQRT_GetDivideRemainder(base, dividend, divisor, false);
+/* quotient == -14, remainder == -2 */
+
+/* Unsigned division */
+int32_t uquot = DIVSQRT_GetDivideQuotient(base, 100, 7, true);
+/* uquot == 14 */
+@endcode
+
+@subsection divsqrt_usage_sqrt Pattern 2: Integer Square Root
+
+@code{.c}
+#include "divsqrt_driver.h"
+
+DIVSQRT_Type *base = DIVSQRT;
+
+uint32_t radicand = 144U;
+uint16_t result   = DIVSQRT_Sqrt(base, radicand);
+/* result == 12 */
+
+/* Non-perfect square: floor result */
+result = DIVSQRT_Sqrt(base, 2U);
+/* result == 1  (floor(sqrt(2)) = 1) */
+@endcode
+
+@subsection divsqrt_usage_normal_start Pattern 3: Normal-Start Mode
+
+Use normal-start mode when the application needs to write DEND and DSOR
+independently before triggering calculation (e.g., when DSOR may be
+written speculatively).
+
+@code{.c}
+#include "divsqrt_driver.h"
+
+DIVSQRT_Type *base = DIVSQRT;
+
+/* Switch to normal-start mode (CSR[SRT] triggers division) */
+DIVSQRT_SetFastStartConfig(base, DIVSQRT_DisableFastStart);
+
+/* Now a plain GetDivideQuotient call still works correctly because
+   DIVSQRT_GetDivideQuotient() always writes CSR[SRT] after DSOR. */
+int32_t q = DIVSQRT_GetDivideQuotient(base, 256, 16, true);
+/* q == 16 */
+
+/* Restore default fast-start mode */
+DIVSQRT_SetFastStartConfig(base, DIVSQRT_EnableFastStart);
+@endcode
+
+@subsection divsqrt_usage_divbyzero Pattern 4: Divide-by-Zero Exception Handling
+
+@code{.c}
+#include "divsqrt_driver.h"
+
+DIVSQRT_Type *base = DIVSQRT;
+
+/* Enable divide-by-zero error termination */
+DIVSQRT_SetDivideByZeroConfig(base, true);
+
+/* Attempt divide-by-zero — reading RES will be error-terminated by hardware */
+int32_t result = DIVSQRT_GetDivideQuotient(base, 100, 0, false);
+/* result is undefined; the CPU bus fault / error handler is invoked */
+
+/* Disable divide-by-zero exception (register contents returned instead) */
+DIVSQRT_SetDivideByZeroConfig(base, false);
+@endcode
+
+@section divsqrt_api API Quick Reference
+
+@subsection divsqrt_api_div Division Operations
+| Function                        | Description                                          |
+|---------------------------------|------------------------------------------------------|
+| DIVSQRT_GetDivideQuotient()     | Hardware 32-bit signed/unsigned division — quotient. |
+| DIVSQRT_GetDivideRemainder()    | Hardware 32-bit signed/unsigned division — remainder.|
+
+@subsection divsqrt_api_sqrt Square Root Operation
+| Function          | Description                                              |
+|-------------------|----------------------------------------------------------|
+| DIVSQRT_Sqrt()    | Hardware 32-bit to 16-bit integer square root (floor).   |
+
+@subsection divsqrt_api_config Configuration
+| Function                         | Description                                          |
+|----------------------------------|------------------------------------------------------|
+| DIVSQRT_SetFastStartConfig()     | Select fast-start or normal-start division trigger.  |
+| DIVSQRT_SetDivideByZeroConfig()  | Enable or disable divide-by-zero error termination.  |
+
+@subsection divsqrt_api_status Status
+| Function                       | Description                                              |
+|--------------------------------|----------------------------------------------------------|
+| DIVSQRT_GetExecutionStatus()   | Query peripheral busy/idle state and last operation type.|
+
+@section divsqrt_notes Important Notes
+
+@subsection divsqrt_notes_sync Synchronous Blocking Behavior
+All API functions block until the hardware result is ready — the peripheral
+stalls the bus read on the RES register until computation completes.  No
+explicit busy-wait loop is needed.
+
+@subsection divsqrt_notes_faststart Fast-Start Default
+The default hardware reset state enables fast start.  Calling
+DIVSQRT_GetDivideQuotient() or DIVSQRT_GetDivideRemainder() is safe
+regardless of the current fast-start setting because both functions always
+write CSR[SRT] after DSOR to cover the normal-start case.
+
+@warning Divide-by-zero with exception enabled (DIVSQRT_SetDivideByZeroConfig(base, true))
+causes a bus-error termination on the RES register read.  Ensure a fault
+handler is in place before enabling this feature in production code.
+
+@warning The DIVSQRT_Sqrt() result is the **floor** of the exact square root
+(i.e., the largest integer n such that n² ≤ radicand).  It is not rounded.
+
+@subsection divsqrt_notes_status Status After Operation
+DIVSQRT_GetExecutionStatus() reflects the last completed operation.  After
+calling DIVSQRT_GetDivideQuotient(), the status will be DIVSQRT_IdleDivide
+once the result is read.  After DIVSQRT_Sqrt(), it will be DIVSQRT_IdleSquareRoot.
+
+@section divsqrt_integration Integration Guide
+
+@subsection divsqrt_integration_files Compilation Units
+The following source file must be added to the project build:
+@verbatim
+${SDK_PATH}/platform/drivers/src/divsqrt/divsqrt_driver.c
+@endverbatim
+
+@subsection divsqrt_integration_include Include Paths
+Add the following directory to the toolchain include path:
+@verbatim
+${SDK_PATH}/platform/drivers/inc/
+@endverbatim
+
+@subsection divsqrt_integration_symbols Compile Symbols
+No special compile-time symbols are required for this module.
+
+@subsection divsqrt_integration_deps Dependencies
+- @ref platform_drivers — Device register definitions (`DIVSQRT_Type`, register masks) are
+  provided by the device-specific `device_registers.h` header included transitively
+  through `divsqrt_driver.h`.
+
+*/

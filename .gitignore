@@ -6,5 +6,12 @@ target/keil/Listings/
 *.bak
 *.log
 
-# 原厂 SDK 由固定原始 ZIP 本地导入，不公开提交。
-/vendor/
+# 原始 SDK 中不属于固件库或许可不明确的本地资料，不纳入公开仓库。
+/vendor/ytmicro/sdk-1.5.0/sdk_cfg/
+/vendor/ytmicro/sdk-1.5.0/sdk.json
+/vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/YCT_Demos/
+/vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/linker/ghs/YTM32B1LE05_flash.ld
+
+# 可选大文件解压后的工作副本；原件以 XZ 归档跟踪。
+/vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/YTM32B1LE0.svd
+/vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Source/CommonTables/arm_common_tables.c

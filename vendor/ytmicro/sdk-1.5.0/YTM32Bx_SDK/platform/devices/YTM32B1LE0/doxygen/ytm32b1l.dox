@@ -1,0 +1,42 @@
+/** 
+
+@ingroup soc_support
+@defgroup soc_support_YTM32B1L YTM32B1L System Files
+@{
+@brief This module covers the SoC support file for YTM32B1L.
+<p>
+SystemInit method is called automatically from start-up code to do the minimum setup of the SoC.
+It disables the watchdog, enables FPU and the power mode protection if the corresponding feature macro is enabled.
+</p><p>
+SystemCoreClockUpdate method can be used at any time to update \ref SystemCoreClock. It evaluates the clock register settings and calculates
+the current core clock.
+</p>
+<p>
+SystemSoftwareReset method initiates a system reset.
+</p>
+@}
+
+@ingroup soc_header
+@defgroup soc_header_YTM32B1L  YTM32B1L SoC Header file
+@{
+@brief This module covers the YTM32B1L SoC Header file
+@}
+
+@ingroup soc_header_YTM32B1L
+@defgroup Peripheral_access_layer_YTM32B1L Peripheral access layer for YTM32B1L
+@{
+@brief This module covers all memory mapped register available on SoC
+@}
+
+@ingroup soc_header_YTM32B1L
+@defgroup Interrupt_vector_numbers_YTM32B1L Interrupt vector numbers for YTM32B1L
+@{
+@brief This module covers interrupt number allocation.
+@}
+
+@ingroup soc_header_YTM32B1L
+@defgroup Backward_Compatibility_Symbols_YTM32B1L Backward Compatibility Symbols for YTM32B1L
+@{
+@brief This module covers backward compatibility symbols.
+@}
+*/
