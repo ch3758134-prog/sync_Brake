@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 9,
-  "state": "active",
-  "recorded_at": "2026-12-02T03:09:00Z",
+  "sequence": 10,
+  "state": "submitted",
+  "recorded_at": "2026-12-02T03:20:23.667Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -31,7 +31,9 @@
     "Owner clarified minimum project means complete SDK resource preparation; requested adjustment",
     "management@da0e2f9aaf0d298795d84833a4b27bdc617e91ed",
     "firmware@ca0abd1eb843c456a21902300b14778286583a3c",
-    "#6 revision 3: W0 implementation authorization"
+    "#6 revision 3: W0 implementation authorization",
+    "firmware@ff7eb49cb80531fe28e3d019f6c83871c7fe81b4 (W0 landed and read back)",
+    "firmware@ff7eb49cb80531fe28e3d019f6c83871c7fe81b4:docs/w0-verification.md"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -40,13 +42,15 @@
     "evidence/BS-FW/BS-FW-01/keil-reference-review.md",
     "evidence/BS-FW/BS-FW-01/keil-startup-design.md",
     "evidence/BS-FW/BS-FW-01/w0-local-candidate.md",
-    "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md"
+    "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md",
+    "evidence/BS-FW/BS-FW-01/w0-firmware-delivery.md"
   ],
-  "summary": "已恢复完整 SDK 候选原件，核验原件 SHA/CRC、许可边界，完成本地完整 SDK 导入和独立 C 编译复核；正按 revision 3 落位 firmware。未执行 AC6 汇编链接或设备动作。",
-  "next": "提交自研工程及固定哈希本地 SDK 导入配置，核对确切 Git SHA 后提交验收回执。",
+  "summary": "W0 按 revision 3 正式落位 firmware@ff7eb49cb80531fe28e3d019f6c83871c7fe81b4，8 文件 blob 逐项回读一致，完整 Keil 工程及自研代码原样，SDK 固定哈希本地导入（1229 文件）实际测试通过；7 C 单元 ARM Clang 通过，AC6/实板未运行。",
+  "next": "BS-MGR 独立验收正式 firmware 提交；组织实际本地 Keil Rebuild-only 与日志回传，不烧录。后续功能须另行授权。",
   "blockers": [
-    "SDK 全包逐组件公开再分发许可未完全核定，采用合法原件本地导入。",
-    "当前无真实 Keil AC6，汇编链接/MAP/实板均未验证；真实制动功率禁止。"
+    "SDK 全包逐组件公开再分发许可未完全核定；通过本地原件导入完整 SDK，不阻塞本次工程落位。",
+    "真实 Windows Keil/AC6/DFP、实际板型与 AC6 汇编链接/MAP 尚未核验；本轮 NOT_RUN。",
+    "真实制动功率禁止，后续驱动与业务实现须另行授权。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
