@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 12,
-  "state": "submitted",
-  "recorded_at": "2026-12-02T06:06:58.883Z",
+  "sequence": 13,
+  "state": "blocked",
+  "recorded_at": "2026-12-02T06:40:16.476Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -37,7 +37,9 @@
     "firmware@062b016f1635562d46daa481542c9babf7b4400c",
     "Owner feedback on Keil target/group readability",
     "firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b",
-    "Owner approved six functional Keil groups"
+    "Owner approved six functional Keil groups",
+    "Owner explicitly requires SDK tracked in GitHub; current repository public",
+    "firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -49,14 +51,14 @@
     "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md",
     "evidence/BS-FW/BS-FW-01/w0-firmware-delivery.md",
     "evidence/BS-FW/BS-FW-01/w0-keil-naming.md",
-    "evidence/BS-FW/BS-FW-01/w0-keil-view.md"
+    "evidence/BS-FW/BS-FW-01/w0-keil-view.md",
+    "evidence/BS-FW/BS-FW-01/sdk-publication-preparation.md"
   ],
-  "summary": "Keil 工程视图按负责人确认收敛为六组，firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b，168 引用及有效属性、组外 XML 全部一致。真实 Keil 尚未执行。",
-  "next": "BS-MGR 验收；现场关闭旧工程，更新 firmware 后重新打开，核对六组及排除属性，Rebuild only。",
+  "summary": "已准备 876 原始 SDK 文件及许可、Git 补丁，165 厂商引用满足，独立 Git 应用和哈希校验通过。当前不能批量上传本地目录且无直接 Git 网络；未推送 SDK，提供本地推送包与完整私有 Keil 包。",
+  "next": "用负责人本地认证 Git 正常提交到 firmware 后回读；实际 Keil Rebuild only。",
   "blockers": [
-    "SDK 全包逐组件公开再分发许可未完全核定；通过本地原件导入完整 SDK，不阻塞本次工程落位。",
-    "真实 Windows Keil/AC6/DFP、实际板型与 AC6 汇编链接/MAP 尚未核验；本轮 NOT_RUN。",
-    "真实制动功率禁止，后续驱动与业务实现须另行授权。"
+    "SDK 文件批量传输接口不可用，直接容器 Git 网络无法解析 GitHub；远端 SDK 尚未落位。",
+    "真实 AC6 构建未验证；实际功率及设备动作禁止。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
