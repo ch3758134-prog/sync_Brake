@@ -1,0 +1,9 @@
+# W1.1–W1.5 基础软件首批实现交付
+负责人反复明确要求“改吧”，范围为 Clock、Reset、Board、GPIO、Interrupt、Timer、Timebase、OSIF，按上一轮已说明的计划实施；仅 EVB 非功率验证。总管理 #6 revision 3 尚未同步 W1，本次记录负责人直接实施指令，不修改管理授权或扩大至其余功能。firmware@d05502b78822f7fc4faddb851d43aba60100e0d8，父 9bfbf899289a9c171515d564304c073991978f5d，正常非强制更新后回读成功。W0 用户实测通过仍绑定原父提交。已读取项目固定 embedded-engineering、delivery-engineering、quality-review Skill，直接复用官方 SDK 并核对实际 MCU RM v1.8 §12.3.2、EFM RWS、Errata v1.8 E130001/E300001–004、EVB Rev.A 手册、SDK clock/pins/interrupt/pTMR/OSIF 实现；不公开上传原始手册。
+## 本批实现
+- Board 固定时钟及 GPIO 逻辑通道配置，LED 与按键解耦；Clock FIRC 标称48MHz、Core/Fast/Slow 24/24/12MHz，RWS=1；SDK 等待 FIRC 就绪、读取 FIRC valid 及三个时钟推算值，一次性 GPIO/pTMR IPC 门控配置。CMU 未启用，不是实际频率测量或正式产品时钟策略。
+- Reset 读取原始标志，不清除；GPIO 按表初始化、方向检查、初值回读、输入通路、逻辑读写及翻转、边沿配置、事件确认，SDK PSOR/PCOR；E300002 写前读标志，当前板级只启用 SW1 IRQ，E300001 数字滤波关闭，软件消抖但 E300004 电气慢沿仍未验证。
+- Interrupt 优先级及挂起管理、PRIMASK 保存恢复；pTMR0 四通道接口、停止/配置/启动、共享 IRQ 回调分派；LE0 SDK pTMR_CLOCK_NAMES=SLOW_BUS_CLK，通道0 由 Timebase 独占，12MHz/1ms reload=11999。显式停止和清除四通道以避免原 SDK reset 按共享 IRQ 数循环的限制。Timebase 32位毫秒计数、无符号回绕；OSIF 采用自研裸机适配且原 SDK OSIF 排除编译，不再使用 SysTick。仅主循环阻塞和 ISR 信号量投递，非线程互斥；依赖持续 tick，IRQ 屏蔽过长可能丢 tick，WCET/正式监督待测。
+- 主入口保留 RW/ZI 样本检查、时钟和复位诊断；加入 OSIF 延时及信号量自检；绿常亮、红灭、蓝500ms翻转，SW1 短按在250/500ms翻转间切换，SW2 按住蓝常亮，释放恢复。J13/J14 跳线须接通。未连接制动执行硬件，未开发通信/BMA510/Scheduler/Watchdog 或制动算法。看门狗仍暂关闭，仅隔离功率验证，不推广正式产品。烧录由负责人操作；仓库未写个人探针配置。
+## 实际检查
+本地 ARM Clang 17 Cortex-M0+ freestanding C11 -Wall -Wextra -Werror，模拟 __ARMCC_VERSION=6240000；20 个 C 单元实际编译成功，无诊断；Host mock timebase_osif_test.c 实际编译运行通过，覆盖未初始化/重复初始化、回绕、信号量立即等待/超时/饱和及 IRQ 状态恢复。非硬件测试。Keil XML 8 组（原6组加自研 Driver/Service），20 C+1汇编默认参与、55 C/汇编排除，186引用、37 include、1 scatter 在远端最终树全存在；24本地候选文件 Git blob 逐一匹配，README 单独同步，共25文件变更，无 vendor 变更。真实 AC6 汇编链接、MAP、烧录、硬件运行、频率精度、GPIO 边沿、定时器其他通道、MISRA 与安全验证均未运行。详见 firmware:docs/w1-foundation.md。交付给负责人拉取并 Rebuild 后执行 EVB 测试。

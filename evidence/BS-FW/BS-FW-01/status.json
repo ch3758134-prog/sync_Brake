@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 18,
+  "sequence": 19,
   "state": "submitted",
-  "recorded_at": "2026-12-02T08:42:40.603Z",
+  "recorded_at": "2026-12-02T09:34:17.602Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -46,7 +46,9 @@
     "Private EVB reference manual RM-YTM32B1LE0-Q64-EVB-REVA V1.0 sections 6–7, reread",
     "Owner explicitly instructed implementation and owner-performed isolated EVB flashing/test",
     "firmware@9bfbf899289a9c171515d564304c073991978f5d",
-    "Owner-supplied AC6 V6.24 build and ST-LINK/V2 configuration screenshots; owner reports successful flashing and expected LED behavior"
+    "Owner-supplied AC6 V6.24 build and ST-LINK/V2 configuration screenshots; owner reports successful flashing and expected LED behavior",
+    "Owner direct instruction to implement W1.1–W1.5 (Clock, Reset, Board, GPIO, Interrupt, Timer, Timebase, OSIF)",
+    "firmware@d05502b78822f7fc4faddb851d43aba60100e0d8"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -64,13 +66,15 @@
     "evidence/BS-FW/BS-FW-01/w0-user-keil-build.md",
     "evidence/BS-FW/BS-FW-01/w0-evb-led-test-design.md",
     "evidence/BS-FW/BS-FW-01/w0-evb-led-delivery.md",
-    "evidence/BS-FW/BS-FW-01/w0-evb-led-field-result.md"
+    "evidence/BS-FW/BS-FW-01/w0-evb-led-field-result.md",
+    "evidence/BS-FW/BS-FW-01/w1-foundation-delivery.md"
   ],
-  "summary": "负责人报告 W0 EVB LED 烧录成功、现象正确；现场 AC6 V6.24 构建 0 error/0 warning，基本启动、GPIO 与 SysTick 心跳功能通过（用户观察）。复位/冷启动重复性、时钟精度及安全未验证。",
-  "next": "BS-MGR 回读验收 W0 并组织 W1 基础运行环境设计和实施授权；本轮不改 firmware。",
+  "summary": "负责人直接要求的 W1.1–W1.5 已提交 firmware@d05502b78822f7fc4faddb851d43aba60100e0d8，20 C 单元独立 ARM Clang -Werror 和 Host Timebase/OSIF 测试通过；186工程引用/37 include/1 scatter 核验通过。待用户真实 Keil 与 EVB 测试。",
+  "next": "用户 Pull、Rebuild，隔离功率 EVB 验证 LED 心跳、SW1 IRQ、SW2 输入、复位；BS-MGR 同步直接实施指令及验收。后续 Scheduler/Watchdog/通信另行实施。",
   "blockers": [
-    "本地确切 SHA、MAP、最终 Flash 下载配置、复位与冷启动重复性尚未独立确认。",
-    "#6 revision 3 尚未同步负责人 LED 实施直接指令；W1 实施待授权，实际制动功率禁止。"
+    "本版本真实 Keil AC6 构建、MAP、EVB 运行与定时精度未确认；W0 本机最终下载配置仍未归档。",
+    "计时源长时间屏蔽中断可能丢 tick，正式实时性与监督尚待验证；看门狗临时关闭，禁止实际制动功率。",
+    "#6 revision 3 尚未同步负责人本轮 W1 实施指令，正式管理验收待确认。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
