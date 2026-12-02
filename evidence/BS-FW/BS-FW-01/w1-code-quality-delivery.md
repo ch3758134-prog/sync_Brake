@@ -1,0 +1,6 @@
+# W1 代码质量整改交付
+负责人指出旧版 main.c 等注释、排版与职责不合格，明确批准修订全部自研代码、编码规范和审查规则。本次只限 W1 代码质量整改；不改变管理任务、产品功能、芯片时钟/引脚/定时器分配/优先级、SDK、启动、链接、看门狗策略。firmware@d095462d4a3dff3e3050256ba12ba02510b4f230，父 d05502b78822f7fc4faddb851d43aba60100e0d8，普通非强制更新，远端回读成功。实际35文件变更，34个本地文件逐项 Git blob 核验，README同步，其他文件保持原SHA。
+## 实际改动
+全部自研 C/H 与测试按 Allman、4空格、独立语句/声明、必要空行及中文职责、接口、并发、硬件依据注释整理；建立 docs/c-coding-standard.md、docs/embedded-module-design.md、AGENTS.md、skills/firmware-c-development/SKILL.md、.clang-format 与 tools/check_c_style.py。项目专用 Skill 在固件分支，不修改总管理固定通用框架。main 只组织启动和异常，新增 src/validation/w1_validation.c/.h 管理 OSIF 自检、按键消抖与 LED 心跳，GPIO 初始化职责分离，BoardInfo 读取与按键/LED 写失败显式处理，EvbLed_Set 返回状态，失败记录 boot_failure 与 failure_led_written 并尝试红灯停驻；仅用于非功率验证，不代表安全关断。正常 SW1/SW2/LED 现象保持不变。
+## 验证
+本地机械风格检查26 C/H PASS；ARM Clang 17 Cortex-M0+ C11 -Wall -Wextra -Werror 模拟 __ARMCC_VERSION=6240000 逐个编译21 C 无诊断；两个 GCC Host mock 测试运行通过（Timebase/OSIF 与 W1 验证逻辑）。实际 Keil 工程8组、188文件引用、38包含路径及scatter全部存在，默认21 C+1 ASM、55 C/ASM排除。真实 AC6 汇编链接、MAP、烧录、实板 NOT_RUN；旧 W1 未获实板通过反馈。有限格式检查不是全面静态分析或MISRA，未执行clang-format。详细审查、复现命令与限制：firmware:docs/w1-code-quality-review.md。看门狗关闭、时钟精度、pTMR丢tick、共享IRQ和OSIF阻塞上界仍未验证，禁止实际制动功率。未实现 Scheduler、Watchdog、通信或 BMA510。总管理需回读本次用户批准的整改与验收，#6 revision3 尚未同步本轮范围。

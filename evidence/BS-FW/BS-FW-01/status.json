@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 19,
+  "sequence": 20,
   "state": "submitted",
-  "recorded_at": "2026-12-02T09:34:17.602Z",
+  "recorded_at": "2026-12-02T09:54:45.449Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -48,7 +48,9 @@
     "firmware@9bfbf899289a9c171515d564304c073991978f5d",
     "Owner-supplied AC6 V6.24 build and ST-LINK/V2 configuration screenshots; owner reports successful flashing and expected LED behavior",
     "Owner direct instruction to implement W1.1–W1.5 (Clock, Reset, Board, GPIO, Interrupt, Timer, Timebase, OSIF)",
-    "firmware@d05502b78822f7fc4faddb851d43aba60100e0d8"
+    "firmware@d05502b78822f7fc4faddb851d43aba60100e0d8",
+    "Owner direct instruction approving W1 coding conventions and quality refactor",
+    "firmware@d095462d4a3dff3e3050256ba12ba02510b4f230"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -67,14 +69,15 @@
     "evidence/BS-FW/BS-FW-01/w0-evb-led-test-design.md",
     "evidence/BS-FW/BS-FW-01/w0-evb-led-delivery.md",
     "evidence/BS-FW/BS-FW-01/w0-evb-led-field-result.md",
-    "evidence/BS-FW/BS-FW-01/w1-foundation-delivery.md"
+    "evidence/BS-FW/BS-FW-01/w1-foundation-delivery.md",
+    "evidence/BS-FW/BS-FW-01/w1-code-quality-delivery.md"
   ],
-  "summary": "负责人直接要求的 W1.1–W1.5 已提交 firmware@d05502b78822f7fc4faddb851d43aba60100e0d8，20 C 单元独立 ARM Clang -Werror 和 Host Timebase/OSIF 测试通过；186工程引用/37 include/1 scatter 核验通过。待用户真实 Keil 与 EVB 测试。",
-  "next": "用户 Pull、Rebuild，隔离功率 EVB 验证 LED 心跳、SW1 IRQ、SW2 输入、复位；BS-MGR 同步直接实施指令及验收。后续 Scheduler/Watchdog/通信另行实施。",
+  "summary": "W1 全部自研源码质量整改已提交 firmware@d095462d4a3dff3e3050256ba12ba02510b4f230；26 C/H 风格检查、21 C ARM Clang 独立编译、2组Host回归通过，188引用和38包含路径核验通过。",
+  "next": "用户 Pull、Keil Rebuild、隔离功率 EVB 按原 W1 现象验证；总管理验收并同步项目专用编码规范。",
   "blockers": [
-    "本版本真实 Keil AC6 构建、MAP、EVB 运行与定时精度未确认；W0 本机最终下载配置仍未归档。",
-    "计时源长时间屏蔽中断可能丢 tick，正式实时性与监督尚待验证；看门狗临时关闭，禁止实际制动功率。",
-    "#6 revision 3 尚未同步负责人本轮 W1 实施指令，正式管理验收待确认。"
+    "本版真实 Keil AC6 构建、MAP、EVB 实测尚未确认，上一版 W1 也未获实板通过反馈。",
+    "机械风格检查并非全面静态分析或MISRA审查；正式实时性、看门狗和安全验证未完成，禁止实际制动功率。",
+    "#6 revision3 尚未同步负责人直接批准的 W1 及整改范围，待总管理验收。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
