@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 15,
+  "sequence": 16,
   "state": "submitted",
-  "recorded_at": "2026-12-02T08:08:39.805Z",
+  "recorded_at": "2026-12-02T08:18:03.271Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -41,7 +41,9 @@
     "Owner explicitly requires SDK tracked in GitHub; current repository public",
     "firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b",
     "firmware@852a10a9f913db43d2b38d9981d30c12dd9cae27",
-    "Owner-reported successful local Keil build with screenshot (2026-12-02); remote HEAD checked, local SHA unconfirmed"
+    "Owner-reported successful local Keil build with screenshot (2026-12-02); remote HEAD checked, local SHA unconfirmed",
+    "Owner confirms YTM32B1LE0 EVB Q64 Rev.A and requests LED-based startup verification; owner handles flashing",
+    "Private EVB reference manual RM-YTM32B1LE0-Q64-EVB-REVA V1.0 sections 6–7, reread"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -56,14 +58,14 @@
     "evidence/BS-FW/BS-FW-01/w0-keil-view.md",
     "evidence/BS-FW/BS-FW-01/sdk-publication-preparation.md",
     "evidence/BS-FW/BS-FW-01/sdk-github-delivery.md",
-    "evidence/BS-FW/BS-FW-01/w0-user-keil-build.md"
+    "evidence/BS-FW/BS-FW-01/w0-user-keil-build.md",
+    "evidence/BS-FW/BS-FW-01/w0-evb-led-test-design.md"
   ],
-  "summary": "用户现场 Keil Build PASS 截图：0 error / 0 warning，汇编、链接、HEX 生成；Code 1630 RO 318 RW 4 ZI 1572。远端 firmware HEAD 已核对；本地 SHA、完整日志和 MAP 待补，运行未验证。",
-  "next": "BS-MGR 独立验收 W0 构建并明确非功率启动验证、W1 基础软件实施授权；并行研究板级配置、时间基准和监督，不进行设备动作。",
+  "summary": "已核实 Rev.A 评估板手册用户 LED、跳线和有效电平；提出绿常亮/蓝心跳/红异常的 W0 非功率验证方案并核对 GPIO 与 SysTick 真实 SDK 源码。尚未实施。",
+  "next": "BS-MGR 同步负责人 LED 验证要求及 W0 测试实施范围；BS-FW 按独立 EVB 模块完成代码，用户负责烧录和现象反馈。",
   "blockers": [
-    "本地确切 Git SHA、工具链版本、完整构建日志、MAP 未提交；尚无实板运行证据。",
-    "当前 #6 仅 W0 落位与非设备构建，后续烧录/设备及 W1 实施须另行授权；实际制动功率禁止。",
-    "两个可选 SDK 大文件归档存储，后续使用时按需恢复。"
+    "#6 revision 3 不含新增 GPIO/LED 测试实现及设备验证授权；当前仅设计。",
+    "现场 J14 跳线状态和具体构建/运行证据待核对；实际制动功率禁止。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
