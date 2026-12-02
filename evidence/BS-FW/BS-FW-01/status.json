@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 3,
-  "sequence": 14,
+  "sequence": 15,
   "state": "submitted",
-  "recorded_at": "2026-12-02T07:02:28.007Z",
+  "recorded_at": "2026-12-02T08:08:39.805Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -40,7 +40,8 @@
     "Owner approved six functional Keil groups",
     "Owner explicitly requires SDK tracked in GitHub; current repository public",
     "firmware@14411b4bd87814b66b05995c6cffc2bd43c8818b",
-    "firmware@852a10a9f913db43d2b38d9981d30c12dd9cae27"
+    "firmware@852a10a9f913db43d2b38d9981d30c12dd9cae27",
+    "Owner-reported successful local Keil build with screenshot (2026-12-02); remote HEAD checked, local SHA unconfirmed"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -54,13 +55,15 @@
     "evidence/BS-FW/BS-FW-01/w0-keil-naming.md",
     "evidence/BS-FW/BS-FW-01/w0-keil-view.md",
     "evidence/BS-FW/BS-FW-01/sdk-publication-preparation.md",
-    "evidence/BS-FW/BS-FW-01/sdk-github-delivery.md"
+    "evidence/BS-FW/BS-FW-01/sdk-github-delivery.md",
+    "evidence/BS-FW/BS-FW-01/w0-user-keil-build.md"
   ],
-  "summary": "SDK 已直接落位 firmware@852a10a9f913db43d2b38d9981d30c12dd9cae27；876 项 SDK 资源（874 原文件、2 无损归档），完整路径静态核查通过，Git pull 无需导入。",
-  "next": "本地 GitHub Desktop 拉取 firmware，真实 Keil Rebuild only，保留日志与 MAP，BS-MGR 验收。",
+  "summary": "用户现场 Keil Build PASS 截图：0 error / 0 warning，汇编、链接、HEX 生成；Code 1630 RO 318 RW 4 ZI 1572。远端 firmware HEAD 已核对；本地 SHA、完整日志和 MAP 待补，运行未验证。",
+  "next": "BS-MGR 独立验收 W0 构建并明确非功率启动验证、W1 基础软件实施授权；并行研究板级配置、时间基准和监督，不进行设备动作。",
   "blockers": [
-    "真实 Keil AC6 编译链接未执行；禁止实际设备/制动功率。",
-    "两个可选 SDK 大文件归档存储，若后续使用需按需恢复。"
+    "本地确切 Git SHA、工具链版本、完整构建日志、MAP 未提交；尚无实板运行证据。",
+    "当前 #6 仅 W0 落位与非设备构建，后续烧录/设备及 W1 实施须另行授权；实际制动功率禁止。",
+    "两个可选 SDK 大文件归档存储，后续使用时按需恢复。"
   ],
   "decision_requests": [
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
