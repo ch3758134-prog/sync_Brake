@@ -16,3 +16,6 @@
 新软件架构、目标工程和调度方式；真实 MCU/PCB 与外设资源；输入来源、运动采集、执行和保护责任；控制算法与标定；参数持久化和诊断；统一 HMI 合同。先回查已批准设计，不重复研究已明确事实。重要架构及产品安全决定与负责人讨论，不以当前管理重建授权替代实施授权。
 
 原始有效技术输入见 [证据索引](verification/INDEX.md)。
+
+## 固件起点与固定工程路径
+负责人确定采用完整官方 SDK 资源、配套原生启动及链接文件的最小 Keil 工程，按专项回执 [d770c19e](https://github.com/ch3758134-prog/sync_Brake/blob/d770c19e190396822d7b82291ad489d3d7dd8f69/evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md) 进行受控落位；正式工程路径为 firmware:target/keil/BrakeSync.uvprojx，src/ 自研代码，vendor/ 厂商资源（公开分发权须核实）。只接受本次从零建立的 W0 基础工程范围，不接受其他架构、引脚、正式控制律或安全例外作为产品定案。目标 AC6 构建、汇编链接、MAP、烧录与实物均未验；真实制动功率仍禁止。

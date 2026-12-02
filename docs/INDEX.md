@@ -9,3 +9,5 @@
 - [研发组织与任务](https://github.com/ch3758134-prog/sync_Brake/issues/3)；[Issue 列表](https://github.com/ch3758134-prog/sync_Brake/issues)；[PR](https://github.com/ch3758134-prog/sync_Brake/pulls)。
 
 通用研发框架固定于 [Project-AI-Sys](https://github.com/ch3758134-prog/Project-AI-Sys/tree/436900b4c9d016d571db5948020096f4554d8537)。历史原文属于证据，不是旧管理授权。当前生效的产品要求以负责人决定及 SYSTEM/DESIGN 为准；尚未完成细节恢复时回查原文，不重复审批已确定需求。
+
+- [固定分支与基础工程落位决定](decisions/002-fixed-branches.md)。

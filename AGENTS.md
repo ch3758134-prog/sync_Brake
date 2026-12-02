@@ -5,7 +5,7 @@
 - 知识入口：[docs/INDEX.md](docs/INDEX.md)；[当前状态](docs/STATUS.md)。
 - 管理控制：[Issue #3](https://github.com/ch3758134-prog/sync_Brake/issues/3)；现任总管理 BS-MGR，epoch 1。
 - 项目领域：embedded、automotive electronics、system design、mobile。
-- 工程：产品需求、版本路线已确定；软件研发从零开始，无有效软件资产。main 保持中性入口；firmware、firmware-keil-simple、app 为历史分支，不作为实施起点。新工程分支待设计与任务授权。
+- 工程：固定四条正式分支：main（入口）、management（管理）、firmware（唯一 MCU 固件）、app（唯一手机 App）。firmware 与 app 平行，不合并 main。Keil 工程固定 firmware:target/keil/BrakeSync.uvprojx。此前试验代码不作为资产；多余 firmware-keil-simple 已退出研发，待管理员删除其 ref。evidence/bs-fw 仅为授权成果通道，非产品分支；不随意增设长期分支。
 - 当前授权：总管理可维护管理知识和组织任务；专项必须按当前 Issue 的范围工作。未经具体授权不修改产品代码，不合并/发布，不执行设备动作。EVB_NO_BRAKE_POWER；真实制动功率独立安全准入前严禁操作。公开仓库不上传受限资料。
 - 旧 ProjectControl、P0–P8 管理流程、旧任务授权全部退出；历史有效产品决定、安全和工程质量要求保留。
 
