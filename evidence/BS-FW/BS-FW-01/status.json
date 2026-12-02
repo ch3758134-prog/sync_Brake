@@ -5,10 +5,10 @@
   "assignment": "BS-FW-01",
   "worker": "BS-FW",
   "epoch": 1,
-  "revision": 2,
-  "sequence": 8,
-  "state": "submitted",
-  "recorded_at": "2026-12-02T01:38:00Z",
+  "revision": 3,
+  "sequence": 9,
+  "state": "active",
+  "recorded_at": "2026-12-02T03:09:00Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -28,7 +28,10 @@
     "main@4a04b7969f619ed84bc68bd729f9f73c5462d1c7 (README-only tree)",
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:docs/DESIGN.md",
     "Owner explicitly accepted SDK native startup/scatter and W0 minimum Keil project",
-    "Owner clarified minimum project means complete SDK resource preparation; requested adjustment"
+    "Owner clarified minimum project means complete SDK resource preparation; requested adjustment",
+    "management@da0e2f9aaf0d298795d84833a4b27bdc617e91ed",
+    "firmware@ca0abd1eb843c456a21902300b14778286583a3c",
+    "#6 revision 3: W0 implementation authorization"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
@@ -39,16 +42,13 @@
     "evidence/BS-FW/BS-FW-01/w0-local-candidate.md",
     "evidence/BS-FW/BS-FW-01/base-full-sdk-candidate.md"
   ],
-  "summary": "已按负责人要求制作完整 SDK Keil 基础工程候选，1229 原始 SDK 文件逐字节一致、32 分组、168 引用，7 个默认 C 单元独立 ARM Clang 检查通过；Clock/RCU 只读观测，未启用实体输出。真实 Keil 构建仍待验。",
-  "next": "BS-MGR 回读并同步正式产品分支与实施授权；本地 Keil 仅 Rebuild 核对分组、汇编链接及 MAP。",
+  "summary": "已恢复完整 SDK 候选原件，核验原件 SHA/CRC、许可边界，完成本地完整 SDK 导入和独立 C 编译复核；正按 revision 3 落位 firmware。未执行 AC6 汇编链接或设备动作。",
+  "next": "提交自研工程及固定哈希本地 SDK 导入配置，核对确切 Git SHA 后提交验收回执。",
   "blockers": [
-    "#6 远端产品分支/写入权限尚未同步负责人 W0 决定。",
-    "真实 AC6/DFP、实际开发板和编译链接未验证；临时关看门狗例外不可推广。",
-    "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
-    "真实制动功率禁止。"
+    "SDK 全包逐组件公开再分发许可未完全核定，采用合法原件本地导入。",
+    "当前无真实 Keil AC6，汇编链接/MAP/实板均未验证；真实制动功率禁止。"
   ],
   "decision_requests": [
-    "D-FW-02 中 W0 采用 SDK 原生配套启动/链接，负责人已明确采纳；请管理同步并分配正式工程路径。",
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
     "D-FW-03：逻辑请求、许可、反馈正式安全接口",
     "建议 BS-MGR 评估 Project-AI-Sys 新候选 ref 及本地衔接，不静默升级"
