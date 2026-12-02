@@ -6,9 +6,9 @@
   "worker": "BS-FW",
   "epoch": 1,
   "revision": 2,
-  "sequence": 6,
+  "sequence": 7,
   "state": "submitted",
-  "recorded_at": "2026-12-01T09:50:00Z",
+  "recorded_at": "2026-12-02T01:14:00Z",
   "input_refs": [
     "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537",
@@ -26,26 +26,28 @@
     "Owner: use Keil and own code organization; vendor resources only as necessary",
     "Project-AI-Sys@7b51a301a21c8d547e7d07f2a9c7f34d22cea49b (review only, not adopted)",
     "main@4a04b7969f619ed84bc68bd729f9f73c5462d1c7 (README-only tree)",
-    "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:docs/DESIGN.md"
+    "management@64ec849bb439b8c1054bd4b2d76b8e39b218b9ad:docs/DESIGN.md",
+    "Owner explicitly accepted SDK native startup/scatter and W0 minimum Keil project"
   ],
   "artifacts": [
     "evidence/BS-FW/BS-FW-01/architecture-research.md",
     "evidence/BS-FW/BS-FW-01/target-input-recovery.md",
     "evidence/BS-FW/BS-FW-01/sdk-intake-review.md",
     "evidence/BS-FW/BS-FW-01/keil-reference-review.md",
-    "evidence/BS-FW/BS-FW-01/keil-startup-design.md"
+    "evidence/BS-FW/BS-FW-01/keil-startup-design.md",
+    "evidence/BS-FW/BS-FW-01/w0-local-candidate.md"
   ],
-  "summary": "已复核新框架候选及现行 Skills/质量规范，重新读取两 ZIP，完成 SDK 原生与 YCT 生成启动链对照、IRQ/OSIF/pTMR 真实源码审查、最小 Keil 实施工作包与本地验证方案；main 树仅 README。建议优先评估 SDK 原生完整启动/链接组合，尚未批准或构建。",
-  "next": "BS-MGR 回读，处理框架更新、YCT旧路径与自主Keil要求的规范差异，收敛重要设计并明确新工程分支及W0实施授权；取得授权后建立最小目标工程，本地Keil构建。",
+  "summary": "按负责人明确决定生成 W0 独立本地 Keil 工程候选 ZIP，16 个原版 SDK 文件，3 个 C 编译单元经独立 ARM-target Clang 检查通过，无真实 AC6 汇编或链接；未修改远端产品代码。交付记录含包哈希及验证条件。",
+  "next": "BS-MGR 直接回读并确认正式工程分支、授权与本地 Keil build-only 验证；当前候选在用户会话附件，尚非远程正式源码。",
   "blockers": [
-    "#6 当前仍仅研究；需 BS-MGR 明确 W0 实施分支/写入路径与范围，不自行授权。",
-    "真实开发板/当前 MDK、AC6、DFP、调试器以及纳入 SDK 文件许可仍待核验；本容器无 Keil。",
+    "#6 远端产品分支/写入权限尚未同步负责人 W0 决定。",
+    "真实 AC6/DFP、实际开发板和编译链接未验证；临时关看门狗例外不可推广。",
     "#4：最终参数、选配、控制时限等细节仍待恢复，阻塞定量接口/算法。",
     "真实制动功率禁止。"
   ],
   "decision_requests": [
+    "D-FW-02 中 W0 采用 SDK 原生配套启动/链接，负责人已明确采纳；请管理同步并分配正式工程路径。",
     "D-FW-01：ASW/BSW，协作调度以时序证据验收",
-    "D-FW-02：自主 Keil 工程，优先 SDK 原生配套启动/链接候选；与历史规范冲突、干净分支和实施授权由 BS-MGR 收敛",
     "D-FW-03：逻辑请求、许可、反馈正式安全接口",
     "建议 BS-MGR 评估 Project-AI-Sys 新候选 ref 及本地衔接，不静默升级"
   ]
