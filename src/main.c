@@ -1,58 +1,106 @@
-/* W1 EVB 非功率验证入口。驱动和服务不依赖此测试逻辑。 */
-#include <stdint.h>
+/**
+ * @file main.c
+ * @brief BrakeSync 程序入口：启动检查、板级初始化及 W1 验证调度。
+ * @note 当前仅为 EVB 非功率验证版本，不允许实际制动执行。
+ */
+
 #include <stdbool.h>
+#include <stdint.h>
+
 #include "board.h"
 #include "board_info.h"
 #include "evb_led.h"
-#include "timebase.h"
-#include "osif.h"
+#include "w1_validation.h"
+
 #define BOOT_DATA_EXPECTED UINT32_C(0x42535730)
+
+/* 诊断入口：保留故障阶段与红灯写入结果，不宣称硬件安全状态。 */
+typedef enum
+{
+    BOOT_FAILURE_NONE,
+    BOOT_FAILURE_MEMORY,
+    BOOT_FAILURE_BOARD,
+    BOOT_FAILURE_CLOCK_OBSERVATION,
+    BOOT_FAILURE_OSIF,
+    BOOT_FAILURE_VALIDATION_INIT,
+    BOOT_FAILURE_VALIDATION_RUNTIME
+} Boot_Failure;
+
+/* 启动诊断变量，仅供调试观测，不用于 ISR/任务同步。 */
 static volatile uint32_t boot_data = BOOT_DATA_EXPECTED;
 static volatile uint32_t boot_bss;
 static volatile BoardInfo_Snapshot boot_board_info;
 static volatile Board_InitResult boot_status;
 static volatile bool boot_memory_ok;
 static volatile bool osif_test_ok;
+
+static volatile Boot_Failure boot_failure;
+static volatile bool failure_led_written;
+
+/**
+ * @brief 记录当前验证失败原因；GPIO 可用时尝试点亮红灯并停止验证。
+ * @note 仅适用于不连接制动功率的 EVB；不是产品故障保护或恢复策略。
+ */
+static void StopValidation(Boot_Failure failure, bool leds_available)
+{
+    boot_failure = failure;
+
+    if (leds_available)
+    {
+        failure_led_written = EvbLed_Set(false, false, true);
+    }
+
+    for (;;)
+    {
+        /* 保持停驻，保留启动诊断证据，等待人工复位或调试。 */
+    }
+}
+
 int main(void)
 {
     BoardInfo_Snapshot info = {0};
+
+    /* RW/ZI 样本检查不能替代全部 RAM 或 ECC 验证。 */
     boot_memory_ok = (boot_data == BOOT_DATA_EXPECTED) && (boot_bss == 0U);
-    if (!boot_memory_ok) { for (;;) {} }
-    boot_status = Board_Init();
-    (void)BoardInfo_Read(&info);
-    boot_board_info = info;
-    if (boot_status != BOARD_INIT_OK) {
-        if (Board_LedsReady()) { EvbLed_Set(false, false, true); }
-        for (;;) {}
+
+    if (!boot_memory_ok)
+    {
+        StopValidation(BOOT_FAILURE_MEMORY, false);
     }
-    /* SDK 延时、信号量超时使用同一 pTMR 计数；无 SysTick。 */
-    semaphore_t test_sem;
-    const uint32_t start = Timebase_NowMs();
-    OSIF_TimeDelay(10U);
-    osif_test_ok = Timebase_Elapsed(start, 10U) && OSIF_SemaCreate(&test_sem, 0U) == STATUS_SUCCESS &&
-        OSIF_SemaWait(&test_sem, 2U) == STATUS_TIMEOUT && OSIF_SemaPost(&test_sem) == STATUS_SUCCESS &&
-        OSIF_SemaWait(&test_sem, 0U) == STATUS_SUCCESS;
-    if (!osif_test_ok) { EvbLed_Set(false, false, true); for (;;) {} }
-    bool blue = false, displayed = false, fast = false, armed = true, candidate = false, stable = false;
-    uint32_t previous = Timebase_NowMs(), changed = previous, seen_edges = 0U;
-    EvbLed_Set(false, true, false);
-    for (;;) {
-        const uint32_t now = Timebase_NowMs();
-        bool key1 = false, key2 = false;
-        (void)Board_ReadKey1(&key1);
-        (void)Board_ReadKey2(&key2);
-        /* 30ms 软件消抖：必须观察到下降沿 IRQ 和稳定低电平。 */
-        if (key1 != candidate) { candidate = key1; changed = now; }
-        if (candidate != stable && (uint32_t)(now - changed) >= 30U) {
-            stable = candidate;
-            if (!stable) { armed = true; }
-            else if (armed && Board_Key1EdgeCount() != seen_edges) {
-                seen_edges = Board_Key1EdgeCount(); fast = !fast; armed = false;
-            }
+
+    /* 板级资源初始化，并保留时钟和复位原因快照。 */
+    boot_status = Board_Init();
+    const bool clock_valid = BoardInfo_Read(&info);
+    boot_board_info = info;
+
+    if (boot_status != BOARD_INIT_OK)
+    {
+        StopValidation(BOOT_FAILURE_BOARD, Board_LedsReady());
+    }
+
+    if (!clock_valid)
+    {
+        StopValidation(BOOT_FAILURE_CLOCK_OBSERVATION, Board_LedsReady());
+    }
+
+    /* 验证逻辑与基础驱动分离，main 只负责阶段组织与错误处理。 */
+    osif_test_ok = W1Validation_CheckOsif();
+
+    if (!osif_test_ok)
+    {
+        StopValidation(BOOT_FAILURE_OSIF, Board_LedsReady());
+    }
+
+    if (!W1Validation_Init())
+    {
+        StopValidation(BOOT_FAILURE_VALIDATION_INIT, Board_LedsReady());
+    }
+
+    for (;;)
+    {
+        if (!W1Validation_Task())
+        {
+            StopValidation(BOOT_FAILURE_VALIDATION_RUNTIME, Board_LedsReady());
         }
-        if ((uint32_t)(now - previous) >= (fast ? 250U : 500U)) { previous = now; blue = !blue; }
-        /* SW2 按住时蓝灯常亮，验证独立输入轮询；释放恢复心跳。 */
-        const bool requested = blue || key2;
-        if (requested != displayed) { EvbLed_Set(requested, true, false); displayed = requested; }
     }
 }

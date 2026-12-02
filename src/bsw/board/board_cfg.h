@@ -1,12 +1,30 @@
+/**
+ * @file board_cfg.h
+ * @brief EVB Q64 Rev.A 板级资源声明，不代表量产板引脚分配。
+ */
 #ifndef BRAKESYNC_BOARD_CFG_H
 #define BRAKESYNC_BOARD_CFG_H
+
 #include "bs_clock.h"
 #include "gpio.h"
-/* EVB Q64 Rev.A，不是量产板资源分配。 */
-typedef enum { BOARD_LED_BLUE, BOARD_LED_GREEN, BOARD_LED_RED, BOARD_KEY1, BOARD_KEY2, BOARD_GPIO_COUNT } Board_Gpio;
+
+/* GPIO 配置表的逻辑通道，供 Board 和 LED 模块使用。 */
+typedef enum
+{
+    BOARD_LED_BLUE,
+    BOARD_LED_GREEN,
+    BOARD_LED_RED,
+    BOARD_KEY1,
+    BOARD_KEY2,
+    BOARD_GPIO_COUNT
+} Board_Gpio;
+
 extern const Clock_Config Board_ClockConfig;
 extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
-#define BOARD_TIMEBASE_CHANNEL 0U
-#define BOARD_TIMER_PRIORITY 1U
-#define BOARD_GPIO_PRIORITY 2U
-#endif
+
+/* 通道资源和中断优先级由本板统一分配。 */
+#define BOARD_TIMEBASE_CHANNEL  (0U)
+#define BOARD_TIMER_PRIORITY    (1U)
+#define BOARD_GPIO_PRIORITY     (2U)
+
+#endif /* BRAKESYNC_BOARD_CFG_H */

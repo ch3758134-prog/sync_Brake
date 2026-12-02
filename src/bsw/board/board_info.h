@@ -1,10 +1,14 @@
+/**
+ * @file board_info.h
+ * @brief 板级启动时钟与复位信息快照。
+ */
 #ifndef BRAKESYNC_BOARD_INFO_H
 #define BRAKESYNC_BOARD_INFO_H
 
 #include <stdbool.h>
 #include <stdint.h>
 
-/* 启动时钟配置推算值（Hz），不是频率实测值。复位标志保持原始位图。 */
+/* 频率单位 Hz，为 SDK 推算值而非实测值。 */
 typedef struct
 {
     uint32_t reset_flags;
@@ -14,8 +18,12 @@ typedef struct
     bool clock_valid;
 } BoardInfo_Snapshot;
 
-/* 仅主循环上下文调用；不清除复位标志、不改写时钟；out 不得为空。
- * 返回 false 表示参数无效或时钟无法解析，非硬件安全许可。 */
+/**
+ * @brief 读取复位原因及当前时钟配置快照。
+ * @param[out] out 输出快照，不能为空。
+ * @return true 表示时钟读取有效；false 表示参数或时钟读取异常。
+ * @note 主循环上下文使用；不清除复位标志、不更改时钟，也不提供安全许可。
+ */
 bool BoardInfo_Read(BoardInfo_Snapshot *out);
 
-#endif
+#endif /* BRAKESYNC_BOARD_INFO_H */

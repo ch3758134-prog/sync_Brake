@@ -1,10 +1,60 @@
+/**
+ * @file board_cfg.c
+ * @brief YTM32B1LE0 EVB Q64 Rev.A 时钟及 GPIO 资源配置。
+ */
+
 #include "board_cfg.h"
-/* FIRC 48MHz /2 /1 /2；RWS=1 保留 Flash 访问余量。 */
-const Clock_Config Board_ClockConfig = {2U, 1U, 2U, 1U};
-const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] = {
-    [BOARD_LED_BLUE]  = {GPIO_PORT_D, 7U, GPIO_OUTPUT, GPIO_PULL_NONE, true},
-    [BOARD_LED_GREEN] = {GPIO_PORT_D, 6U, GPIO_OUTPUT, GPIO_PULL_NONE, true},
-    [BOARD_LED_RED]   = {GPIO_PORT_D, 5U, GPIO_OUTPUT, GPIO_PULL_NONE, true},
-    [BOARD_KEY1]      = {GPIO_PORT_E, 0U, GPIO_INPUT, GPIO_PULL_UP, false},
-    [BOARD_KEY2]      = {GPIO_PORT_E, 1U, GPIO_INPUT, GPIO_PULL_UP, false}
+
+/* FIRC 标称 48 MHz；Core/Fast/Slow 为 24/24/12 MHz，Flash RWS=1。 */
+const Clock_Config Board_ClockConfig =
+{
+    .core_div = 2U,
+    .fast_div = 1U,
+    .slow_div = 2U,
+    .flash_wait = 1U
+};
+
+/* Rev.A 手册 §6、§7：三个 LED 与两个用户按键均低有效。 */
+const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] =
+{
+    [BOARD_LED_BLUE] =
+    {
+        .port = GPIO_PORT_D,
+        .pin = 7U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = true
+    },
+    [BOARD_LED_GREEN] =
+    {
+        .port = GPIO_PORT_D,
+        .pin = 6U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = true
+    },
+    [BOARD_LED_RED] =
+    {
+        .port = GPIO_PORT_D,
+        .pin = 5U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = true
+    },
+    [BOARD_KEY1] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 0U,
+        .direction = GPIO_INPUT,
+        .pull = GPIO_PULL_UP,
+        .initial_high = false
+    },
+    [BOARD_KEY2] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 1U,
+        .direction = GPIO_INPUT,
+        .pull = GPIO_PULL_UP,
+        .initial_high = false
+    }
 };

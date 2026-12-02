@@ -1,0 +1,7 @@
+# BrakeSync firmware development instructions
+
+- 自研 C/H 及 C 测试必须遵守 [编码规范](docs/c-coding-standard.md) 和 [模块设计规范](docs/embedded-module-design.md)。
+- 开发前阅读仓库当前管理任务与固定专业研发 Skill；额外执行本分支 [固件编码与审查 Skill](skills/firmware-c-development/SKILL.md)。
+- 不格式化、重写或擅自升级 `vendor/`；仅修改本次获准范围。Keil 保持简洁的功能分组。
+- 提交前执行 `python tools/check_c_style.py`、实际编译及适用测试，检查代码可读性和错误处理。真实 Keil、实板与产品安全验证分别记录。
+- 禁止将临时 EVB 诊断或 LED 状态作为实际制动安全许可。没有授权不得进行设备或真实制动功率操作。

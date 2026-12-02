@@ -1,75 +1,155 @@
+/**
+ * @file timer.c
+ * @brief 基于官方 pTMR 驱动的周期定时与共享中断分派。
+ */
+
 #include "timer.h"
+
+#include <stddef.h>
+
 #include "bs_clock.h"
 #include "interrupt.h"
 #include "ptmr_driver.h"
-#include <stddef.h>
+
+#define TIMER_INSTANCE          (0U)
+#define TIMER_US_PER_SECOND     (1000000U)
+#define TIMER_MAX_CLOCK_COUNTS  UINT64_C(4294967296)
+
+/* 由主循环在临界区内更新，ISR 读取；配置仅允许在通道停止时进行。 */
 static Timer_Callback volatile callbacks[pTMR_CH_COUNT];
 static volatile bool running[pTMR_CH_COUNT];
 static bool initialized;
+
+/* 向量表引用的共享中断入口。 */
 void pTMR0_IRQHandler(void);
+
 bool Timer_Init(uint8_t priority)
 {
-    if (initialized || !Clock_EnablePeripheral(CLOCK_PERIPHERAL_PTMR) ||
-        !Interrupt_Configure(INTERRUPT_PTMR, priority)) { return false; }
     ptmr_user_config_t config;
-    pTMR_DRV_GetDefaultConfig(&config);
-    pTMR_DRV_Init(0U, &config);
-    /* SDK Reset 循环按 IRQ 数而非通道数；显式清理全部通道。 */
-    for (uint8_t c = 0U; c < pTMR_CH_COUNT; ++c) {
-        pTMR_DRV_StopTimerChannels(0U, c);
-        pTMR_DRV_DisableTimerChannelInterrupt(0U, c);
-        pTMR_DRV_ClearInterruptFlagTimerChannels(0U, c);
+
+    if (initialized || !Clock_EnablePeripheral(CLOCK_PERIPHERAL_PTMR) ||
+        !Interrupt_Configure(INTERRUPT_PTMR, priority))
+    {
+        return false;
     }
+
+    pTMR_DRV_GetDefaultConfig(&config);
+    pTMR_DRV_Init(TIMER_INSTANCE, &config);
+
+    /* SDK Reset 循环按 IRQ 数而非通道数；因此显式清理四个通道。 */
+    for (uint8_t channel = 0U; channel < pTMR_CH_COUNT; ++channel)
+    {
+        pTMR_DRV_StopTimerChannels(TIMER_INSTANCE, channel);
+        pTMR_DRV_DisableTimerChannelInterrupt(TIMER_INSTANCE, channel);
+        pTMR_DRV_ClearInterruptFlagTimerChannels(TIMER_INSTANCE, channel);
+    }
+
     initialized = true;
+
     return true;
 }
-bool Timer_Configure(uint8_t c, uint32_t period_us, Timer_Callback callback)
+
+bool Timer_Configure(uint8_t channel, uint32_t period_us, Timer_Callback callback)
 {
-    Clock_Frequencies f;
-    if (!initialized || c >= pTMR_CH_COUNT || running[c] || callback == NULL ||
-        period_us == 0U || !Clock_Read(&f)) { return false; }
-    const uint64_t clocks = (uint64_t)period_us * f.slow_hz;
-    if (clocks % 1000000U != 0U || clocks / 1000000U == 0U || clocks / 1000000U > UINT64_C(4294967296)) { return false; }
-    const uint32_t reload = (uint32_t)(clocks / 1000000U - 1U);
-    const ptmr_user_channel_config_t config = { .periodUnits = pTMR_PERIOD_UNITS_COUNTS,
-        .period = reload, .chainChannel = false, .isInterruptEnabled = false };
-    const uint32_t state = Interrupt_Lock();
-    callbacks[c] = NULL;
-    const bool ok = pTMR_DRV_InitChannel(0U, c, &config) == STATUS_SUCCESS &&
-        pTMR_DRV_GetTimerPeriodByCount(0U, c) == reload;
-    if (ok) { callbacks[c] = callback; }
-    Interrupt_Unlock(state);
-    return ok;
+    Clock_Frequencies frequencies;
+
+    if (!initialized || (channel >= pTMR_CH_COUNT) || running[channel] ||
+        (callback == NULL) || (period_us == 0U) || !Clock_Read(&frequencies))
+    {
+        return false;
+    }
+
+    /* LE0 的 pTMR 时钟来自慢速总线。使用 64 位中间值防止乘法溢出。 */
+    const uint64_t clocks = (uint64_t)period_us * frequencies.slow_hz;
+    const uint64_t counts = clocks / TIMER_US_PER_SECOND;
+
+    /* 不允许悄悄截断不能整除的周期，重载值必须落入 32 位范围。 */
+    if (((clocks % TIMER_US_PER_SECOND) != 0U) || (counts == 0U) ||
+        (counts > TIMER_MAX_CLOCK_COUNTS))
+    {
+        return false;
+    }
+
+    const uint32_t reload = (uint32_t)(counts - 1U);
+    const ptmr_user_channel_config_t config =
+    {
+        .periodUnits = pTMR_PERIOD_UNITS_COUNTS,
+        .period = reload,
+        .chainChannel = false,
+        .isInterruptEnabled = false
+    };
+
+    const uint32_t interrupt_state = Interrupt_Lock();
+
+    /* 配置失败时不保留旧回调，防止误启动无效通道。 */
+    callbacks[channel] = NULL;
+    const bool configured = (pTMR_DRV_InitChannel(TIMER_INSTANCE, channel, &config) == STATUS_SUCCESS) &&
+                            (pTMR_DRV_GetTimerPeriodByCount(TIMER_INSTANCE, channel) == reload);
+
+    if (configured)
+    {
+        callbacks[channel] = callback;
+    }
+
+    Interrupt_Unlock(interrupt_state);
+
+    return configured;
 }
-bool Timer_Start(uint8_t c)
+
+bool Timer_Start(uint8_t channel)
 {
-    if (!initialized || c >= pTMR_CH_COUNT || callbacks[c] == NULL || running[c]) { return false; }
-    const uint32_t state = Interrupt_Lock();
-    pTMR_DRV_ClearInterruptFlagTimerChannels(0U, c);
-    running[c] = true;
-    pTMR_DRV_EnableTimerChannelInterrupt(0U, c);
+    if (!initialized || (channel >= pTMR_CH_COUNT) ||
+        (callbacks[channel] == NULL) || running[channel])
+    {
+        return false;
+    }
+
+    const uint32_t interrupt_state = Interrupt_Lock();
+
+    pTMR_DRV_ClearInterruptFlagTimerChannels(TIMER_INSTANCE, channel);
+    running[channel] = true;
+    pTMR_DRV_EnableTimerChannelInterrupt(TIMER_INSTANCE, channel);
     Interrupt_Enable(INTERRUPT_PTMR);
-    pTMR_DRV_StartTimerChannels(0U, c);
-    Interrupt_Unlock(state);
+    pTMR_DRV_StartTimerChannels(TIMER_INSTANCE, channel);
+
+    Interrupt_Unlock(interrupt_state);
+
     return true;
 }
-bool Timer_Stop(uint8_t c)
+
+bool Timer_Stop(uint8_t channel)
 {
-    if (!initialized || c >= pTMR_CH_COUNT || !running[c]) { return false; }
-    const uint32_t state = Interrupt_Lock();
-    pTMR_DRV_StopTimerChannels(0U, c);
-    pTMR_DRV_DisableTimerChannelInterrupt(0U, c);
-    pTMR_DRV_ClearInterruptFlagTimerChannels(0U, c);
-    running[c] = false;
-    Interrupt_Unlock(state);
+    if (!initialized || (channel >= pTMR_CH_COUNT) || !running[channel])
+    {
+        return false;
+    }
+
+    const uint32_t interrupt_state = Interrupt_Lock();
+
+    pTMR_DRV_StopTimerChannels(TIMER_INSTANCE, channel);
+    pTMR_DRV_DisableTimerChannelInterrupt(TIMER_INSTANCE, channel);
+    pTMR_DRV_ClearInterruptFlagTimerChannels(TIMER_INSTANCE, channel);
+    running[channel] = false;
+
+    /* IRQ 为多个通道共享，停止单通道不能关闭整个 NVIC IRQ。 */
+    Interrupt_Unlock(interrupt_state);
+
     return true;
 }
+
+/** @brief 清除各通道的事件并分派已注册回调；ISR 内不执行阻塞操作。 */
 void pTMR0_IRQHandler(void)
 {
-    for (uint8_t c = 0U; c < pTMR_CH_COUNT; ++c) {
-        if (pTMR_DRV_GetInterruptFlagTimerChannels(0U, c) != 0U) {
-            pTMR_DRV_ClearInterruptFlagTimerChannels(0U, c);
-            if (running[c] && callbacks[c] != NULL) { callbacks[c](); }
+    for (uint8_t channel = 0U; channel < pTMR_CH_COUNT; ++channel)
+    {
+        if (pTMR_DRV_GetInterruptFlagTimerChannels(TIMER_INSTANCE, channel) != 0U)
+        {
+            pTMR_DRV_ClearInterruptFlagTimerChannels(TIMER_INSTANCE, channel);
+
+            if (running[channel] && (callbacks[channel] != NULL))
+            {
+                callbacks[channel]();
+            }
         }
     }
 }
