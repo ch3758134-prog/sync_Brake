@@ -6,30 +6,30 @@
   "worker": "BS-APP",
   "epoch": 1,
   "revision": 2,
-  "sequence": 4,
+  "sequence": 5,
   "state": "awaiting_decision",
-  "recorded_at": "2026-12-03T07:09:00Z",
+  "recorded_at": "2026-12-03T07:26:17.407Z",
   "input_refs": [
     "sync_Brake#3",
     "sync_Brake#7",
-    "app@32154416dbb83c81b1fcf9cb59674583ede2651d",
-    "management:docs/SYSTEM.md",
-    "management:docs/design/SYSTEM_ARCHITECTURE.md",
-    "RV_Brake_App_Analysis_Client_Solution.pdf",
+    "app@c48d49d57e810877c513d875e780500da3017fd7",
+    "management@32865bc9dbf49cbffe61d00de020a78dde284de0:docs/design/BLE_APP_SYSTEM.md",
     "rv_hmi.pdf V4.0 pp17–22"
   ],
   "artifacts": [
     "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md",
     "evidence/BS-APP/BS-APP-01/uni-app-foundation-candidate.md",
-    "evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md"
+    "evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md",
+    "evidence/BS-APP/BS-APP-01/app-software-architecture-v0.1.md"
   ],
-  "summary": "恢复历史 HMI 研究，交付可点击 HTML 和 uni-app V0.2.0 UI 原型附件；Chromium 模拟交互通过，HBuilderX/真机未验证，正式目录未写入。",
-  "next": "负责人评审页面，BS-MGR 确认正式落位授权；不开展 BLE 或制动业务实现。",
+  "summary": "依据负责人要求和总管理联合研究，完成 uni-app 软件详细架构候选：TS/CLI/Pinia、路由/分层、设备权威状态、事务、生命周期、测试和构建分步方案。官方平台资料已核对，实际代码、构建、测试均未执行。",
+  "next": "总管理回读架构候选并明确正式 app/ 初始化及旧 Flutter CI 处置授权；获准后按 A0/A1 基础工程和页面，A2 无设备业务逻辑，后续按共享合同进行 BLE。",
   "blockers": [
-    "#7 revision 2 未允许正式 app/ 替换",
-    "HBuilderX 和真机未验证；重量档及力级范围未冻结"
+    "#7 revision 2 未允许正式 app/ 替换或 CI 变更",
+    "工具链版本组合、HBuilderX 构建和真机未验证",
+    "首发 OS、正式能力/参数合同及 BLE 模块事实未冻结"
   ],
   "decision_requests": [
-    "确认 UI 方向及正式工程落位授权；选配功能由产品配置决定。"
+    "确认 TS/CLI/Pinia 工程候选与正式 app/ 初始化范围；不改变统一参数和安全责任。"
   ]
 }
