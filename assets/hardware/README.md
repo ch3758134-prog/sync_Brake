@@ -30,3 +30,7 @@
 
 ## 本轮原件复核
 HW-SRC-03 哈希一致；HW-SRC-04 新签收。详见 [器件原件复核与设计影响](../../docs/design/DEVICE_SOURCE_REVIEW.md)。BMA510 厂商安全关键用途限制和 WLT8016 Rev2.1 删除硬件流控为当前设计约束。原件未公开上传。
+
+## 补录已核查资料
+- HW-SRC-05：WLT8016认证(1).7z，9209575 bytes，SHA256 9c7360dcdf380246b930691a708b3aea18af5b2cd8c62911fe9bbb279071ab74。此前解包核查 BQB D056216、CE射频检测 EN300328 V2.2.2、FCC 2AOO6-WLT8016、ISED 26141-WLT8016、KCC R-R-WiK-WLT8016、CMIIT 2020DP3089，SRRC证载至2028-04-26；未在线核验有效性或完整报告。模块证据非整机、功能安全或实际固件覆盖证明。无软件手册。
+- HW-REF-01：WLT8258快速入门.pdf（WLT8258软件设计技术手册V1.1，2020-07-27，25页），10931140 bytes，SHA256 51034771c7fac9afc7166d0c0ab23f1c082a9e33c3f919ec80efc1e2352f73ed。PDF p4–5 默认115200、广播100ms、FFF0服务/FFF1 Notify/FFF2 Write Without Response；p6–12 AT、MTU及配对；SETBAUD/SETBAUND 等内部拼写不一致。仅同厂不同型号参考，不能直接套用默认值或指令，不执行未经核实设置/复位/Flash命令。WLT8016软件手册仍缺。两原件不上传公开仓库，本轮重新核对文件哈希。

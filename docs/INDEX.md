@@ -15,3 +15,5 @@
 
 - [同步制动控制原理与运行机制](design/CONTROL_AND_RUNTIME.md)：物理测量、控制方向、运行时序与验证。
 - [蓝牙通信与 App 系统设计](design/BLE_APP_SYSTEM.md)：模块事实、共同业务接口、事务、安全和端到端验证。
+
+- [通信协议离线候选及向量](design/LAB_PROTOCOL_V0.1.md)。

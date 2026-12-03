@@ -1,0 +1,131 @@
+{
+  "schema": "BrakeSync-lab-protocol-draft-0.1",
+  "crc_check": "29B1",
+  "cases": [
+    {
+      "name": "empty",
+      "raw_hex": "01E0010000000000AE2B",
+      "wire_hex": "0401E0010101010103AE2B00",
+      "expected": "ACCEPT"
+    },
+    {
+      "name": "binary",
+      "raw_hex": "01E0785634120400000100FFA412",
+      "wire_hex": "0801E0785634120401020104FFA41200",
+      "expected": "ACCEPT"
+    },
+    {
+      "name": "max_payload",
+      "raw_hex": "01E10200000080000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F8076DC",
+      "wire_hex": "0401E10201010280830102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F8076DC00",
+      "expected": "ACCEPT"
+    },
+    {
+      "name": "bad_crc",
+      "raw_hex": "01E0785634120400010100FFA412",
+      "wire_hex": "0801E0785634120403010104FFA41200",
+      "expected": "CRC"
+    },
+    {
+      "name": "bad_length",
+      "raw_hex": "01E0010000000200014845",
+      "wire_hex": "0401E001010102020401484500",
+      "expected": "LENGTH"
+    },
+    {
+      "name": "bad_version",
+      "raw_hex": "02E0010000000000DBE3",
+      "wire_hex": "0402E0010101010103DBE300",
+      "expected": "VERSION"
+    },
+    {
+      "name": "unknown_type",
+      "raw_hex": "01100100000000003604",
+      "wire_hex": "040110010101010103360400",
+      "expected": "TYPE"
+    },
+    {
+      "name": "zero_id",
+      "raw_hex": "01E00000000000000E6E",
+      "wire_hex": "0301E00101010101030E6E00",
+      "expected": "ID"
+    }
+  ],
+  "stream_cases": [
+    {
+      "name": "coalesced",
+      "chunks_hex": [
+        "000401E0010101010103AE2B000801E0785634120401020104FFA41200"
+      ],
+      "expected": [
+        "ACCEPT",
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "split",
+      "chunks_hex": [
+        "000801E0",
+        "785634120401020104FFA41200"
+      ],
+      "expected": [
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "malformed_recovery",
+      "chunks_hex": [
+        "000901000401E0010101010103AE2B00"
+      ],
+      "expected": [
+        "COBS",
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "overflow_recovery",
+      "chunks_hex": [
+        "000101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101000401E0010101010103AE2B00"
+      ],
+      "expected": [
+        "OVERFLOW",
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "resync_on_attach",
+      "chunks_hex": [
+        "0809000401E0010101010103AE2B00"
+      ],
+      "expected": [
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "empty_delimiters",
+      "chunks_hex": [
+        "0000000401E0010101010103AE2B00"
+      ],
+      "expected": [
+        "ACCEPT"
+      ]
+    },
+    {
+      "name": "crc_recovery",
+      "chunks_hex": [
+        "000801E0785634120403010104FFA412000401E0010101010103AE2B00"
+      ],
+      "expected": [
+        "CRC",
+        "ACCEPT"
+      ]
+    }
+  ],
+  "self_check": {
+    "frame_cases": 8,
+    "stream_cases": 7,
+    "all_binary_frame_split_positions": 17,
+    "result": "PASS",
+    "scope": "reference JS only, no C/App target build or hardware"
+  }
+}
