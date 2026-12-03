@@ -2,6 +2,7 @@
 
 - [SYSTEM.md](SYSTEM.md)：产品、需求、版本、系统对象、硬件事实。
 - [DESIGN.md](DESIGN.md)：有效设计原则、工程质量与开放技术问题。
+- [系统总体设计 V0.1](design/SYSTEM_ARCHITECTURE.md)：跨专业系统设计工作稿，待逐项深化与共同决定。
 - [STATUS.md](STATUS.md)：实际起点、目标、当前差距、推进方向（任务运行状态仅在 Issue）。
 - [初始化决定](decisions/001-initialization.md)：管理替换和历史决定的处理。
 - [硬件资料](../assets/hardware/README.md)：历史原件索引，当前实物仍须核验。

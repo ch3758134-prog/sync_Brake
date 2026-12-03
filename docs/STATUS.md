@@ -1,23 +1,21 @@
 # 当前研发状态
 
-2026-12-01（GitHub UTC）。管理体系按负责人最新指令重建，软件研发归零；产品需求、阶段性目标和三版路线已经确定，不重新立项。
+本轮按实际 GitHub 快照更新。管理体系按负责人最新指令重建，软件研发归零；产品需求、阶段性目标和三版路线已经确定，不重新立项。
 
 | 项目 | 当前状态 |
 |---|---|
 | 产品需求及版本目标 | 已确定；已回读 V1.1/V2.6/V3 三份原始需求文本，最终细节与最新实体事实仍需核对 |
-| 软件工程及自研代码 | 固件分支已归零；BS-FW 已交付本地完整 SDK Keil 候选，远端正式工程尚未落位；App 尚未初始化 |
-| 软件架构 | 待专项研究与共同决定 |
-| MCU/SDK/工具链及 PCB | 历史线索已登记，当前实际条件未核验 |
-| 软件编译/测试/实板验证 | 新项目无证据；历史证据不能迁移为通过状态 |
+| 软件工程及自研代码 | Keil 基础工程已在 firmware；基础驱动已实施。App 有研究候选，正式新工程尚未初始化 |
+| 软件架构 | 固件/APP 候选已回读；系统总体设计 V0.1 工作稿已形成，重要技术设计待共同决定 |
+| MCU/SDK/工具链及 PCB | 用户确认云途 YTM32B1LE0 EVB Q64 Rev.A；固件记录 AC6/SDK 版本，产品 PCB/器件与全部资料仍未核验 |
+| 软件编译/测试/实板验证 | W0 用户报告成功构建、烧录和 LED 预期现象；W1 有部分基础外设用户反馈，最新 HEAD 未完整构建/实测验收，App 未运行 |
 | 真实制动功率 | 禁止，尚未安全准入 |
 | V1/V2/V3 | 均未完成；当前目标 V1 |
 
 ## 推进方向（不是第二套任务表）
-优先并行恢复完整的已确定产品需求与 V1 可观察目标、核实真实硬件与本地研发条件、研究全新软件工程的职责与运行架构。根据这三项成果完善固定 firmware 分支中的目标工程，再组织非功率模块研发与实际测试；控制研究和硬件接口研究独立推进，不因代码尚未开始而停下。V2/V3 不提前成为当前代码开发目标。
+以 [系统总体设计 V0.1](design/SYSTEM_ARCHITECTURE.md) 为跨专业研究工作稿，先统一运行链、控制原理、模块与接口、安全/故障、参数和验证要求。固件独立非功率模块与 App 研究并行；涉及依赖的正式实现先统一合同。V1/V2/V3 发布路线不变。
 
 实际任务及其授权、依赖、回执、状态由 [控制 Issue #3](https://github.com/ch3758134-prog/sync_Brake/issues/3) 和其链接的工作包维护；不在本文件复制任务状态。
 
-## Git
-正式分支固定 main、management、firmware、app；firmware 与 app 平行，不合并 main。firmware 已建立干净提交 `ca0abd1eb843c456a21902300b14778286583a3c`，当前仅 README，不是可编译工程。多余 firmware-keil-simple 已废止，其提交在 firmware 的祖先链中，待管理员删除分支引用（连接不提供删除操作）。app 保持不变，待 App 实际研发前初始化。evidence/bs-fw 保持授权成果通道。无强推、不新增长期分支。现有平台无 ruleset；共享连接账号无会话硬隔离。
-
-BS-FW 回执 `d770c19e190396822d7b82291ad489d3d7dd8f69`：负责人已接受 SDK 原生启动/链接及完整 SDK 基础工程方向；候选 `BrakeSync_Base_Keil.zip` 已由专项会话交付，7 个默认 C 单元经 ARM Clang 独立检查通过（专项自报），真实 AC6 汇编链接、实板、合规均未验证。此会话没有 ZIP 原件，不能替代专项实际落位。正式 Keil 路径 `firmware:target/keil/BrakeSync.uvprojx`。
+## Git 与本轮实际证据
+正式分支固定 main、management、firmware、app；firmware 与 app 平行不合并 main。firmware@b19e98442626344341fa5c01fa8e9de91cadea57 已有 Keil、Board、Clock、Reset、GPIO、Interrupt、Timer、Timebase/OSIF、UART、I2C、Watchdog；后两项当前 README 标记尚未真实编译/实测；未见正式 BMA510、BLE、制动 ASW 与调度器实现。证据分支 102ef30cdecee82a8b298bb4baec889d085dcd5f 回执 seq20 早于当前 HEAD；W0 现场记录为专项记录的用户报告，非本轮独立实测。app@9389b6337dda7dd8c617afb002145039ddde0441 有研究回执 seq2，状态 awaiting_decision；目标平台、技术栈及协议尚待决定，不把旧试验代码当资产。详见系统设计工作稿的固定引用。旧 firmware-keil-simple ref 仍存在且废止；evidence/bs-fw 是成果通道，不新增分支。共享连接账号无会话硬隔离。
