@@ -4,7 +4,7 @@
 
 ## 1. 事实与选型方向
 
-- 公共 WLT8016 Module Specification V1.2（2020-04-07，FCC ID 2AOO6-WLT8016）：https://usermanual.wiki/Wi-linktech-Communication-Technologies/WLT8016-4754263.pdf ，§1.1/§3.3 说明 BLE5.0 透传模块、UART、AT 能力及可选 RTS/CTS。此前用户 F1_15 Rev2.1 原件本轮未检索到；公共手册版本不同，截图工具未成功，只读取公开文本，不能据此冻结实际 AT/串口/GATT/安全能力。实际固件号、应用手册、实物板与 I/O/供电须核对。
+- 负责人已提供 WLT8016 F1_15 Rev2.1（2024-12-12），p2 明确删除串口流控；p4–12 支持 BLE5.0、UART/AT、PD7连接指示、PD6模式切换、PA1唤醒和高电平RST等硬件事实。详见 [原件复核](DEVICE_SOURCE_REVIEW.md)。旧 V1.2 仅历史参考，不再作为当前硬件流控依据。实际模块固件、AT+指令使用说明、BLE快速入门、UART参数/GATT/认证仍待核实。
 - [现有固件 WLT8016 设计](https://github.com/ch3758134-prog/sync_Brake/blob/6f3fc1a296d7cd7f0456d4b2ca5c550089a81a49/docs/wlt8016-driver.md)：当前是专用 UART 非阻塞透传字节接口，未完成模块探测、AT、连接状态、GATT 或应用协议；MCU UART 发送完成不等于手机接收。64 B 是软件轮询工作预算，非 BLE MTU。未实测；原厂资料及真实接线不得猜。
 - [App 研究回执](https://github.com/ch3758134-prog/sync_Brake/blob/c48d49d57e810877c513d875e780500da3017fd7/evidence/BS-APP/BS-APP-01/status.json) seq4、[uni-app 基础工程候选](https://github.com/ch3758134-prog/sync_Brake/blob/c48d49d57e810877c513d875e780500da3017fd7/evidence/BS-APP/BS-APP-01/uni-app-foundation-candidate.md)、[UI V0.2](https://github.com/ch3758134-prog/sync_Brake/blob/c48d49d57e810877c513d875e780500da3017fd7/evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md)。专项报告负责人直接指示参考 Blue_APP 仅工程框架，采用新建 uni-app/Vue3/HBuilderX；不复用 EPB、蓝牙、绑定、加密和业务代码。以此作为当前技术路线，替代早期 Flutter/Kotlin 推荐。候选和交互原型由专项会话交付，管理未获得 ZIP 原件、未执行 HBuilderX/Android/iOS 或真实 BLE 验证；正式代码落位权限仍由 #7 明确决定。目标 OS 支持范围、发行渠道、最终 UI 尚待收敛。
 - DCloud 官方 BLE API：https://uniapp.dcloud.net.cn/api/system/ble.html 与 https://uniapp.dcloud.net.cn/api/system/bluetooth.html 提供扫描、连接、发现、读写及通知；不同平台 MTU/写模式/订阅后时序存在差异。Android 权限：https://developer.android.com/develop/connectivity/bluetooth/bt-permissions ；Apple：https://developer.apple.com/documentation/corebluetooth 。Bluetooth SIG 安全架构：https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-62/out/en/architecture%2C-change-history%2C-and-conventions/architecture.html 。公共 API 支持不是当前模块和手机兼容证据。
@@ -38,7 +38,7 @@ App 页面/状态 → 设备业务服务与事务 → 协议编解码 → BLE �
 
 ## 5. 线协议技术选择及安全
 
-实际 UART 字节流与 GATT 分包均不等同应用消息边界；应支持半包、粘包、分片、丢包、重复、非法长度/未知类型、溢出和重新同步。优先比较有界二进制长度帧（版本、消息类型、长度、事务关联、载荷及必要完整性检查）与文本协议；前者紧凑且便于确定内存与解析上界，后者调试便利但需评估长度、转义和 CPU。建议先用非功率测试向量比较并选择有界二进制候选；不冻结 Magic、字节序、长度、CRC 多项式、UUID、AT、波特率或 MTU；实际线协议需模块固件/链路实测与两端一致性验证。CRC 可检测传输错误，不提供身份认证。使用严格字段/长度校验和有界重组，不让无线流量耗尽控制资源；实测模块/MCU 缓冲与实际突发、主循环最长服务间隔，必要时升级 RX 中断缓冲或流控。定期上报与请求响应设独立优先级/背压；不能在控制循环中阻塞等待手机。
+实际 UART 字节流与 GATT 分包均不等同应用消息边界；应支持半包、粘包、分片、丢包、重复、非法长度/未知类型、溢出和重新同步。优先比较有界二进制长度帧（版本、消息类型、长度、事务关联、载荷及必要完整性检查）与文本协议；前者紧凑且便于确定内存与解析上界，后者调试便利但需评估长度、转义和 CPU。建议先用非功率测试向量比较并选择有界二进制候选；不冻结 Magic、字节序、长度、CRC 多项式、UUID、AT、波特率或 MTU；实际线协议需模块固件/链路实测与两端一致性验证。CRC 可检测传输错误，不提供身份认证。使用严格字段/长度校验和有界重组，不让无线流量耗尽控制资源；实测模块/MCU 缓冲与实际突发、主循环最长服务间隔，必要时升级 RX 中断缓冲或应用层流量控制（Rev2.1 无串口硬件流控）。定期上报与请求响应设独立优先级/背压；不能在控制循环中阻塞等待手机。
 
 身份认证、链路加密、配对/绑定、应用授权和命令业务许可是不同责任。模块硬件 AES/TRNG 宣称不能证明透传固件启用认证或安全配对。无充分安全能力时先限制为隔离实验只读或本地原型；安全敏感配置不能以蓝牙连接成功作为授权。研究首次配对的实体确认/安装流程、所有权转移、未授权接入、重放、断连/复位、密钥存储和撤销；优先采用成熟平台/模块的安全能力及受审协议，不自造密码算法，不公开密钥。尚未核实认证能力时不得开放实车远程设置。无线绝不绕过执行许可或实时控制；增强远程功能另行需求及危险分析。
 
@@ -50,7 +50,7 @@ App 页面/状态 → 设备业务服务与事务 → 协议编解码 → BLE �
 
 | 验证层 | 验收证据 | 主责 |
 |---|---|---|
-| 模块事实 | 准确 F1_15 Rev2.1/实际固件/供电 IO 与 UART/AT/GATT/安全能力；保留来源 | BS-FW/BS-MGR |
+| 模块事实 | F1_15 Rev2.1 已签收；核实实际固件/供电 IO 与 UART/AT/GATT/安全能力；保留来源 | BS-FW/BS-MGR |
 | UART/模块链路（隔离非功率） | 双向测试字节、边界、部分写、连续收包、溢出/错误、重连；真实逻辑波形 | BS-FW |
 | 手机 BLE 适配 | Android/iOS 目标构建、权限、扫描、服务发现/通知、双向数据与设备恢复 | BS-APP |
 | 协议离线 | 双端同一版本测试向量；半包、粘包、错误、未知版本、长度/重放/乱序/冲突 | 两端共同；BS-MGR 合同 |
@@ -59,3 +59,6 @@ App 页面/状态 → 设备业务服务与事务 → 协议编解码 → BLE �
 | 产品验证 | 真实硬件、适用工况、安全/EMC/无线/发行审查；真实制动另行准入 | BS-MGR/专项 |
 
 本轮仅研究与协调，无构建、设备、实际 BLE 或功率操作。协议合同最终集中在 management，双方引用同一固定版本；不新建分支。若当前模块能力不足以满足安全和通信要求，则研究模块固件支持或替代器件，不让 App 弥补硬件安全缺失。
+
+## 新版硬件约束
+PA6/17 RX、PA7/16 TX 参考原理图已核实；PD7/PD6/PA1/RST 实际时序待软件应用文档。模块输出 VOH 最小1.8V（表2-4 条件），MCU输入兼容必须核查。当前不得依赖 RTS/CTS；优先隔离测试实际缓冲及链路能力。
