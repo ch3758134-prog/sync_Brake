@@ -1,7 +1,7 @@
 # BrakeSync 研发入口
 
 - 正式管理：ch3758134-prog/sync_Brake / management；本分支是唯一当前管理入口。
-- 框架：https://github.com/ch3758134-prog/Project-AI-Sys/tree/436900b4c9d016d571db5948020096f4554d8537（固定 commit，不自动升级）。
+- 框架：https://github.com/ch3758134-prog/Project-AI-Sys/tree/cf3057f9d17fb7ab5ba80dbd06902d516cfb036f（负责人明确同意本次试用升级，固定 commit，不自动升级）。
 - 知识入口：[docs/INDEX.md](docs/INDEX.md)；[当前状态](docs/STATUS.md)。
 - 管理控制：[Issue #3](https://github.com/ch3758134-prog/sync_Brake/issues/3)；现任总管理 BS-MGR，epoch 1。
 - 项目领域：embedded、automotive electronics、system design、mobile。
@@ -12,3 +12,6 @@
 开始任务先读固定框架 AGENTS、core、相关 Skill、本项目 INDEX、控制 Issue 和任务。以实际证据区分事实、要求、设计、实现、验证。重要技术设计与负责人共同决定，普通可逆研究/管理判断主动推进。不得把旧源码当新项目资产或以管理文件数量当成果。写入前核对授权及 HEAD；正式发布由人确认。
 
 负责人已同意试用新版框架。BS-MGR 保持总管理，BS-FW 为持续固件专业责任；正式专项须先具备明确的直接成果通道，专项按 Issue 授权写专属路径和回执，总管理主动回读、验收及整合。参照固定框架 orchestration/COLLABORATION.md；不得将候选成果当正式设计。普通 Issue 评论写入未证实，优先 Git 成果分支。试用不改变产品需求、安全、代码实施授权及历史软件归零原则。
+
+## 本轮体系试用对齐
+负责人在框架系统审查对话中明确同意按审查方案继续试用：采用上述固定候选框架，保留 BS-MGR、BS-FW、BS-APP 身份、原产品需求、工程分支、项目编码规范、全部安全与既有实施边界。本次仅升级研发方法和协调入口，不代替 BS-MGR 对现有任务的验收、授权修订或产品技术决定。当前所有活动任务共同使用此入口的框架 ref；旧任务及历史回执中的旧 ref 保留为历史依据，不因此扩大权限。下次运行先读取本入口及 #3 和本专项当前 Issue，复核实际工程、有效规范、依赖、回执与受测版本；BS-MGR 收敛实际范围与记录，专项按实际获准范围开展工作。交付优先指引已安装本地工作台获取/检查更新/同步/打开实际工程，不重复发 ZIP；本机状态未知时如实说明。
