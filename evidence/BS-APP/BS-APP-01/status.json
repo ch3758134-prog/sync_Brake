@@ -6,26 +6,30 @@
   "worker": "BS-APP",
   "epoch": 1,
   "revision": 2,
-  "sequence": 3,
+  "sequence": 4,
   "state": "awaiting_decision",
-  "recorded_at": "2026-12-03T07:03:43Z",
+  "recorded_at": "2026-12-03T07:09:00Z",
   "input_refs": [
     "sync_Brake#3",
     "sync_Brake#7",
-    "app@9389b6337dda7dd8c617afb002145039ddde0441",
-    "Blue_APP@e7cda033165bf3dbb317226554e04338bc7a7541"
+    "app@32154416dbb83c81b1fcf9cb59674583ede2651d",
+    "management:docs/SYSTEM.md",
+    "management:docs/design/SYSTEM_ARCHITECTURE.md",
+    "RV_Brake_App_Analysis_Client_Solution.pdf",
+    "rv_hmi.pdf V4.0 pp17–22"
   ],
   "artifacts": [
     "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md",
-    "evidence/BS-APP/BS-APP-01/uni-app-foundation-candidate.md"
+    "evidence/BS-APP/BS-APP-01/uni-app-foundation-candidate.md",
+    "evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md"
   ],
-  "summary": "按负责人新指示仅参考 Blue_APP 手机框架，生成全新 uni-app Vue 3 最小本地工程 ZIP；静态检查和压缩包完整性通过，未构建及实测。此前 Flutter/Kotlin 推荐由新候选替代；正式工程未写入。",
-  "next": "BS-MGR 回读并更新 #7 授权正式 app/ 落位及旧 Flutter CI 处置；按 HBuilderX 实际构建和交互验证。",
+  "summary": "恢复历史 HMI 研究，交付可点击 HTML 和 uni-app V0.2.0 UI 原型附件；Chromium 模拟交互通过，HBuilderX/真机未验证，正式目录未写入。",
+  "next": "负责人评审页面，BS-MGR 确认正式落位授权；不开展 BLE 或制动业务实现。",
   "blockers": [
-    "#7 revision 2 禁止正式 app/ 替换及工作流修改",
-    "HBuilderX 实际编译与手机运行未验证；独立 DCloud AppID 未申请"
+    "#7 revision 2 未允许正式 app/ 替换",
+    "HBuilderX 和真机未验证；重量档及力级范围未冻结"
   ],
   "decision_requests": [
-    "依据负责人最新指示确认 uni-app Vue 3 基础工程正式落位及旧 Flutter 专用 CI 处置，限定 app 分支；本轮不研究蓝牙与业务。"
+    "确认 UI 方向及正式工程落位授权；选配功能由产品配置决定。"
   ]
 }
