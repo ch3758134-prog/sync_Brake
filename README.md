@@ -12,21 +12,11 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：分步隔离故障
+## W1 实测：三个 LED 常亮
 
-用户实板反馈 e270ed2 仅绿灯常亮：Clock_Init、Gpio_Init 已通过并成功点亮 GPIO，故障范围缩小至 Timer_Init 或其后的红灯写入。检查 SDK 1.5.0 LE0 特性头文件 pTMR_CLOCK_NAMES={SLOW_BUS_CLK}、IPC_pTMR0_INDEX=55，以及 CLOCK_DRV_GetFreq 中不区分外设是否具备功能时钟的说明，发现之前将 pTMR0_CLK 的 IPC 源频率非零作为门控成功判据不正确。本轮改用 SDK IPC_SetClockMode / IPC_GetClockMode，仅开启并回读 pTMR 门控，计数频率查询 SLOW_BUS_CLK；保持 GPIO 及系统时钟配置、main、Timer 和中断逻辑不变。实际 SRCSEL 回读值和停驻点尚未获取，故根因仍需烧录确认。
+用户反馈 e270ed2 和 137a6d8 均仅绿灯常亮。按用户要求，本轮先独立验证三个 GPIO 输出：main 仅调用 Clock_Init、Gpio_Init 和三次 Gpio_Write，随后空循环。保留原系统时钟、板级配置及正式驱动；不调用 Board_Init、Timer_Init、Timebase_Init 或 OSIF 延时，不启用 GPIO IRQ。
 
-接通 J14，复位后连续运行。绿色低有效，先独立点亮，不等待定时器。
-
-| LED | 预期 | 诊断含义 |
-|---|---|---|
-| LED5 绿 | 常亮 | Clock_Init、Gpio_Init 返回成功，LED 写入有效 |
-| LED4 蓝 | 每 500 ms 翻转 | CH1 周期中断及回调实际运行，不依赖 CH0 |
-| LED6 红 | Timer_Init 后点亮，进入循环每 250 ms 翻转 | pTMR 初始化返回后点亮；持续闪烁说明 CH0 Timebase 和 OSIF 延时推进 |
-
-全灭优先查 Clock_Init / Gpio_Init 或启动；绿亮红灭优先查 Timer_Init；绿红常亮蓝不闪，检查 CH1 配置、启动、pTMR IRQ 及 CH0 初始化；蓝闪红常亮重点查 CH0/OSIF。灯仅提供定位线索，失败停驻位置和寄存器才是根因证据。
-
-本轮 main 暂不调用 Board_Init，避免其合并初始化掩盖故障阶段；GPIO IRQ 未配置、按键不参与测试。CH0 与 CH1 同源时钟，不证明绝对精度。CH2/3 暂不启用。正常目标仍是通过正式驱动验证，不允许连接制动功率。真实 Keil、烧录和实板待重新验证。
+接通 J14，烧录复位后 LED4（蓝/PTD7）、LED5（绿/PTD6）、LED6（红/PTD5）应全部常亮，均为低电平有效。若仍仅绿灯亮，优先检查其余两路输出和 J14 跳线；若三灯均亮，继续定位 pTMR 初始化。旧定时器测试见提交 e270ed2、137a6d8；pTMR 门控修正尚未证实能够解决故障。当前实测待执行，不允许连接制动功率。
 
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
