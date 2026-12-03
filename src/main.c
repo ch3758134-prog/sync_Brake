@@ -1,25 +1,20 @@
 /**
  * @file main.c
- * @brief EVB UART 驱动正常使用验证：启动提示及字节回显。
+ * @brief EVB Timebase 与 OSIF 延时验证，保留独立 CH1 中断观察。
  * @note 仅用于隔离制动功率的评估板。
  */
 
 #include "board_cfg.h"
 #include "bs_clock.h"
 #include "gpio.h"
-#include "uart.h"
+#include "osif.h"
+#include "timebase.h"
+#include "timer.h"
 
-/* 仅验证程序等待 TX 可写；正式应用应按自身周期及超时策略处理 BUSY。 */
-static bool SendByte(uint8_t data)
+/* CH1 独立于 CH0 时间基准和主循环。 */
+static void TimerCallback(void)
 {
-    Uart_Result result;
-
-    do
-    {
-        result = Uart_TryWriteByte(Board_UartConfig.instance, data);
-    } while (result == UART_RESULT_BUSY);
-
-    return result == UART_RESULT_OK;
+    (void)Gpio_Toggle(BOARD_LED_BLUE);
 }
 
 int main(void)
@@ -32,7 +27,12 @@ int main(void)
         }
     }
 
-    if (!Uart_Init(&Board_UartConfig))
+    (void)Gpio_Write(BOARD_LED_GREEN, false);
+
+    /* 保留已验证的 500 ms 定时中断作为独立观察通道。 */
+    if (!Timer_Init(BOARD_TIMER_PRIORITY) ||
+        !Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback) ||
+        !Timer_Start(BOARD_LED_TIMER_CHANNEL))
     {
         (void)Gpio_Write(BOARD_LED_RED, false);
         for (;;)
@@ -40,41 +40,28 @@ int main(void)
         }
     }
 
-    (void)Gpio_Write(BOARD_LED_GREEN, false);
-
-    static const uint8_t message[] = "BrakeSync UART1 Ready!\r\nUART TX OK\r\n";
-
-    for (uint32_t index = 0U; index < (sizeof(message) - 1U); ++index)
+    /* CH0 提供统一 1 ms 时间基准。 */
+    if (!Timebase_Init(BOARD_TIMEBASE_CHANNEL))
     {
-        if (!SendByte(message[index]))
+        (void)Gpio_Write(BOARD_LED_RED, false);
+        for (;;)
         {
-            (void)Gpio_Write(BOARD_LED_RED, false);
-            for (;;)
-            {
-            }
         }
     }
 
+    uint32_t green_last_ms = Timebase_NowMs();
+
     for (;;)
     {
-        uint8_t data;
-        const Uart_Result result = Uart_TryReadByte(Board_UartConfig.instance, &data);
+        /* 使用 Timebase 判断周期，绿灯约每 1000 ms 翻转。 */
+        if (Timebase_Elapsed(green_last_ms, 1000U))
+        {
+            green_last_ms = Timebase_NowMs();
+            (void)Gpio_Toggle(BOARD_LED_GREEN);
+        }
 
-        if (result == UART_RESULT_OK)
-        {
-            if (SendByte(data))
-            {
-                (void)Gpio_Write(BOARD_LED_RED, true);
-                (void)Gpio_Toggle(BOARD_LED_BLUE);
-            }
-            else
-            {
-                (void)Gpio_Write(BOARD_LED_RED, false);
-            }
-        }
-        else if (result != UART_RESULT_BUSY)
-        {
-            (void)Gpio_Write(BOARD_LED_RED, false);
-        }
+        /* OSIF 延时依赖 CH0；每次返回后翻转红灯。 */
+        OSIF_TimeDelay(250U);
+        (void)Gpio_Toggle(BOARD_LED_RED);
     }
 }
