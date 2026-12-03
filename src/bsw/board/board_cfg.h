@@ -7,6 +7,7 @@
 
 #include "bs_clock.h"
 #include "gpio.h"
+#include "uart.h"
 
 /* GPIO 配置表的逻辑通道，供 Board 和 LED 模块使用。 */
 typedef enum
@@ -21,6 +22,7 @@ typedef enum
 
 extern const Clock_Config Board_ClockConfig;
 extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
+extern const Uart_Config Board_UartConfig;
 
 /* 通道资源和中断优先级由本板统一分配。 */
 #define BOARD_TIMEBASE_CHANNEL  (0U)

@@ -18,17 +18,19 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：板载 USB-UART1 单字节收发
+## W1 实测：正式 UART 驱动
 
-用户反馈 57354a6 三个 LED 常亮，588b9cd 红蓝常亮绿灭，0fa28fc 蓝灯正常闪烁；确认三路 GPIO、pTMR 初始化及 CH1 周期中断和回调正常功能通过。实际频率未独立测量，早期故障根因未证实。CH0、Timebase、OSIF 仍待实板验证。
+用户已确认三路 GPIO 输出及 CH1 周期中断功能正常；ecf16da 串口助手收到正确启动字符串，UART1 TX 正常功能通过，RX 未验证。用户反馈独立复位问题已解决，具体硬件处理未记录。CH0、Timebase、OSIF 仍待实板验证。
 
-当前 main 独立使用原厂 UART SDK，依据 EVB Rev.A 手册第 4 节，UART1 TX=PTC9 ALT2（35 脚），RX=PTC8 ALT2（36 脚），功能时钟 FIRC 48 MHz（标称），115200 8N1 无流控。保留系统时钟和 GPIO 配置，不启动 Timer、Timebase 或按键 IRQ。初始化采用 SDK 默认 8N1 配置（零初始化避免 idleErrorIntEnable 未赋值），调用轮询收发；UART_DRV_Init 内仍安装 UART IRQ 并创建 OSIF 信号量，现有启动代码将向量表复制到 RAM，OSIF 信号量创建不依赖时间基准。
+本轮新增 src/bsw/driver/uart/uart.c/.h，Board_UartConfig 持有 UART1、PTC9/8 ALT2、115200 8N1；Clock_EnablePeripheral 增加 UART0/1/2 的 FIRC 功能时钟。main 仅调用自研驱动，不直接使用原厂 UART SDK 或引脚寄存器。支持实例独立初始化、7/8 数据位、1/2 停止位、无/奇/偶校验、9600～1000000 baud，当前仅 UART1 115200 8N1 具备前版 TX 实测依据。其余配置须验证。
 
-操作：USB 数据线连接电脑，J1 2-3 选 USB 供电，J2 2-3 选 MCU 3.3 V；不接 12 V 和制动功率。打开实际 COM 口，115200、8 数据位、1 停止位、无校验、无流控，ASCII 显示；关闭本地回显和自动追加换行。按 SW3 复位，应收到两行 BrakeSync UART1 Ready! 和 UART TX OK。每次手动发送单个字符（如 A），MCU 原样回显，蓝灯翻转一次。绿灯常亮表示 UART 初始化返回成功，红灯亮表示 UART 时钟、初始化或收发接口报告错误；轮询等待可能停驻而未亮红灯。
+UART_DRV_Init 复用 SDK 初始化；发现 SDK 1.5.0 UART_DRV_RxIrqHandler 按初始 FIFO 字数循环，接收缓冲区完成后没有退出循环，短缓冲区可能越界。因此暂不启用 UART IRQ 或 DMA，采用 SDK 硬件访问函数实现非阻塞字节收发，RX FIFO 仅初始化一次，区分无数据/参数错误/溢出/帧/噪声/校验错误。当前驱动只由主循环单一调用方使用；不提供环形缓冲、持续高速接收或产品级超时监督。调用方可在 BUSY 时返回并按自己的时间策略决定重试。SDK 初始化可能无限等待；main 的发送等待仅为 EVB 示例，不作为产品阻塞策略。中断收发、批量传输与完整异常恢复仍待设计验证。
 
-本轮按负责人要求启动串口验证，仅启用此前说明的六个 SDK C 编译单元：uart_driver.c、uart_hw_access.c、uart_irq.c、dma_driver.c、dma_hw_access.c、dma_irq.c；DMA 仅用于链接依赖，不启动 DMA 传输。Keil Debug/Utilities、Flash Algorithm、探针、编译选项、其他文件引用完全保持原样，UseTargetDll=1、bUseTDR=1。正式 UART 封装暂不建立，当前硬件配置及单字节轮询仅用于 EVB 验证，SDK 轮询没有超时且 RX 每次调用重置 FIFO，连续流可能丢字节，不作为产品通信方案。实际 Keil 构建及实板尚未执行。
+操作：仅连接隔离功率的 EVB，Type-C 数据线连接电脑，串口 115200 8N1 无流控，关闭本地回显和自动追加换行。按 SW3，预期收到 BrakeSync UART1 Ready! 和 UART TX OK；手动发送 A、B、C，逐个原样回显，蓝灯每字节翻转，绿灯常亮，红灯表示接收错误或初始化失败。上次 TX 实测不能继承为新封装的实测 PASS。
 
-已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
+Keil 仅新增 uart.c/.h 文件引用和对应 IncludePath；保留已确认的 UseTargetDll=1、bUseTDR=1、全部烧录/调试设置、SDK 编译选择及其他工程参数。原厂 SDK 未修改，正式控制逻辑未启用。实际 Keil 编译及新封装实板待验证。
+
+已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信协议、BMA510 或制动控制。
 
 [固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。
 

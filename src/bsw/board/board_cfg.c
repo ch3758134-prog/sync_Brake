@@ -1,6 +1,6 @@
 /**
  * @file board_cfg.c
- * @brief YTM32B1LE0 EVB Q64 Rev.A 时钟及 GPIO 资源配置。
+ * @brief YTM32B1LE0 EVB Q64 Rev.A 时钟、GPIO 及 UART 资源配置。
  */
 
 #include "board_cfg.h"
@@ -57,4 +57,16 @@ const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] =
         .pull = GPIO_PULL_UP,
         .initial_high = false
     }
+};
+
+/* Rev.A 手册 §4：板载 USB 转串口连接 UART1，PTC9 TX / PTC8 RX。 */
+const Uart_Config Board_UartConfig =
+{
+    .instance = 1U,
+    .tx = {GPIO_PORT_C, 9U, 2U},
+    .rx = {GPIO_PORT_C, 8U, 2U},
+    .baud_rate = 115200U,
+    .data_bits = 8U,
+    .stop_bits = 1U,
+    .parity = UART_PARITY_NONE
 };
