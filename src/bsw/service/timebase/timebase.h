@@ -2,8 +2,8 @@
  * @file timebase.h
  * @brief 基于独占 pTMR 通道的统一毫秒时间服务。
  */
-#ifndef BRAKESYNC_TIMEBASE_H
-#define BRAKESYNC_TIMEBASE_H
+#ifndef BSW_SERVICE_TIMEBASE_H
+#define BSW_SERVICE_TIMEBASE_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,4 +35,4 @@ uint32_t Timebase_NowMs(void);
  */
 bool Timebase_Elapsed(uint32_t start_ms, uint32_t duration_ms);
 
-#endif /* BRAKESYNC_TIMEBASE_H */
+#endif /* BSW_SERVICE_TIMEBASE_H */

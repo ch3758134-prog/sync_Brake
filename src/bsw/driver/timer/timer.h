@@ -2,8 +2,8 @@
  * @file timer.h
  * @brief pTMR0 周期定时驱动接口，时间单位为微秒。
  */
-#ifndef BRAKESYNC_TIMER_H
-#define BRAKESYNC_TIMER_H
+#ifndef BSW_DRIVER_TIMER_H
+#define BSW_DRIVER_TIMER_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,4 +35,4 @@ bool Timer_Start(uint8_t channel);
 /** @brief 停止运行中的通道并清除事件；true 表示成功，false 表示状态或参数无效。 */
 bool Timer_Stop(uint8_t channel);
 
-#endif /* BRAKESYNC_TIMER_H */
+#endif /* BSW_DRIVER_TIMER_H */

@@ -2,8 +2,8 @@
  * @file w1_validation.h
  * @brief W1 基础运行环境的 EVB 非功率验证接口，不属于正式产品业务。
  */
-#ifndef BRAKESYNC_W1_VALIDATION_H
-#define BRAKESYNC_W1_VALIDATION_H
+#ifndef W1_VALIDATION_H
+#define W1_VALIDATION_H
 
 #include <stdbool.h>
 
@@ -24,4 +24,4 @@ bool W1Validation_Init(void);
  */
 bool W1Validation_Task(void);
 
-#endif /* BRAKESYNC_W1_VALIDATION_H */
+#endif /* W1_VALIDATION_H */

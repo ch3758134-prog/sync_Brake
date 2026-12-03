@@ -2,8 +2,8 @@
  * @file bs_clock.h
  * @brief MCU 时钟配置与频率查询接口。
  */
-#ifndef BRAKESYNC_CLOCK_H
-#define BRAKESYNC_CLOCK_H
+#ifndef BSW_DRIVER_CLOCK_H
+#define BSW_DRIVER_CLOCK_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -55,4 +55,4 @@ bool Clock_Read(Clock_Frequencies *out);
  */
 bool Clock_EnablePeripheral(Clock_Peripheral peripheral);
 
-#endif /* BRAKESYNC_CLOCK_H */
+#endif /* BSW_DRIVER_CLOCK_H */

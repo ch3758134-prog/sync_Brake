@@ -2,8 +2,8 @@
  * @file reset.h
  * @brief MCU 复位原因观测接口。
  */
-#ifndef BRAKESYNC_RESET_H
-#define BRAKESYNC_RESET_H
+#ifndef BSW_DRIVER_RESET_H
+#define BSW_DRIVER_RESET_H
 
 #include <stdint.h>
 
@@ -14,4 +14,4 @@
  */
 uint32_t Reset_ReadCause(void);
 
-#endif /* BRAKESYNC_RESET_H */
+#endif /* BSW_DRIVER_RESET_H */

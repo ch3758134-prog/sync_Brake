@@ -2,8 +2,8 @@
  * @file interrupt.h
  * @brief MCU 中断控制及临界区接口。
  */
-#ifndef BRAKESYNC_INTERRUPT_H
-#define BRAKESYNC_INTERRUPT_H
+#ifndef BSW_DRIVER_INTERRUPT_H
+#define BSW_DRIVER_INTERRUPT_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -42,4 +42,4 @@ void Interrupt_Unlock(uint32_t state);
 /** @brief 判断当前是否处于允许阻塞等待的主循环上下文。 */
 bool Interrupt_CanWait(void);
 
-#endif /* BRAKESYNC_INTERRUPT_H */
+#endif /* BSW_DRIVER_INTERRUPT_H */

@@ -2,8 +2,8 @@
  * @file gpio.h
  * @brief GPIO 逻辑通道驱动接口，不向调用者暴露厂商寄存器或 SDK 类型。
  */
-#ifndef BRAKESYNC_GPIO_H
-#define BRAKESYNC_GPIO_H
+#ifndef BSW_DRIVER_GPIO_H
+#define BSW_DRIVER_GPIO_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -99,4 +99,4 @@ bool Gpio_ConfigureEdge(uint8_t channel, Gpio_Edge edge);
  */
 bool Gpio_TakeEdge(uint8_t channel);
 
-#endif /* BRAKESYNC_GPIO_H */
+#endif /* BSW_DRIVER_GPIO_H */

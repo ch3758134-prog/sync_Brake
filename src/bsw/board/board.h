@@ -2,8 +2,8 @@
  * @file board.h
  * @brief 评估板资源初始化及板级输入访问接口。
  */
-#ifndef BRAKESYNC_BOARD_H
-#define BRAKESYNC_BOARD_H
+#ifndef BSW_BOARD_H
+#define BSW_BOARD_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -45,4 +45,4 @@ bool Board_ReadKey1(bool *pressed);
  */
 bool Board_ReadKey2(bool *pressed);
 
-#endif /* BRAKESYNC_BOARD_H */
+#endif /* BSW_BOARD_H */

@@ -2,8 +2,8 @@
  * @file board_info.h
  * @brief 板级启动时钟与复位信息快照。
  */
-#ifndef BRAKESYNC_BOARD_INFO_H
-#define BRAKESYNC_BOARD_INFO_H
+#ifndef BSW_BOARD_INFO_H
+#define BSW_BOARD_INFO_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -26,4 +26,4 @@ typedef struct
  */
 bool BoardInfo_Read(BoardInfo_Snapshot *out);
 
-#endif /* BRAKESYNC_BOARD_INFO_H */
+#endif /* BSW_BOARD_INFO_H */

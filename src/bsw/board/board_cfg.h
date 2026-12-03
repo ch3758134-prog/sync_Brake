@@ -2,8 +2,8 @@
  * @file board_cfg.h
  * @brief EVB Q64 Rev.A 板级资源声明，不代表量产板引脚分配。
  */
-#ifndef BRAKESYNC_BOARD_CFG_H
-#define BRAKESYNC_BOARD_CFG_H
+#ifndef BSW_BOARD_CFG_H
+#define BSW_BOARD_CFG_H
 
 #include "bs_clock.h"
 #include "gpio.h"
@@ -27,4 +27,4 @@ extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
 #define BOARD_TIMER_PRIORITY    (1U)
 #define BOARD_GPIO_PRIORITY     (2U)
 
-#endif /* BRAKESYNC_BOARD_CFG_H */
+#endif /* BSW_BOARD_CFG_H */

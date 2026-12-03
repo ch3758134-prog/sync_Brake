@@ -2,8 +2,8 @@
  * @file evb_led.h
  * @brief EVB Q64 Rev.A 三色 LED 状态显示接口。
  */
-#ifndef BRAKESYNC_EVB_LED_H
-#define BRAKESYNC_EVB_LED_H
+#ifndef BSW_BOARD_EVB_LED_H
+#define BSW_BOARD_EVB_LED_H
 
 #include <stdbool.h>
 
@@ -17,4 +17,4 @@
  */
 bool EvbLed_Set(bool blue_on, bool green_on, bool red_on);
 
-#endif /* BRAKESYNC_EVB_LED_H */
+#endif /* BSW_BOARD_EVB_LED_H */
