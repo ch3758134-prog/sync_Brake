@@ -19,3 +19,6 @@
 
 ## Git 与本轮实际证据
 正式分支固定 main、management、firmware、app；firmware 与 app 平行不合并 main。firmware@b19e98442626344341fa5c01fa8e9de91cadea57 已有 Keil、Board、Clock、Reset、GPIO、Interrupt、Timer、Timebase/OSIF、UART、I2C、Watchdog；后两项当前 README 标记尚未真实编译/实测；未见正式 BMA510、BLE、制动 ASW 与调度器实现。证据分支 102ef30cdecee82a8b298bb4baec889d085dcd5f 回执 seq20 早于当前 HEAD；W0 现场记录为专项记录的用户报告，非本轮独立实测。app@9389b6337dda7dd8c617afb002145039ddde0441 有研究回执 seq2，状态 awaiting_decision；目标平台、技术栈及协议尚待决定，不把旧试验代码当资产。详见系统设计工作稿的固定引用。旧 firmware-keil-simple ref 仍存在且废止；evidence/bs-fw 是成果通道，不新增分支。共享连接账号无会话硬隔离。
+
+## 本轮技术研究更新
+实际快照 firmware@6f3fc1a296d7cd7f0456d4b2ca5c550089a81a49 已有 BMA510 I2C 设备和 WLT8016 UART 透传设备源码，最新 README 记录两者未启用/未实板验证，正式调度、监督、通信协议、制动控制尚未实现。WLT8016 仅字节透传接口。固件回执仍在 102ef30cdecee82a8b298bb4baec889d085dcd5f seq20，早于最新工程，不验收后续版本。app@c48d49d57e810877c513d875e780500da3017fd7 seq4 报告负责人指示 uni-app/Vue3、基础工程与 UI V0.2 本地候选，Chromium 交互测试自报通过，HBuilderX/真机/BLE NOT_RUN；旧正式 app/ 尚未替换。新增控制和 BLE/App 研究稿，工作稿非正式技术批准。WLT8016 F1_15 Rev2.1 原件未检索到，公开 V1.2 文本仅作参考，图像截图失败。BMA510 原件已定位并查阅相关条目；真实安装/车辆/负载与安全指标仍缺。
