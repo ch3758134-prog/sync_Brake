@@ -12,17 +12,21 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：直接使用驱动
+## W1 实测：分步隔离故障
 
-当前默认工程直接执行 src/main.c，不启动自动测试框架。接通 J14 LED 和 J13 按键跳线，复位后正常现象如下：
+上一版用户反馈三个 LED 全灭；W0 LED/SysTick 已实测成功。W0 未主动切换系统时钟，W1 新增 Clock_Init、GPIO 输入初始化、pTMR 与 Timebase；当前缺少实板寄存器证据，尚未定位根因。此次仅 main 分步直接调用现有驱动，不改时钟树或正式驱动。
 
-| LED | 使用接口 | 预期现象 |
+接通 J14，复位后连续运行。绿色低有效，先独立点亮，不等待定时器。
+
+| LED | 预期 | 诊断含义 |
 |---|---|---|
-| LED4 蓝 | Timer_Configure / Timer_Start / Gpio_Toggle | CH1 每 500 ms 中断翻转一次，完整周期约 1 s |
-| LED5 绿 | Timebase_NowMs / Timebase_Elapsed | 主循环每约 1000 ms 翻转一次，完整周期约 2 s |
-| LED6 红 | OSIF_TimeDelay / Gpio_Toggle | 主循环每约 250 ms 翻转一次，完整周期约 0.5 s |
+| LED5 绿 | 常亮 | Clock_Init、Gpio_Init 返回成功，LED 写入有效 |
+| LED4 蓝 | 每 500 ms 翻转 | CH1 周期中断及回调实际运行，不依赖 CH0 |
+| LED6 红 | Timer_Init 后点亮，进入循环每 250 ms 翻转 | pTMR 初始化返回后点亮；持续闪烁说明 CH0 Timebase 和 OSIF 延时推进 |
 
-红灯在本版是正常验证输出，不是故障灯。SW1 按下时 Board 的 GPIO IRQ 更新 key1_edges，可通过 Keil Watch 或 GPIO_IRQHandler 断点观察；没有消抖，不等于按键次数，不再控制闪烁速度。SW2 在本示例未使用。CH0 保留给 Timebase；CH2/3 不启用。三种计时均依赖同源时钟，需独立仪器测量实际精度；绿灯受主循环 250 ms 轮询影响。仅验证正常调用，不覆盖信号量、NVIC 异常路径及全部 Timer 通道。
+全灭优先查 Clock_Init / Gpio_Init 或启动；绿亮红灭优先查 Timer_Init；绿红常亮蓝不闪，检查 CH1 配置、启动、pTMR IRQ 及 CH0 初始化；蓝闪红常亮重点查 CH0/OSIF。灯仅提供定位线索，失败停驻位置和寄存器才是根因证据。
+
+本轮 main 暂不调用 Board_Init，避免其合并初始化掩盖故障阶段；GPIO IRQ 未配置、按键不参与测试。CH0 与 CH1 同源时钟，不证明绝对精度。CH2/3 暂不启用。正常目标仍是通过正式驱动验证，不允许连接制动功率。真实 Keil、烧录和实板待重新验证。
 
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
