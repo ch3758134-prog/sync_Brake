@@ -1,0 +1,10 @@
+node_modules/
+dist/
+unpackage/
+.hbuilderx/
+.env.local
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.DS_Store

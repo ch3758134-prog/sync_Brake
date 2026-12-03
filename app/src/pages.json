@@ -1,0 +1,87 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationBarTitleText": "首页"
+      }
+    },
+    {
+      "path": "pages/config/index",
+      "style": {
+        "navigationBarTitleText": "配置"
+      }
+    },
+    {
+      "path": "pages/status/index",
+      "style": {
+        "navigationBarTitleText": "状态"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "设置"
+      }
+    },
+    {
+      "path": "pages/device/index",
+      "style": {
+        "navigationBarTitleText": "添加设备"
+      }
+    },
+    {
+      "path": "pages/setup/index",
+      "style": {
+        "navigationBarTitleText": "首次设置"
+      }
+    },
+    {
+      "path": "pages/weight/index",
+      "style": {
+        "navigationBarTitleText": "选择重量档"
+      }
+    },
+    {
+      "path": "pages/info/index",
+      "style": {
+        "navigationBarTitleText": "设备信息"
+      }
+    },
+    {
+      "path": "pages/faults/index",
+      "style": {
+        "navigationBarTitleText": "故障记录"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#F5F7FA",
+    "backgroundColor": "#F5F7FA"
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#1765D8",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/config/index",
+        "text": "配置"
+      },
+      {
+        "pagePath": "pages/status/index",
+        "text": "状态"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "设置"
+      }
+    ]
+  }
+}

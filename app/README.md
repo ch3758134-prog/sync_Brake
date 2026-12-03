@@ -1,16 +1,12 @@
-# BrakeSync App — 独立平行开发分支
+# 拖挂制动器 App — A0/A1
 
-跨平台 Flutter 客户端工程雏形。首期支持：设备发现/连接状态、制动状态显示、制动力等级(1–10)和重量档 UI。**当前使用模拟设备数据，未连接真实蓝牙模块。**
+研发代号 BrakeSync，仅用于仓库及工程标识。用户可见名称暂用功能性名称，品牌未冻结。本次为实际 Vue 3/TypeScript uni-app 源码，不复用旧 Flutter、Blue_APP 业务、蓝牙或加密代码。
 
-不把这个工程称为已完成蓝牙适配：WLT8016 文档是硬件规格书，没有有效的 AT 指令完整表、UART 默认参数和 BLE GATT UUID，实际 BLE 扫描、服务发现、通知订阅与写入必须核对模块固件版本。
+## 工具链
+参考 DCloud 官方 Vue3/Vite CLI 模板（https://uniapp.dcloud.net.cn/quickstart-cli.html；https://gitee.com/dcloud/uni-preset-vue/blob/vite/package.json），统一 DCloud 版本 3.0.0-5030420261029002；依赖安装与实际兼容性尚未验证。Node 20/22。网络恢复后在本目录执行 npm install，确认并提交生成的 package-lock.json，然后 npm run check:structure、npm run typecheck、npm test、npm run build:h5。锁文件未生成，不声称可复现构建已完成。HBuilderX 导入本目录，使用实际 AppID 和运行基座验证；CLI App 资源构建不等于安装包。无发布身份、无真实设备权限。
 
-## 运行
-```sh
-cd app
-flutter pub get
-flutter run
-flutter test
-```
-若直接从此仓库分支启动，需先在 app 目录执行 `flutter create --platforms=android,ios .` 生成平台模板（不要覆盖已有 lib/ 和 pubspec）。生成的 Android/iOS 工程应随确认的 Flutter 版本纳入后续提交。
+## 页面
+四个原生 TabBar 首页/配置/状态/设置；独立设备、首次设置、重量档、设备信息、故障记录路由。统一组件、SCSS 与最小 Pinia 投影。A1 默认未连接，禁用实际设置及扫描，不假装连接、正常或无故障。未启用选配、高级调节及多配置不显示。A2 后由应用服务实现真实状态、配置事务及可测试模拟入口；A3 才接入真实 BLE。无控制命令。
 
-安全限制：模拟状态与设置仅用于 UI 开发，不会产生制动请求。不应在 BLE 没有鉴权、完整性校验与确认机制时开放实际制动配置写操作。
+## 验收
+本轮源码与路径静态检查；npm 访问失败，依赖安装、类型检查、Vitest、H5/App 构建、Android/iOS 真机均未完成。现有仓库根 Flutter CI 不在本次授权范围，需另行处理。

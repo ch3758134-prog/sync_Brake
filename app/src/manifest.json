@@ -1,0 +1,21 @@
+{
+  "name": "拖挂制动器",
+  "appid": "",
+  "description": "拖挂制动器界面基础工程；不包含实际设备通信",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "vueVersion": "3",
+  "transformPx": false,
+  "app-plus": {
+    "usingComponents": true,
+    "compilerVersion": 3,
+    "modules": {},
+    "distribute": {
+      "android": {
+        "permissions": []
+      },
+      "ios": {}
+    }
+  },
+  "h5": {}
+}
