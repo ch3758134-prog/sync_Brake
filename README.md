@@ -10,21 +10,23 @@
 
 官方固件 SDK 资源 V1.5.0 已直接纳入 `vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/`，不再需要单独执行 SDK 导入脚本。原始 SDK 中两个超过本次接口单文件传输限制的大文件（SVD 调试描述、CMSIS DSP 公共查找表）以无损 `.xz` 保存；当前工程不使用这两项，拉取即可进行 W1 编译。以后需要时可运行 `python target/keil/restore_optional_sdk.py` 恢复原始文件并校验 SHA-256。许可、版本、排除项及哈希见 `docs/sdk-distribution.md`、`docs/sdk-manifest.json`。配置工具、Demo 及带保密限制的 Green Hills 链接文件不纳入公开仓库；不影响当前 Keil 工程引用。原始完整 SDK 由负责人本地保存。
 
-Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。当前默认 21 C / 1 汇编，55 个 C/汇编文件排除。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
+Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程保留正式基础模块与 main，历史验证模块不参与编译。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测
+## W1 实测：直接使用驱动
 
-J14 LED、J13 按键跳线接通。正常 LED5 绿常亮、LED4 蓝每500ms翻转、LED6 红灭。SW1 短按切换500/250ms，SW2 按住蓝常亮、释放恢复；SW3 复位/断电重启恢复初始速度。仅用户操作评估板，不连接实际制动执行硬件。编译及烧录使用用户本机已验证的调试器和 Flash Algorithm 配置；共享工程未写入个人探针配置。
+当前默认工程直接执行 src/main.c，不启动自动测试框架。接通 J14 LED 和 J13 按键跳线，复位后正常现象如下：
 
-详见 [W1 基础运行环境及验证](docs/w1-foundation.md)（初始 W1 实现记录）与 [本轮代码质量整改](docs/w1-code-quality-review.md)。验证逻辑独立于 main，正常 LED/按键现象及硬件配置保持不变。当前 21 C 独立 ARM Clang 编译检查、26 C/H 机械风格检查、两个 Host mock 测试通过；真实 AC6、MAP、烧录和实板待验证。旧 W0 实测仅对应历史版本。未实施 Scheduler、Watchdog、通信、BMA510 或制动控制。
+| LED | 使用接口 | 预期现象 |
+|---|---|---|
+| LED4 蓝 | Timer_Configure / Timer_Start / Gpio_Toggle | CH1 每 500 ms 中断翻转一次，完整周期约 1 s |
+| LED5 绿 | Timebase_NowMs / Timebase_Elapsed | 主循环每约 1000 ms 翻转一次，完整周期约 2 s |
+| LED6 红 | OSIF_TimeDelay / Gpio_Toggle | 主循环每约 250 ms 翻转一次，完整周期约 0.5 s |
 
-## 基础驱动专项实板验证
+红灯在本版是正常验证输出，不是故障灯。SW1 按下时 Board 的 GPIO IRQ 更新 key1_edges，可通过 Keil Watch 或 GPIO_IRQHandler 断点观察；没有消抖，不等于按键次数，不再控制闪烁速度。SW2 在本示例未使用。CH0 保留给 Timebase；CH2/3 不启用。三种计时均依赖同源时钟，需独立仪器测量实际精度；绿灯受主循环 250 ms 轮询影响。仅验证正常调用，不覆盖信号量、NVIC 异常路径及全部 Timer 通道。
 
-上电先自动执行 Interrupt、Timer、Timebase、OSIF 专项测试，随后才运行原有 W1 LED/按键验证。详细测试方法、Watch 字段及限制见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)。本轮新增测试尚需实际 Keil 构建与实板验收。
+原 src/validation 下的联合验证和专项自动测试源码保留，但不参与默认 Keil 工程编译；历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
-## 当前认知与代码优化
-
-详见 [固件工程认知基线及本轮审查](docs/firmware-engineering-baseline.md)。W1 验证状态、旧 IRQ 消费及 GPIO 输入方向契约已整改；前述编译及 Host 记录只对应历史提交，本轮需重新构建与测试。
+[固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。
 
 ## 开发规范
 
