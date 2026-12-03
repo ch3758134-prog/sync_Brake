@@ -16,11 +16,19 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：三个 LED 常亮
+## W1 实测：定位 pTMR 初始化
 
-用户反馈 e270ed2 和 137a6d8 均仅绿灯常亮。按用户要求，本轮先独立验证三个 GPIO 输出：main 仅调用 Clock_Init、Gpio_Init 和三次 Gpio_Write，随后空循环。保留原系统时钟、板级配置及正式驱动；不调用 Board_Init、Timer_Init、Timebase_Init 或 OSIF 延时，不启用 GPIO IRQ。
+用户反馈 e270ed2、137a6d8 仅绿灯常亮；57354a6 三个 LED 均常亮，确认现有 Clock_Init、Gpio_Init 和三路 GPIO 低电平输出实板通过（用户观察，未测实际时钟频率）。因此本轮从该成功基线出发，仅在 main 增加 pTMR 时钟使能、NVIC 配置和 Timer_Init，逐步点灯。
 
-接通 J14，烧录复位后 LED4（蓝/PTD7）、LED5（绿/PTD6）、LED6（红/PTD5）应全部常亮，均为低电平有效。若仍仅绿灯亮，优先检查其余两路输出和 J14 跳线；若三灯均亮，继续定位 pTMR 初始化。旧定时器测试见提交 e270ed2、137a6d8；pTMR 门控修正尚未证实能够解决故障。当前实测待执行，不允许连接制动功率。
+| 蓝 LED4 | 绿 LED5 | 红 LED6 | 定位含义 |
+|---|---|---|---|
+| 灭 | 灭 | 灭 | 未到 GPIO 初始化成功后的点灯 |
+| 灭 | 亮 | 灭 | pTMR 时钟使能或回读阶段未通过 |
+| 亮 | 亮 | 灭 | pTMR NVIC 配置或优先级回读阶段未通过 |
+| 亮 | 亮 | 亮 | 前两项完成，但 Timer_Init 未成功返回或最终绿灯写入未生效 |
+| 亮 | 灭 | 亮 | Timer_Init 已返回成功，模块初始化阶段通过 |
+
+Timer_Init 内仍按原实现调用 Clock_EnablePeripheral（已使能时直接返回缓存结果）和 Interrupt_Configure（重复配置同一优先级，IRQ 保持禁用），随后执行 SDK 模块初始化及通道清理。三灯常亮时重点查看后两部分，仍需调试停驻点确认。此次不启动任何 pTMR 通道，不调用 Timebase/OSIF，不启用按键 IRQ，不改正式驱动或 Keil 工程。尚未实际编译和烧录，禁止连接制动功率。
 
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
