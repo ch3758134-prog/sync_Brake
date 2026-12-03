@@ -6,9 +6,9 @@
   "worker": "BS-APP",
   "epoch": 1,
   "revision": 2,
-  "sequence": 1,
-  "state": "active",
-  "recorded_at": "2026-12-03T06:54:00Z",
+  "sequence": 2,
+  "state": "awaiting_decision",
+  "recorded_at": "2026-12-03T06:58:00Z",
   "input_refs": [
     "sync_Brake#3",
     "sync_Brake#7",
@@ -16,12 +16,19 @@
     "app@5b911b5b57352fb1c8d0017faeb4b00ace078eb0",
     "Project-AI-Sys@436900b4c9d016d571db5948020096f4554d8537"
   ],
-  "artifacts": [],
-  "summary": "已读取当前 revision 2 授权、项目 AGENTS/SYSTEM/DESIGN/知识索引、固定协作框架与移动开发 Skill，核验 app 分支原始 HEAD；开始 App 产品、技术栈和 BLE 合同专项研究。未触碰旧产品代码。",
-  "next": "形成 App 产品交互/业务状态模型、跨平台选型及 BLE 应用合同候选，提交在同一授权成果目录。",
-  "blockers": [
-    "正式 App 产品代码初始化/删除旧代码暂未获 #7 授权",
-    "实际 BLE 模块身份、GATT/透明传输行为与安全能力缺实物证据"
+  "artifacts": [
+    "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md"
   ],
-  "decision_requests": []
+  "summary": "完成 App V3 业务主线、页面和设备权威状态模型、Flutter/Kotlin 技术比较、BLE 请求/受理/生效/保存/回读协议候选、跨平台测试矩阵及授权边界研究，已提交专项报告；无正式代码/设备动作。",
+  "next": "总管理回读研究成果并协调技术栈/平台与 BLE 合同决策；若授权扩大为 app/ 正式工程初始化，在原 app 分支进行非强推清理重建和真实构建验证。",
+  "blockers": [
+    "#7 revision 2 仅允许证据目录写入，未授权替换旧 app/ 正式代码",
+    "BLE 实物模块型号、服务/特征、主机通信及认证能力未核验",
+    "Android/iOS 目标范围与正式 App 技术栈需要负责人/总管理共同决定"
+  ],
+  "decision_requests": [
+    "V3 首期目标 Android+iOS 还是 Android-only？双端推荐全新 Flutter，单端推荐 Kotlin/Compose。",
+    "是否授权在现有 app 分支 app/ 目录进行全新正式工程初始化、正常提交替换旧试验文件？",
+    "请 BS-MGR/BS-FW 核对 MCU BLE 模块及共用参数/状态/故障协议；明确权限和真实设备准入。"
+  ]
 }
