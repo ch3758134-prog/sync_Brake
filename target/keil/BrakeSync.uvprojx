@@ -396,6 +396,16 @@
               <FileType>5</FileType>
               <FilePath>..\..\src\validation\w1_validation.h</FilePath>
             </File>
+            <File>
+              <FileName>driver_validation.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\validation\driver_validation.c</FilePath>
+            </File>
+            <File>
+              <FileName>driver_validation.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\validation\driver_validation.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

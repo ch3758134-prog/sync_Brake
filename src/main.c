@@ -9,6 +9,7 @@
 
 #include "board.h"
 #include "board_info.h"
+#include "driver_validation.h"
 #include "evb_led.h"
 #include "w1_validation.h"
 
@@ -23,7 +24,8 @@ typedef enum
     BOOT_FAILURE_CLOCK_OBSERVATION,
     BOOT_FAILURE_OSIF,
     BOOT_FAILURE_VALIDATION_INIT,
-    BOOT_FAILURE_VALIDATION_RUNTIME
+    BOOT_FAILURE_VALIDATION_RUNTIME,
+    BOOT_FAILURE_DRIVER_VALIDATION
 } Boot_Failure;
 
 /* 启动诊断变量，仅供调试观测，不用于 ISR/任务同步。 */
@@ -81,6 +83,12 @@ int main(void)
     if (!clock_valid)
     {
         StopValidation(BOOT_FAILURE_CLOCK_OBSERVATION, Board_LedsReady());
+    }
+
+    /* 先执行专项自检，成功后才进入原有 LED/按键验证。 */
+    if (!DriverValidation_Run())
+    {
+        StopValidation(BOOT_FAILURE_DRIVER_VALIDATION, Board_LedsReady());
     }
 
     /* 验证逻辑与基础驱动分离，main 只负责阶段组织与错误处理。 */
