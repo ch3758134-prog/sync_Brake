@@ -337,7 +337,7 @@
               <MiscControls>-std=c11</MiscControls>
               <Define>CPU_YTM32B1LE0,YTM32B1LE0,DISABLE_WDOG=1</Define>
               <Undefine/>
-              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../src/bsw/driver/clock;../../src/bsw/driver/gpio;../../src/bsw/driver/interrupt;../../src/bsw/driver/reset;../../src/bsw/driver/timer;../../src/bsw/driver/uart;../../src/bsw/driver/i2c;../../src/bsw/driver/watchdog;../../src/bsw/device/bma510;../../src/bsw/device/wlt8016;../../src/bsw/service/timebase;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
+              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../src/bsw/driver/clock;../../src/bsw/driver/gpio;../../src/bsw/driver/interrupt;../../src/bsw/driver/reset;../../src/bsw/driver/timer;../../src/bsw/driver/uart;../../src/bsw/driver/i2c;../../src/bsw/driver/watchdog;../../src/bsw/driver/adc;../../src/bsw/driver/pwm;../../src/bsw/driver/flash;../../src/bsw/driver/can;../../src/bsw/device/bma510;../../src/bsw/device/wlt8016;../../src/bsw/service/timebase;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -832,7 +832,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1361,7 +1361,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1384,7 +1384,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1499,7 +1499,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1706,7 +1706,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1775,7 +1775,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1798,7 +1798,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -1844,7 +1844,7 @@
                   <RVCTZI>0</RVCTZI>
                   <RVCTOtherData>0</RVCTOtherData>
                   <ModuleSelection>0</ModuleSelection>
-                  <IncludeInBuild>0</IncludeInBuild>
+                  <IncludeInBuild>1</IncludeInBuild>
                   <AlwaysBuild>0</AlwaysBuild>
                   <GenerateAssemblyFile>0</GenerateAssemblyFile>
                   <AssembleAssemblyFile>0</AssembleAssemblyFile>
@@ -3243,6 +3243,46 @@
               <FileName>watchdog.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\src\bsw\driver\watchdog\watchdog.h</FilePath>
+            </File>
+            <File>
+              <FileName>adc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\adc\adc.c</FilePath>
+            </File>
+            <File>
+              <FileName>adc.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\adc\adc.h</FilePath>
+            </File>
+            <File>
+              <FileName>pwm.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\pwm\pwm.c</FilePath>
+            </File>
+            <File>
+              <FileName>pwm.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\pwm\pwm.h</FilePath>
+            </File>
+            <File>
+              <FileName>flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\flash\flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>flash.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\flash\flash.h</FilePath>
+            </File>
+            <File>
+              <FileName>can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\driver\can\can.c</FilePath>
+            </File>
+            <File>
+              <FileName>can.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\driver\can\can.h</FilePath>
             </File>
           </Files>
         </Group>

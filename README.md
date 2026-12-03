@@ -50,6 +50,10 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 
 新增 `src/bsw/device/wlt8016/wlt8016.c/.h`：基于已初始化的专用 UART，提供有界非阻塞透传读写及部分传输计数。模块默认通信参数、AT、连接管理待实际固件和应用手册确认；不启动蓝牙、不占用 EVB USB 串口，不修改 main。详见 [WLT8016 驱动设计及验证边界](docs/wlt8016-driver.md)。
 
+### ADC、PWM、Flash、CAN 外设驱动
+
+新增 `adc.c/h`、`pwm.c/h`、`flash.c/h`、`can.c/h`，统一由 Clock 管理新增外设时钟。SPI 按负责人决定不建立自研封装。四个模块不由当前 main 启动，不分配实际制动输出或存储区域；详细范围、配置约束及验证计划见 [剩余外设驱动](docs/remaining-peripheral-drivers.md)。
+
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。尚未实施正式调度、看门狗运行监督、产品通信协议或制动控制；新增设备和看门狗驱动仍待完整编译及实板验证。
 
 [固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。

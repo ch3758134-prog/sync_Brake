@@ -18,7 +18,7 @@
 #define CLOCK_MAX_FAST_BUS_HZ     (48000000U)
 #define CLOCK_MAX_SLOW_BUS_HZ     (24000000U)
 #define CLOCK_FLASH_BASE_HZ       (24000000U)
-#define CLOCK_PERIPHERAL_COUNT    (8U)
+#define CLOCK_PERIPHERAL_COUNT    (14U)
 
 static bool initialized;
 
@@ -112,6 +112,32 @@ bool Clock_EnablePeripheral(Clock_Peripheral peripheral)
             enabled[peripheral] = IPC_GetClockMode(IPC, pTMR0_CLK) &&
                                   (CLOCK_SYS_GetFreq(SLOW_BUS_CLK, &frequency_hz) == STATUS_SUCCESS) &&
                                   (frequency_hz != 0U);
+        }
+        else if ((peripheral == CLOCK_PERIPHERAL_ADC0) || (peripheral == CLOCK_PERIPHERAL_CAN0))
+        {
+            /* ADC 12 MHz 功能时钟；CAN 48 MHz 功能时钟，PE 选择待波形验收。 */
+            const bool adc = peripheral == CLOCK_PERIPHERAL_ADC0;
+            const clock_names_t name = adc ? ADC0_CLK : FlexCAN0_CLK;
+
+            CLOCK_DRV_SetModuleClock(name, false, CLK_SRC_FIRC, adc ? DIV_BY_4 : DIV_BY_1);
+            CLOCK_DRV_SetModuleClock(name, true, CLK_SRC_FIRC, adc ? DIV_BY_4 : DIV_BY_1);
+
+            enabled[peripheral] = (CLOCK_SYS_GetFreq(name, &frequency_hz) == STATUS_SUCCESS) &&
+                                  (frequency_hz == (FEATURE_SCU_FIRC_FREQ / (adc ? 4U : 1U)));
+        }
+        else if ((peripheral >= CLOCK_PERIPHERAL_ETMR0) && (peripheral <= CLOCK_PERIPHERAL_ETMR2))
+        {
+            static const clock_names_t names[] = eTMR_IPC_CLK;
+            static const uint8_t indices[] = {IPC_eTMR0_INDEX, IPC_eTMR1_INDEX, IPC_eTMR2_INDEX};
+            const uint8_t index = (uint8_t)(peripheral - CLOCK_PERIPHERAL_ETMR0);
+
+            IPC_SetClockMode(&IPC->CTRL[indices[index]], true);
+            enabled[peripheral] = IPC_GetClockMode(IPC, names[index]);
+        }
+        else if (peripheral == CLOCK_PERIPHERAL_EFM)
+        {
+            IPC_SetClockMode(&IPC->CTRL[IPC_EFM_INDEX], true);
+            enabled[peripheral] = IPC_GetClockMode(IPC, EFM_CLK);
         }
         else if (peripheral == CLOCK_PERIPHERAL_WDG0)
         {
