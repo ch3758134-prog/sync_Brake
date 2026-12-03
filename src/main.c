@@ -1,6 +1,6 @@
 /**
  * @file main.c
- * @brief EVB pTMR 初始化分步定位，使用三个已验证的 GPIO 输出。
+ * @brief EVB pTMR CH1 周期中断验证，不使用 Timebase 或 OSIF。
  * @note 仅用于隔离制动功率的评估板。
  */
 
@@ -9,6 +9,12 @@
 #include "gpio.h"
 #include "interrupt.h"
 #include "timer.h"
+
+/* CH1 每 500 ms 触发一次中断，在回调中翻转蓝灯。 */
+static void TimerCallback(void)
+{
+    (void)Gpio_Toggle(BOARD_LED_BLUE);
+}
 
 int main(void)
 {
@@ -61,8 +67,31 @@ int main(void)
         }
     }
 
-    /* 绿灯灭：Timer_Init 已返回成功；蓝、红保持常亮。 */
+    /* 保留上一轮已通过的初始化流程和灯态。 */
     (void)Gpio_Write(BOARD_LED_GREEN, true);
+
+    /* CH1 配置为 500 ms 周期，暂不使用 CH0。 */
+    if (!Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback))
+    {
+        for (;;)
+        {
+            /* CH1 配置失败：蓝、红常亮，绿灯灭。 */
+        }
+    }
+
+    /* 绿灯亮：CH1 配置和重载值回读成功。 */
+    (void)Gpio_Write(BOARD_LED_GREEN, false);
+
+    if (!Timer_Start(BOARD_LED_TIMER_CHANNEL))
+    {
+        for (;;)
+        {
+            /* CH1 启动失败：三个灯常亮。 */
+        }
+    }
+
+    /* 红灯灭：Timer_Start 已返回；蓝灯由中断回调翻转。 */
+    (void)Gpio_Write(BOARD_LED_RED, true);
 
     for (;;)
     {

@@ -18,19 +18,23 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：定位 pTMR 初始化
+## W1 实测：pTMR CH1 周期中断
 
-用户反馈 e270ed2、137a6d8 仅绿灯常亮；57354a6 三个 LED 均常亮，确认现有 Clock_Init、Gpio_Init 和三路 GPIO 低电平输出实板通过（用户观察，未测实际时钟频率）。因此本轮从该成功基线出发，仅在 main 增加 pTMR 时钟使能、NVIC 配置和 Timer_Init，逐步点灯。
+用户反馈 e270ed2、137a6d8 仅绿灯常亮；57354a6 三个 LED 常亮，确认三路 GPIO 输出正常。588b9cd 烧录后红、蓝常亮且绿灯熄灭，说明 pTMR 时钟门控检查、NVIC 配置回读和 Timer_Init 已完成。以上为用户观察，不代表计数、中断及实际频率已验证；早期故障的确切根因尚未证实。
+
+本轮保持上一版已通过的初始化顺序：Clock_Init、Gpio_Init、Clock_EnablePeripheral、Interrupt_Configure、Timer_Init。随后新增 Timer_Configure(CH1, 500000 us, TimerCallback) 和 Timer_Start(CH1)，主循环为空，蓝灯只由中断回调翻转。CH0、Timebase、OSIF、按键 IRQ 暂不启动。
 
 | 蓝 LED4 | 绿 LED5 | 红 LED6 | 定位含义 |
 |---|---|---|---|
 | 灭 | 灭 | 灭 | 未到 GPIO 初始化成功后的点灯 |
 | 灭 | 亮 | 灭 | pTMR 时钟使能或回读阶段未通过 |
-| 亮 | 亮 | 灭 | pTMR NVIC 配置或优先级回读阶段未通过 |
-| 亮 | 亮 | 亮 | 前两项完成，但 Timer_Init 未成功返回或最终绿灯写入未生效 |
-| 亮 | 灭 | 亮 | Timer_Init 已返回成功，模块初始化阶段通过 |
+| 亮 | 亮 | 灭（不闪） | 可能 NVIC 配置未通过，或 Timer_Start 已返回但尚无有效蓝灯翻转；需停驻点确认 |
+| 亮 | 灭 | 亮 | CH1 配置未通过，或尚未执行后续点灯 |
+| 亮 | 亮 | 亮 | Timer_Init 或 CH1 启动阶段未通过 |
+| 灭或亮（不闪） | 亮 | 灭 | 若确认已到主循环，检查 pTMR 实际计数、IRQ、回调 |
+| 每 500 ms 翻转 | 亮 | 灭 | CH1 周期中断及 GPIO 回调功能正常，标称完整周期 1 s |
 
-Timer_Init 内仍按原实现调用 Clock_EnablePeripheral（已使能时直接返回缓存结果）和 Interrupt_Configure（重复配置同一优先级，IRQ 保持禁用），随后执行 SDK 模块初始化及通道清理。三灯常亮时重点查看后两部分，仍需调试停驻点确认。此次不启动任何 pTMR 通道，不调用 Timebase/OSIF，不启用按键 IRQ，不改正式驱动或 Keil 工程。尚未实际编译和烧录，禁止连接制动功率。
+正常预期为绿灯常亮、红灯熄灭、蓝灯约亮 0.5 s 灭 0.5 s。观察至少数秒；灯态仅提供线索，异常时需结合停驻位置。按配置慢速总线 12 MHz，CH1 重载值 5999999；实际频率须独立测量。此次只修改 main 和 README，正式驱动及 Keil 配置不动。真实编译及实板待验证，禁止连接制动功率。
 
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
