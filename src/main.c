@@ -1,99 +1,113 @@
 /**
  * @file main.c
- * @brief EVB pTMR CH1 周期中断验证，不使用 Timebase 或 OSIF。
- * @note 仅用于隔离制动功率的评估板。
+ * @brief EVB 板载 USB-UART1 收发验证，115200 8N1。
+ * @note 仅用于隔离制动功率的评估板；轮询接口可能无限等待。
  */
 
 #include "board_cfg.h"
 #include "bs_clock.h"
+#include "clock_manager.h"
 #include "gpio.h"
-#include "interrupt.h"
-#include "timer.h"
+#include "pins_driver.h"
+#include "uart_driver.h"
 
-/* CH1 每 500 ms 触发一次中断，在回调中翻转蓝灯。 */
-static void TimerCallback(void)
-{
-    (void)Gpio_Toggle(BOARD_LED_BLUE);
-}
+/* EVB Rev.A 手册第 4 节：PTC9 TX、PTC8 RX，均为 ALT2。 */
+#define UART_INSTANCE (1U)
+#define UART_BAUD_RATE (115200U)
+#define UART_TX_PIN (9U)
+#define UART_RX_PIN (8U)
+
+/* SDK 保存此状态对象的地址，必须在整个 UART 使用期间有效。 */
+static uart_state_t uart_state;
 
 int main(void)
 {
-    if (!Clock_Init(&Board_ClockConfig))
+    if (!Clock_Init(&Board_ClockConfig) ||
+        !Gpio_Init(Board_GpioConfig, BOARD_GPIO_COUNT))
     {
         for (;;)
         {
-            /* 系统时钟初始化失败。 */
+            /* 系统时钟或 GPIO 初始化失败。 */
         }
     }
 
-    if (!Gpio_Init(Board_GpioConfig, BOARD_GPIO_COUNT))
+    /* UART1 使用独立 IPC 功能时钟，不使用 pTMR 的慢速总线频率。 */
+    CLOCK_DRV_SetModuleClock(UART1_CLK, false, CLK_SRC_FIRC, DIV_BY_1);
+    CLOCK_DRV_SetModuleClock(UART1_CLK, true, CLK_SRC_FIRC, DIV_BY_1);
+
+    uint32_t uart_clock_hz = 0U;
+    if ((CLOCK_SYS_GetFreq(UART1_CLK, &uart_clock_hz) != STATUS_SUCCESS) ||
+        (uart_clock_hz != FEATURE_SCU_FIRC_FREQ))
     {
+        (void)Gpio_Write(BOARD_LED_RED, false);
         for (;;)
         {
-            /* GPIO 初始化失败。 */
+            /* UART 功能时钟检查失败。 */
         }
     }
 
-    /* 绿灯亮：系统时钟及 GPIO 初始化完成。 */
+    /* 两路 UART 引脚均配置 ALT2，TX 禁用期间保持空闲高电平。 */
+    pin_settings_config_t pin_config =
+    {
+        .base = PCTRLC,
+        .pinPortIdx = UART_TX_PIN,
+        .pullConfig = PCTRL_INTERNAL_PULL_UP_ENABLED,
+        .rateSelect = PCTRL_SLOW_SLEW_RATE,
+        .driveSelect = PCTRL_LOW_DRIVE_STRENGTH,
+        .mux = PCTRL_MUX_ALT2,
+        .intConfig = PCTRL_DMA_INT_DISABLED,
+        .clearIntFlag = true,
+        .gpioBase = GPIOC,
+        .direction = GPIO_UNSPECIFIED_DIRECTION
+    };
+
+    (void)PINS_DRV_Init(1U, &pin_config);
+    pin_config.pinPortIdx = UART_RX_PIN;
+    (void)PINS_DRV_Init(1U, &pin_config);
+
+    /* 明确开启 RX 输入通路，保留同端口其他引脚设置。 */
+    const uint32_t rx_mask = UINT32_C(1) << UART_RX_PIN;
+    PINS_DRV_SetPortInputDisable(GPIOC, PINS_DRV_GetPortInputDisable(GPIOC) & ~rx_mask);
+
+    uart_user_config_t uart_config = {0};
+    UART_DRV_GetDefaultConfig(&uart_config);
+    uart_config.baudRate = UART_BAUD_RATE;
+
+    if (UART_DRV_Init(UART_INSTANCE, &uart_state, &uart_config) != STATUS_SUCCESS)
+    {
+        (void)Gpio_Write(BOARD_LED_RED, false);
+        for (;;)
+        {
+            /* UART 初始化失败。 */
+        }
+    }
+
+    /* 绿灯常亮表示 UART 初始化接口已返回成功。 */
     (void)Gpio_Write(BOARD_LED_GREEN, false);
 
-    if (!Clock_EnablePeripheral(CLOCK_PERIPHERAL_PTMR))
+    static const uint8_t message[] = "BrakeSync UART1 Ready!\r\nUART TX OK\r\n";
+    if (UART_DRV_SendDataPolling(UART_INSTANCE, message, sizeof(message) - 1U) != STATUS_SUCCESS)
     {
+        (void)Gpio_Write(BOARD_LED_RED, false);
         for (;;)
         {
-            /* pTMR 时钟使能或回读失败。 */
+            /* 启动提示发送失败。 */
         }
     }
-
-    /* 蓝灯亮：pTMR 时钟门控检查通过。 */
-    (void)Gpio_Write(BOARD_LED_BLUE, false);
-
-    if (!Interrupt_Configure(INTERRUPT_PTMR, BOARD_TIMER_PRIORITY))
-    {
-        for (;;)
-        {
-            /* NVIC 配置或优先级回读失败。 */
-        }
-    }
-
-    /* 红灯亮：pTMR 中断配置完成，尚未使能中断。 */
-    (void)Gpio_Write(BOARD_LED_RED, false);
-
-    if (!Timer_Init(BOARD_TIMER_PRIORITY))
-    {
-        for (;;)
-        {
-            /* 定时器模块初始化失败。 */
-        }
-    }
-
-    /* 保留上一轮已通过的初始化流程和灯态。 */
-    (void)Gpio_Write(BOARD_LED_GREEN, true);
-
-    /* CH1 配置为 500 ms 周期，暂不使用 CH0。 */
-    if (!Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback))
-    {
-        for (;;)
-        {
-            /* CH1 配置失败：蓝、红常亮，绿灯灭。 */
-        }
-    }
-
-    /* 绿灯亮：CH1 配置和重载值回读成功。 */
-    (void)Gpio_Write(BOARD_LED_GREEN, false);
-
-    if (!Timer_Start(BOARD_LED_TIMER_CHANNEL))
-    {
-        for (;;)
-        {
-            /* CH1 启动失败：三个灯常亮。 */
-        }
-    }
-
-    /* 红灯灭：Timer_Start 已返回；蓝灯由中断回调翻转。 */
-    (void)Gpio_Write(BOARD_LED_RED, true);
 
     for (;;)
     {
+        /* 每次接收一个字节，原样回显；不依赖 Timebase 或 OSIF 延时。 */
+        uint8_t data;
+        if ((UART_DRV_ReceiveDataPolling(UART_INSTANCE, &data, 1U) == STATUS_SUCCESS) &&
+            (UART_DRV_SendDataPolling(UART_INSTANCE, &data, 1U) == STATUS_SUCCESS))
+        {
+            (void)Gpio_Write(BOARD_LED_RED, true);
+            (void)Gpio_Toggle(BOARD_LED_BLUE);
+        }
+        else
+        {
+            (void)Gpio_Write(BOARD_LED_RED, false);
+        }
     }
 }

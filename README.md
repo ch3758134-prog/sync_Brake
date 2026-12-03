@@ -18,31 +18,15 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：pTMR CH1 周期中断
+## W1 实测：板载 USB-UART1 单字节收发
 
-用户反馈 e270ed2、137a6d8 仅绿灯常亮；57354a6 三个 LED 常亮，确认三路 GPIO 输出正常。588b9cd 烧录后红、蓝常亮且绿灯熄灭，说明 pTMR 时钟门控检查、NVIC 配置回读和 Timer_Init 已完成。以上为用户观察，不代表计数、中断及实际频率已验证；早期故障的确切根因尚未证实。
+用户反馈 57354a6 三个 LED 常亮，588b9cd 红蓝常亮绿灭，0fa28fc 蓝灯正常闪烁；确认三路 GPIO、pTMR 初始化及 CH1 周期中断和回调正常功能通过。实际频率未独立测量，早期故障根因未证实。CH0、Timebase、OSIF 仍待实板验证。
 
-本轮保持上一版已通过的初始化顺序：Clock_Init、Gpio_Init、Clock_EnablePeripheral、Interrupt_Configure、Timer_Init。随后新增 Timer_Configure(CH1, 500000 us, TimerCallback) 和 Timer_Start(CH1)，主循环为空，蓝灯只由中断回调翻转。CH0、Timebase、OSIF、按键 IRQ 暂不启动。
+当前 main 独立使用原厂 UART SDK，依据 EVB Rev.A 手册第 4 节，UART1 TX=PTC9 ALT2（35 脚），RX=PTC8 ALT2（36 脚），功能时钟 FIRC 48 MHz（标称），115200 8N1 无流控。保留系统时钟和 GPIO 配置，不启动 Timer、Timebase 或按键 IRQ。初始化采用 SDK 默认 8N1 配置（零初始化避免 idleErrorIntEnable 未赋值），调用轮询收发；UART_DRV_Init 内仍安装 UART IRQ 并创建 OSIF 信号量，现有启动代码将向量表复制到 RAM，OSIF 信号量创建不依赖时间基准。
 
-| 蓝 LED4 | 绿 LED5 | 红 LED6 | 定位含义 |
-|---|---|---|---|
-| 灭 | 灭 | 灭 | 未到 GPIO 初始化成功后的点灯 |
-| 灭 | 亮 | 灭 | pTMR 时钟使能或回读阶段未通过 |
-| 亮 | 亮 | 灭（不闪） | 可能 NVIC 配置未通过，或 Timer_Start 已返回但尚无有效蓝灯翻转；需停驻点确认 |
-| 亮 | 灭 | 亮 | CH1 配置未通过，或尚未执行后续点灯 |
-| 亮 | 亮 | 亮 | Timer_Init 或 CH1 启动阶段未通过 |
-| 灭或亮（不闪） | 亮 | 灭 | 若确认已到主循环，检查 pTMR 实际计数、IRQ、回调 |
-| 每 500 ms 翻转 | 亮 | 灭 | CH1 周期中断及 GPIO 回调功能正常，标称完整周期 1 s |
+操作：USB 数据线连接电脑，J1 2-3 选 USB 供电，J2 2-3 选 MCU 3.3 V；不接 12 V 和制动功率。打开实际 COM 口，115200、8 数据位、1 停止位、无校验、无流控，ASCII 显示；关闭本地回显和自动追加换行。按 SW3 复位，应收到两行 BrakeSync UART1 Ready! 和 UART TX OK。每次手动发送单个字符（如 A），MCU 原样回显，蓝灯翻转一次。绿灯常亮表示 UART 初始化返回成功，红灯亮表示 UART 时钟、初始化或收发接口报告错误；轮询等待可能停驻而未亮红灯。
 
-正常预期为绿灯常亮、红灯熄灭、蓝灯约亮 0.5 s 灭 0.5 s。观察至少数秒；灯态仅提供线索，异常时需结合停驻位置。按配置慢速总线 12 MHz，CH1 重载值 5999999；实际频率须独立测量。此次只修改 main 和 README，正式驱动及 Keil 配置不动。真实编译及实板待验证，禁止连接制动功率。
-
-实板结果更新：负责人反馈 0fa28fc 蓝灯正常闪烁，CH1 周期中断与 GPIO 回调的正常功能验证通过；未独立测量周期精度。CH0、Timebase、OSIF 尚未实板验证，暂转 UART1。
-
-### 下一步 UART1 实板验证（待工程变更授权）
-
-依据 RM-YTM32B1LE0-Q64-EVB-REVA V1.0 §4，板载 UART-USB 连接 UART1，TX=PTC9 ALT2（35 脚），RX=PTC8 ALT2（36 脚）。第一轮拟采用原厂 UART SDK，FIRC 功能时钟、115200 8N1、启动字符串及单字节回显；不启用 DMA 传输，不依赖尚未实测的 CH0/OSIF 延时。SDK 的轮询 API 不提供超时，限隔离功率的 EVB 验证，不作为正式业务阻塞策略。UART_DRV_Init 内仍创建 OSIF 信号量并安装 IRQ，需保留现有 OSIF 适配及 RAM 向量表机制。
-
-当前 Keil 工程已引用但排除了 uart_driver.c、uart_hw_access.c、uart_irq.c、dma_driver.c、dma_hw_access.c、dma_irq.c。LE0 SDK 编译启用了 UART DMA 支持，UART 驱动内含 DMA 引用；拟仅启用上述六个已存在的编译单元，不初始化 DMA、不改变 Debug/Utilities/Flash Algorithm。待负责人授权后修改工程的 IncludeInBuild 及 UART 验证源码；目前保留已通过的 CH1 固件，不发布无法按默认工程构建的 UART 入口。
+本轮按负责人要求启动串口验证，仅启用此前说明的六个 SDK C 编译单元：uart_driver.c、uart_hw_access.c、uart_irq.c、dma_driver.c、dma_hw_access.c、dma_irq.c；DMA 仅用于链接依赖，不启动 DMA 传输。Keil Debug/Utilities、Flash Algorithm、探针、编译选项、其他文件引用完全保持原样，UseTargetDll=1、bUseTDR=1。正式 UART 封装暂不建立，当前硬件配置及单字节轮询仅用于 EVB 验证，SDK 轮询没有超时且 RX 每次调用重置 FIFO，连续流可能丢字节，不作为产品通信方案。实际 Keil 构建及实板尚未执行。
 
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
