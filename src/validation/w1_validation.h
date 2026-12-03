@@ -7,20 +7,21 @@
 
 #include <stdbool.h>
 
-/** @brief 运行 SDK OSIF 延时与信号量自检，返回是否全部通过。 */
+/** @brief 时间基准就绪后运行 SDK OSIF 延时及信号量自检；未就绪返回 false。 */
 bool W1Validation_CheckOsif(void);
 
 /**
  * @brief 初始化 LED/按键验证状态并显示正常启动状态。
  * @return true 表示 LED 状态写入成功；false 表示失败。
- * @note Board_Init 及 OSIF 自检均成功后调用一次。
+ * @note Board_Init 及 OSIF 自检成功后调用；重新初始化将清除验证状态及旧 IRQ 证据。
  */
 bool W1Validation_Init(void);
 
 /**
  * @brief 执行一轮非阻塞 LED/按键验证。
- * @return true 表示本轮成功；false 表示输入或 LED 写入失败。
- * @note 主循环调用；仅用于 EVB，不驱动实际制动执行电路。
+ * @return true 表示本轮成功；false 表示未就绪、输入或 LED 写入失败。
+ * @note 失败后停止接受任务调用，直到显式重新初始化；main 当前选择停驻。
+ *       主循环调用；仅用于 EVB，不驱动实际制动执行电路。
  */
 bool W1Validation_Task(void);
 

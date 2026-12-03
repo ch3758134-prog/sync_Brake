@@ -145,7 +145,7 @@ bool Gpio_Init(const Gpio_Config *config, uint8_t count)
 
 bool Gpio_Read(uint8_t channel, bool *high)
 {
-    if (!IsValidChannel(channel) || (high == NULL))
+    if (!IsValidChannel(channel) || (high == NULL) || (pins[channel].direction != GPIO_INPUT))
     {
         return false;
     }

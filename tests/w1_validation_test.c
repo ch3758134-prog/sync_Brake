@@ -18,11 +18,17 @@ static uint32_t now_ms;
 static uint32_t key1_edges;
 static bool key1_pressed;
 static bool key2_pressed;
+static bool timebase_ready = true;
 static bool input_ok = true;
 static bool led_write_ok = true;
 static bool blue_on;
 static bool green_on;
 static bool red_on;
+
+bool Timebase_IsReady(void)
+{
+    return timebase_ready;
+}
 
 uint32_t Timebase_NowMs(void)
 {
@@ -110,6 +116,12 @@ static void Step(uint32_t elapsed_ms, bool expected_blue)
 
 int main(void)
 {
+    assert(!W1Validation_Task());
+    timebase_ready = false;
+    assert(!W1Validation_CheckOsif());
+    assert(!W1Validation_Init());
+    assert(!W1Validation_Task());
+    timebase_ready = true;
     assert(W1Validation_CheckOsif());
     assert(now_ms == 12U);
     assert(W1Validation_Init());
@@ -148,13 +160,51 @@ int main(void)
     input_ok = false;
     assert(!W1Validation_Task());
     input_ok = true;
+    assert(!W1Validation_Task());
+    assert(W1Validation_Init());
     led_write_ok = false;
     key2_pressed = true;
     assert(!W1Validation_Task());
     assert(!W1Validation_Init());
     led_write_ok = true;
+    assert(!W1Validation_Task());
     key1_pressed = false;
     key2_pressed = false;
+
+    /* 启动前旧 IRQ、释放时伪 IRQ、未稳定的短脉冲不能供后续按下使用。 */
+    ++key1_edges;
+    assert(W1Validation_Init());
+    ++key1_edges;
+    Step(0U, false);
+    key1_pressed = true;
+    ++key1_edges;
+    Step(0U, false);
+    Step(5U, false);
+    key1_pressed = false;
+    Step(0U, false);
+    key1_pressed = true;
+    Step(0U, false);
+    Step(30U, false);
+    Step(215U, false);
+    Step(250U, true);
+
+    /* 已经按住的按键不能借用初始化前的 IRQ 切换速度。 */
+    assert(W1Validation_Init());
+    Step(0U, false);
+    Step(30U, false);
+    Step(220U, false);
+    Step(250U, true);
+    key1_pressed = false;
+    Step(0U, true);
+    Step(30U, true);
+    key1_edges = UINT32_MAX;
+    Step(0U, true);
+    key1_pressed = true;
+    ++key1_edges;
+    Step(0U, true);
+    Step(30U, true);
+    Step(190U, false);
+    key1_pressed = false;
 
     /* 独立验证无符号时间回绕。 */
     now_ms = UINT32_MAX - 249U;

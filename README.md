@@ -18,6 +18,10 @@ J14 LED、J13 按键跳线接通。正常 LED5 绿常亮、LED4 蓝每500ms翻�
 
 详见 [W1 基础运行环境及验证](docs/w1-foundation.md)（初始 W1 实现记录）与 [本轮代码质量整改](docs/w1-code-quality-review.md)。验证逻辑独立于 main，正常 LED/按键现象及硬件配置保持不变。当前 21 C 独立 ARM Clang 编译检查、26 C/H 机械风格检查、两个 Host mock 测试通过；真实 AC6、MAP、烧录和实板待验证。旧 W0 实测仅对应历史版本。未实施 Scheduler、Watchdog、通信、BMA510 或制动控制。
 
+## 当前认知与代码优化
+
+详见 [固件工程认知基线及本轮审查](docs/firmware-engineering-baseline.md)。W1 验证状态、旧 IRQ 消费及 GPIO 输入方向契约已整改；前述编译及 Host 记录只对应历史提交，本轮需重新构建与测试。
+
 ## 开发规范
 
 自研 C/H 遵循 [C 语言编码规范](docs/c-coding-standard.md)、[嵌入式模块设计规范](docs/embedded-module-design.md) 与 [固件本地 Skill](skills/firmware-c-development/SKILL.md)。提交前运行 `python tools/check_c_style.py` 并逐文件审查。原版 SDK 不进行格式化。

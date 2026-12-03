@@ -24,9 +24,9 @@ typedef struct
 {
     bool candidate_pressed;
     bool stable_pressed;
-    bool press_armed;
+    bool candidate_has_edge;
     uint32_t changed_ms;
-    uint32_t consumed_edges;
+    uint32_t observed_edges;
 } KeyValidation_State;
 
 /* 心跳逻辑状态与最终显示状态分开，SW2 可以覆盖蓝灯显示。 */
@@ -40,10 +40,17 @@ typedef struct
 
 static KeyValidation_State key1_state;
 static LedValidation_State led_state;
+static bool validation_ready;
 
 bool W1Validation_CheckOsif(void)
 {
     semaphore_t test_semaphore;
+
+    if (!Timebase_IsReady())
+    {
+        return false;
+    }
+
     const uint32_t start_ms = Timebase_NowMs();
 
     /* 通过统一时间基准检查延时、空信号量超时及投递后的立即获取。 */
@@ -66,21 +73,43 @@ bool W1Validation_CheckOsif(void)
 
 bool W1Validation_Init(void)
 {
+    validation_ready = false;
+
+    if (!Timebase_IsReady())
+    {
+        return false;
+    }
+
     const uint32_t now_ms = Timebase_NowMs();
 
     key1_state = (KeyValidation_State){0};
-    key1_state.press_armed = true;
     key1_state.changed_ms = now_ms;
+    key1_state.observed_edges = Board_Key1EdgeCount();
 
     led_state = (LedValidation_State){0};
     led_state.last_toggle_ms = now_ms;
 
-    return EvbLed_Set(false, true, false);
+    validation_ready = EvbLed_Set(false, true, false);
+
+    return validation_ready;
 }
 
-/** @brief SW1 同时满足稳定低电平和新 IRQ 事件后，才切换心跳速度。 */
-static void UpdateKey1(bool pressed, uint32_t now_ms)
+/** @brief 仅当前采样到的按下候选过程可使用新 IRQ 证据。 */
+static void UpdateKey1(bool pressed, uint32_t now_ms, uint32_t edge_count)
 {
+    const bool new_edge = edge_count != key1_state.observed_edges;
+    key1_state.observed_edges = edge_count;
+
+    if (!pressed)
+    {
+        /* 已观察到释放，丢弃未用于有效按下的旧边沿。 */
+        key1_state.candidate_has_edge = false;
+    }
+    else if (new_edge)
+    {
+        key1_state.candidate_has_edge = true;
+    }
+
     if (pressed != key1_state.candidate_pressed)
     {
         key1_state.candidate_pressed = pressed;
@@ -95,17 +124,13 @@ static void UpdateKey1(bool pressed, uint32_t now_ms)
 
     key1_state.stable_pressed = key1_state.candidate_pressed;
 
-    if (!key1_state.stable_pressed)
+    /* 只有稳定状态从释放转为按下时才切换，长按不会重复。 */
+    if (key1_state.stable_pressed && key1_state.candidate_has_edge)
     {
-        /* 稳定释放后才接受下一次按下，长按不重复切换。 */
-        key1_state.press_armed = true;
-    }
-    else if (key1_state.press_armed && (Board_Key1EdgeCount() != key1_state.consumed_edges))
-    {
-        key1_state.consumed_edges = Board_Key1EdgeCount();
         led_state.fast_mode = !led_state.fast_mode;
-        key1_state.press_armed = false;
     }
+
+    key1_state.candidate_has_edge = false;
 }
 
 /** @brief 使用统一毫秒时间基准更新心跳，SW2 按住时强制显示蓝灯。 */
@@ -136,17 +161,28 @@ static bool UpdateLed(bool key2_pressed, uint32_t now_ms)
 
 bool W1Validation_Task(void)
 {
+    if (!validation_ready || !Timebase_IsReady())
+    {
+        validation_ready = false;
+
+        return false;
+    }
+
     const uint32_t now_ms = Timebase_NowMs();
+    const uint32_t edge_count = Board_Key1EdgeCount();
     bool key1_pressed = false;
     bool key2_pressed = false;
 
     /* 不把 GPIO 读取失败伪装为按键释放。 */
     if (!Board_ReadKey1(&key1_pressed) || !Board_ReadKey2(&key2_pressed))
     {
+        validation_ready = false;
+
         return false;
     }
 
-    UpdateKey1(key1_pressed, now_ms);
+    UpdateKey1(key1_pressed, now_ms, edge_count);
+    validation_ready = UpdateLed(key2_pressed, now_ms);
 
-    return UpdateLed(key2_pressed, now_ms);
+    return validation_ready;
 }

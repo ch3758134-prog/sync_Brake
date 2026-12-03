@@ -58,11 +58,11 @@ typedef struct
 bool Gpio_Init(const Gpio_Config *config, uint8_t count);
 
 /**
- * @brief 读取指定通道的实际输入电平。
+ * @brief 读取指定输入通道的实际输入电平。
  * @param[in] channel 逻辑通道编号。
  * @param[out] high true 表示高电平，失败时不更新。
- * @return true 表示读取成功；false 表示通道或指针无效。
- * @note 当前输入通路只对配置为输入的引脚明确使能。
+ * @return true 表示读取成功；false 表示通道、方向或指针无效。
+ * @note 不用于读取输出锁存值或确认外部负载实际状态。
  */
 bool Gpio_Read(uint8_t channel, bool *high);
 
