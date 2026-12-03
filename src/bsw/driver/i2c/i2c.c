@@ -1,0 +1,346 @@
+/**
+ * @file i2c.c
+ * @brief 基于云途 SDK 的 I2C 主机传输、期限及失败清理。
+ */
+
+#include "i2c.h"
+
+#include <stddef.h>
+
+#include "bs_clock.h"
+#include "i2c_driver.h"
+#include "i2c_hw_access.h"
+#include "interrupt.h"
+#include "interrupt_manager.h"
+#include "pins_driver.h"
+#include "timebase.h"
+
+#define I2C_MAX_TRANSFER_SIZE (256U)
+#define I2C_MAX_TIMEOUT_MS    (1000U)
+
+/* 时间基准停滞时的额外循环上限，不是独立精确的硬件超时。 */
+#define I2C_MAX_STAGNANT_POLLS (1000000U)
+
+static I2C_Type *const i2c_bases[] = I2C_BASE_PTRS;
+static const IRQn_Type i2c_irqs[] = I2C_MASTER_IRQS;
+static GPIO_Type *const gpio_bases[] = GPIO_BASE_PTRS;
+static PCTRL_Type *const pin_bases[] = PCTRL_BASE_PTRS;
+
+/* SDK 持有状态对象地址，只有本模块可初始化或释放实例。 */
+static i2c_master_state_t states[I2C_INSTANCE_COUNT];
+static bool ready[I2C_INSTANCE_COUNT];
+
+typedef struct
+{
+    uint32_t start_ms;
+    uint32_t last_ms;
+    uint32_t stagnant_polls;
+    uint32_t timeout_ms;
+} TransferDeadline;
+
+static bool ValidPin(const I2c_Pin *pin)
+{
+    return ((unsigned)pin->port < (sizeof(gpio_bases) / sizeof(gpio_bases[0]))) &&
+           (pin->pin < PCTRL_PCR_COUNT) && (pin->mux >= 2U) && (pin->mux <= 7U);
+}
+
+static bool InitPin(const I2c_Pin *pin)
+{
+    GPIO_Type *const gpio = gpio_bases[pin->port];
+    PCTRL_Type *const port = pin_bases[pin->port];
+
+    /* LE0 无通用 GPIO 开漏配置位；使用 I2C 外设复用及板上外部上拉。 */
+    const pin_settings_config_t config =
+    {
+        .base = port,
+        .pinPortIdx = pin->pin,
+        .pullConfig = PCTRL_INTERNAL_PULL_NOT_ENABLED,
+        .rateSelect = PCTRL_SLOW_SLEW_RATE,
+        .driveSelect = PCTRL_LOW_DRIVE_STRENGTH,
+        .mux = (port_mux_t)pin->mux,
+        .intConfig = PCTRL_DMA_INT_DISABLED,
+        .clearIntFlag = true,
+        .gpioBase = gpio,
+        .direction = GPIO_UNSPECIFIED_DIRECTION
+    };
+
+    if ((PINS_DRV_Init(1U, &config) != STATUS_SUCCESS) ||
+        ((port->PCR[pin->pin] & PCTRL_PCR_MUX_MASK) != PCTRL_PCR_MUX(pin->mux)))
+    {
+        return false;
+    }
+
+    /* SCL 和 SDA 都需要输入通路，保留同端口其他引脚配置。 */
+    const uint32_t mask = UINT32_C(1) << pin->pin;
+    PINS_DRV_SetPortInputDisable(gpio, PINS_DRV_GetPortInputDisable(gpio) & ~mask);
+
+    return (PINS_DRV_GetPortInputDisable(gpio) & mask) == 0U;
+}
+
+/* SDK Deinit 清除内部状态指针并执行 IPC 模块复位。
+ * 先屏蔽本实例 IRQ，确保返回后 ISR 不再访问调用方缓冲。
+ */
+static void Release(uint8_t instance)
+{
+    const uint32_t irq_state = Interrupt_Lock();
+
+    INT_SYS_DisableIRQ(i2c_irqs[instance]);
+    (void)I2C_DRV_MasterDeinit(instance);
+    INT_SYS_ClearPending(i2c_irqs[instance]);
+    ready[instance] = false;
+
+    Interrupt_Unlock(irq_state);
+}
+
+bool I2c_Init(const I2c_Config *config)
+{
+    if ((config == NULL) || (config->instance >= I2C_INSTANCE_COUNT) ||
+        !ValidPin(&config->scl) || !ValidPin(&config->sda) ||
+        ((config->scl.port == config->sda.port) && (config->scl.pin == config->sda.pin)) ||
+        ((config->baud_rate_hz != 100000U) && (config->baud_rate_hz != 400000U)) ||
+        (config->irq_priority >= (1U << FEATURE_NVIC_PRIO_BITS)) || !Interrupt_CanWait())
+    {
+        return false;
+    }
+
+    const uint8_t instance = config->instance;
+    const Clock_Peripheral clock = (Clock_Peripheral)(CLOCK_PERIPHERAL_I2C0 + instance);
+
+    Clock_Frequencies frequencies;
+
+    /* SDK 初始化的空闲检查要求 core/input 的整数比非零。 */
+    if (ready[instance] || !Clock_Read(&frequencies) || (frequencies.core_hz < 12000000U) ||
+        !Clock_EnablePeripheral(CLOCK_PERIPHERAL_GPIO) || !Clock_EnablePeripheral(clock) ||
+        !InitPin(&config->scl) || !InitPin(&config->sda))
+    {
+        return false;
+    }
+
+    i2c_master_user_config_t sdk_config = {0};
+    I2C_DRV_MasterGetDefaultConfig(&sdk_config);
+    sdk_config.baudRate = config->baud_rate_hz;
+    sdk_config.operatingMode = (config->baud_rate_hz == 100000U) ? I2C_STANDARD_MODE : I2C_FAST_MODE;
+    sdk_config.transferType = I2C_USING_INTERRUPTS;
+
+    /* SDK MasterInit 会使能 NVIC；初始化完成后才允许本实例响应。 */
+    const uint32_t irq_state = Interrupt_Lock();
+    INT_SYS_DisableIRQ(i2c_irqs[instance]);
+    INT_SYS_ClearPending(i2c_irqs[instance]);
+    INT_SYS_SetPriority(i2c_irqs[instance], config->irq_priority);
+    const status_t status = I2C_DRV_MasterInit(instance, &sdk_config, &states[instance]);
+    INT_SYS_DisableIRQ(i2c_irqs[instance]);
+    INT_SYS_ClearPending(i2c_irqs[instance]);
+    Interrupt_Unlock(irq_state);
+
+    if (status != STATUS_SUCCESS)
+    {
+        Release(instance);
+        return false;
+    }
+
+    i2c_baud_rate_params_t actual = {0};
+    I2C_DRV_MasterGetBaudRate(instance, &actual);
+
+    /* SetBaudRate 扣除滤波延迟，而 GetBaudRate 忽略该延迟。
+     * 仅检查推算值是否接近目标，不能据此验收实际 SCL 上限。
+     */
+    if ((actual.baudRate < (config->baud_rate_hz * 9U / 10U)) ||
+        (actual.baudRate > (config->baud_rate_hz * 11U / 10U)) ||
+        (INT_SYS_GetPriority(i2c_irqs[instance]) != config->irq_priority))
+    {
+        Release(instance);
+        return false;
+    }
+
+    ready[instance] = true;
+    INT_SYS_EnableIRQ(i2c_irqs[instance]);
+
+    return true;
+}
+
+static I2c_Result MapStatus(status_t status)
+{
+    switch (status)
+    {
+        case STATUS_SUCCESS:
+            return I2C_RESULT_OK;
+        case STATUS_BUSY:
+        case STATUS_I2C_BUS_BUSY:
+            return I2C_RESULT_BUSY;
+        case STATUS_I2C_RECEIVED_NACK:
+            return I2C_RESULT_NACK;
+        case STATUS_TIMEOUT:
+        case STATUS_I2C_LINE_LOW_TIMEOUT:
+            return I2C_RESULT_TIMEOUT;
+        case STATUS_I2C_ARBITRATION_LOST:
+            return I2C_RESULT_ARBITRATION_LOST;
+        default:
+            return I2C_RESULT_ERROR;
+    }
+}
+
+static bool Expired(TransferDeadline *deadline)
+{
+    const uint32_t now = Timebase_NowMs();
+
+    if (now != deadline->last_ms)
+    {
+        deadline->last_ms = now;
+        deadline->stagnant_polls = 0U;
+    }
+    else
+    {
+        ++deadline->stagnant_polls;
+    }
+
+    return ((uint32_t)(now - deadline->start_ms) >= deadline->timeout_ms) ||
+           (deadline->stagnant_polls >= I2C_MAX_STAGNANT_POLLS);
+}
+
+/* SDK 在 TX FIFO 清空时可能先报告成功，末尾 ACK/STOP 仍在总线上。
+ * 因此除了 SDK 状态，还检查实际错误标志和最后的 STOP。
+ */
+static I2c_Result CurrentStatus(uint8_t instance)
+{
+    const uint32_t irq_state = Interrupt_Lock();
+    const uint32_t flags = i2c_bases[instance]->MSTS;
+    const status_t status = I2C_DRV_MasterGetTransferStatus(instance, NULL);
+    Interrupt_Unlock(irq_state);
+
+    if ((flags & I2C_MSTS_NACKIF_MASK) != 0U)
+    {
+        return I2C_RESULT_NACK;
+    }
+
+    if ((flags & I2C_MSTS_ARBIF_MASK) != 0U)
+    {
+        return I2C_RESULT_ARBITRATION_LOST;
+    }
+
+    if ((flags & I2C_MSTS_TOIF_MASK) != 0U)
+    {
+        return I2C_RESULT_TIMEOUT;
+    }
+
+    if ((flags & I2C_MSTS_OPERRIF_MASK) != 0U)
+    {
+        return I2C_RESULT_ERROR;
+    }
+
+    return MapStatus(status);
+}
+
+static I2c_Result WaitTransfer(uint8_t instance, TransferDeadline *deadline, bool stop)
+{
+    I2c_Result result;
+
+    do
+    {
+        result = CurrentStatus(instance);
+
+        if ((result != I2C_RESULT_OK) && (result != I2C_RESULT_BUSY))
+        {
+            return result;
+        }
+
+        if ((result == I2C_RESULT_OK) &&
+            (!stop || (((i2c_bases[instance]->MSTS & I2C_MSTS_STOPIF_MASK) != 0U) &&
+                       !I2C_Get_MasterBusBusyEvent(i2c_bases[instance]))))
+        {
+            /* STOP 到达后再取一次状态，避免遗漏最后一个 ACK/错误。 */
+            return CurrentStatus(instance);
+        }
+    } while (!Expired(deadline));
+
+    return I2C_RESULT_TIMEOUT;
+}
+
+I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
+                        const uint8_t *tx, uint16_t tx_size,
+                        uint8_t *rx, uint16_t rx_size,
+                        uint32_t timeout_ms)
+{
+    if ((instance >= I2C_INSTANCE_COUNT) || (address < 0x08U) || (address > 0x77U) ||
+        ((tx_size == 0U) && (rx_size == 0U)) ||
+        ((tx_size != 0U) && (tx == NULL)) || ((rx_size != 0U) && (rx == NULL)) ||
+        (tx_size > I2C_MAX_TRANSFER_SIZE) || (rx_size > I2C_MAX_TRANSFER_SIZE) ||
+        (timeout_ms == 0U) || (timeout_ms > I2C_MAX_TIMEOUT_MS))
+    {
+        return I2C_RESULT_INVALID;
+    }
+
+    if (!ready[instance] || !Timebase_IsReady() || !Interrupt_CanWait())
+    {
+        return I2C_RESULT_NOT_READY;
+    }
+
+    I2C_Type *const base = i2c_bases[instance];
+
+    if (I2C_Get_MasterBusBusyEvent(base))
+    {
+        return I2C_RESULT_BUSY;
+    }
+
+    /* STOP 为 W1C 位，只清除上一事务的 STOP 标志。 */
+    base->MSTS = I2C_MSTS_STOPIF_MASK;
+    I2C_DRV_MasterSetSlaveAddr(instance, address, false);
+
+    const uint32_t now = Timebase_NowMs();
+    TransferDeadline deadline = {now, now, 0U, timeout_ms};
+    I2c_Result result = I2C_RESULT_OK;
+
+    if (tx_size != 0U)
+    {
+        result = MapStatus(I2C_DRV_MasterSendData(instance, tx, tx_size, rx_size == 0U));
+
+        if (result == I2C_RESULT_OK)
+        {
+            result = WaitTransfer(instance, &deadline, rx_size == 0U);
+        }
+    }
+
+    if ((result == I2C_RESULT_OK) && (rx_size != 0U))
+    {
+        /* 写阶段不发送 STOP；SDK 随后的读地址命令产生重复 START。 */
+        const uint32_t irq_state = Interrupt_Lock();
+
+        if (tx_size != 0U)
+        {
+            result = CurrentStatus(instance);
+        }
+
+        if (result == I2C_RESULT_OK)
+        {
+            result = MapStatus(I2C_DRV_MasterReceiveData(instance, rx, rx_size, true));
+        }
+
+        Interrupt_Unlock(irq_state);
+
+        if (result == I2C_RESULT_OK)
+        {
+            result = WaitTransfer(instance, &deadline, true);
+        }
+    }
+
+    if (result != I2C_RESULT_OK)
+    {
+        /* SDK 不支持可靠的接收 abort；统一复位模块、释放缓冲引用。
+         * 不自动发 SCL 恢复脉冲，不掩盖外部总线故障。
+         */
+        Release(instance);
+    }
+
+    return result;
+}
+
+bool I2c_Deinit(uint8_t instance)
+{
+    if ((instance >= I2C_INSTANCE_COUNT) || !ready[instance] || !Interrupt_CanWait())
+    {
+        return false;
+    }
+
+    Release(instance);
+
+    return true;
+}

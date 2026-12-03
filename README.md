@@ -34,6 +34,14 @@ Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂�
 
 下一阶段拟先封装并实测 I2C（优先使用 EVB 板载 EEPROM，不改 EEPROM 内容即可验证基本读通信），随后结合实际 BMA510 硬件连接与传感器资料完成总线及设备驱动；最终接口选择以实际硬件为准。新增源码时仅经授权修改必要 Keil 文件引用与包含路径，保持烧录配置。
 
+### 新增正式 I2C 与 Watchdog 驱动（尚未实测）
+
+I2C：src/bsw/driver/i2c/i2c.c/.h。使用 SDK 主机中断传输，支持 I2C0/1、7 位地址、100/400 kHz、写/读/写后重复 START 读；每方向最多 256 字节。调用方提供缓冲，整次事务使用 Timebase 期限，额外停滞循环上限仅作为软件保护，不是独立硬件超时。等待最终 STOP 和 BUSY 释放；错误返回后不继续使用部分读数据。已开始的事务失败时禁用对应 IRQ 并调用 SDK Deinit/IPC reset，解除 SDK 对调用方缓冲的引用，不自动恢复物理总线；确认总线恢复后显式重新初始化。SDK MasterAbortTransferData 不支持可靠接收取消，故不直接使用其阻塞等待或接收 abort。I2C 仅支持主循环单一调用方、单主机总线；当前不支持 DMA、从机、多主机重试或总线恢复。板级 EVB 配置 I2C0 PTD1/0 ALT5，100 kHz，J8 接板载 EEPROM；需确认外部上拉、供电及实际波形。I2C 功能时钟选择 FIRC/4 12 MHz，避免 SDK MasterInit 中 core/input 整数比为零。当前 main 不调用 I2C。
+
+Watchdog：src/bsw/driver/watchdog/watchdog.c/.h。WDG0 选择 SDK WDG_SIRC_CLOCK，普通模式、超时直接复位、配置锁定至复位，支持启动、喂狗、计数读取。timeout_ticks 为硬件计数而非毫秒；计数源实际频率、复位时序、调试停机行为须实测后再定义产品超时值。SDK WDG_Config 解锁等待可能阻塞，且退出时无条件使能全局 IRQ，因此初始化只允许在未屏蔽中断的线程上下文。没有自动喂狗、周期 ISR 喂狗或运行期禁用接口；运行监督策略由后续 Service/ASW 决定。启动配置 DISABLE_WDOG 保持原样，当前 main 不启动 WDG。驱动启动失败不能推断硬件未启动。未定义产品的喂狗策略、复位后的制动安全策略及最终超时参数。
+
+Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK 的 i2c_driver.c、i2c_irq.c、wdg_driver.c、wdg_hw_access.c；之前已启用 DMA 依赖，不实际使用 DMA。Debug、Utilities、Flash Algorithm 等保持原样。新增模块仅为源码实现，尚未实际 Keil 编译、烧录和实板验证，不能用于实际制动输出。后续先验证时间服务、I2C EEPROM 读及看门狗，再依据 BMA510 和蓝牙模块规格建立设备层驱动；不在总线驱动内混入设备协议。
+
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信协议、BMA510 或制动控制。
 
 [固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。

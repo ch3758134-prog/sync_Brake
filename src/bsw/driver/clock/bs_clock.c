@@ -18,7 +18,7 @@
 #define CLOCK_MAX_FAST_BUS_HZ     (48000000U)
 #define CLOCK_MAX_SLOW_BUS_HZ     (24000000U)
 #define CLOCK_FLASH_BASE_HZ       (24000000U)
-#define CLOCK_PERIPHERAL_COUNT    (5U)
+#define CLOCK_PERIPHERAL_COUNT    (8U)
 
 static bool initialized;
 
@@ -112,6 +112,26 @@ bool Clock_EnablePeripheral(Clock_Peripheral peripheral)
             enabled[peripheral] = IPC_GetClockMode(IPC, pTMR0_CLK) &&
                                   (CLOCK_SYS_GetFreq(SLOW_BUS_CLK, &frequency_hz) == STATUS_SUCCESS) &&
                                   (frequency_hz != 0U);
+        }
+        else if (peripheral == CLOCK_PERIPHERAL_WDG0)
+        {
+            /* WDG 的计数源由 WDG_CR.CLKSRC 选择；IPC 仅管理访问门控。 */
+            IPC_SetClockMode(&IPC->CTRL[IPC_WDG0_INDEX], true);
+            enabled[peripheral] = IPC_GetClockMode(IPC, WDG0_CLK);
+        }
+        else if (peripheral >= CLOCK_PERIPHERAL_I2C0)
+        {
+            /* SDK MasterInit 的空闲检查使用 core/input 整数比。
+             * 选择 FIRC/4 = 12 MHz，避免当前 24 MHz core 下比值为 0。
+             */
+            static const clock_names_t i2c_clocks[] = I2C_CLOCK_NAMES;
+            const clock_names_t name = i2c_clocks[peripheral - CLOCK_PERIPHERAL_I2C0];
+
+            CLOCK_DRV_SetModuleClock(name, false, CLK_SRC_FIRC, DIV_BY_4);
+            CLOCK_DRV_SetModuleClock(name, true, CLK_SRC_FIRC, DIV_BY_4);
+
+            enabled[peripheral] = (CLOCK_SYS_GetFreq(name, &frequency_hz) == STATUS_SUCCESS) &&
+                                  (frequency_hz == (FEATURE_SCU_FIRC_FREQ / 4U));
         }
         else if (peripheral >= CLOCK_PERIPHERAL_UART0)
         {

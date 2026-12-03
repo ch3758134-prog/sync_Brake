@@ -1,6 +1,6 @@
 /**
  * @file board_cfg.c
- * @brief YTM32B1LE0 EVB Q64 Rev.A 时钟、GPIO 及 UART 资源配置。
+ * @brief YTM32B1LE0 EVB Q64 Rev.A 时钟、GPIO、UART 及 I2C 资源配置。
  */
 
 #include "board_cfg.h"
@@ -69,4 +69,14 @@ const Uart_Config Board_UartConfig =
     .data_bits = 8U,
     .stop_bits = 1U,
     .parity = UART_PARITY_NONE
+};
+
+/* Rev.A 手册 §9：板载 EEPROM 的 I2C0，PTD1 SCL / PTD0 SDA，J8。 */
+const I2c_Config Board_I2cConfig =
+{
+    .instance = 0U,
+    .scl = {GPIO_PORT_D, 1U, 5U},
+    .sda = {GPIO_PORT_D, 0U, 5U},
+    .baud_rate_hz = 100000U,
+    .irq_priority = 2U
 };

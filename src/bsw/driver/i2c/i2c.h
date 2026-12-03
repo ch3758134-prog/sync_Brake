@@ -1,0 +1,72 @@
+/**
+ * @file i2c.h
+ * @brief I2C 主机字节传输接口，不暴露厂商 SDK 类型。
+ */
+#ifndef BSW_DRIVER_I2C_H
+#define BSW_DRIVER_I2C_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "gpio.h"
+
+typedef enum
+{
+    I2C_RESULT_OK,
+    I2C_RESULT_INVALID,
+    I2C_RESULT_NOT_READY,
+    I2C_RESULT_BUSY,
+    I2C_RESULT_NACK,
+    I2C_RESULT_TIMEOUT,
+    I2C_RESULT_ARBITRATION_LOST,
+    I2C_RESULT_ERROR
+} I2c_Result;
+
+typedef struct
+{
+    Gpio_Port port;
+    uint8_t pin;
+    uint8_t mux;
+} I2c_Pin;
+
+/* 板级配置保证复用映射正确、总线具有外部上拉且引脚不被其他模块占用。 */
+typedef struct
+{
+    uint8_t instance;
+    I2c_Pin scl;
+    I2c_Pin sda;
+    uint32_t baud_rate_hz;    /* 当前支持 100 kHz 或 400 kHz。 */
+    uint8_t irq_priority;
+} I2c_Config;
+
+/**
+ * @brief 初始化 I2C 主机，使用 SDK 中断传输，不启用 DMA。
+ * @note Clock_Init 后、主循环上下文调用。失败可能已配置引脚。
+ *       传输失败后须确认总线已恢复，再显式重新初始化。
+ * @return true 表示配置检查通过，不代表从机在线。
+ */
+bool I2c_Init(const I2c_Config *config);
+
+/**
+ * @brief 完成一次 7 位地址传输，支持写、读以及写后重复 START 读。
+ * @param[in] instance I2C 实例编号。
+ * @param[in] address 7 位地址 0x08～0x77，不左移。
+ * @param[in] tx 写缓冲，tx_size=0 时可为空。
+ * @param[in] tx_size 写字节数，0～256。
+ * @param[out] rx 读缓冲，rx_size=0 时可为空。
+ * @param[in] rx_size 读字节数，0～256；至少一个方向非零。
+ * @param[in] timeout_ms 整次事务等待期限，1～1000 ms。
+ * @note 单一主循环调用方，Timebase 已启动且中断可响应。
+ *       成功等待 STOP；失败时读缓冲可能部分改变，不得使用。
+ *       已启动的事务失败时关闭该实例并清理 SDK 缓冲引用；
+ *       不保证外部从机释放总线。须重新初始化才可继续使用。
+ */
+I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
+                        const uint8_t *tx, uint16_t tx_size,
+                        uint8_t *rx, uint16_t rx_size,
+                        uint32_t timeout_ms);
+
+/** @brief 主循环上下文释放已初始化的实例；不改变板级引脚分配。 */
+bool I2c_Deinit(uint8_t instance);
+
+#endif /* BSW_DRIVER_I2C_H */
