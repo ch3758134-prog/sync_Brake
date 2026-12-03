@@ -36,6 +36,14 @@ Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂�
 
 正常预期为绿灯常亮、红灯熄灭、蓝灯约亮 0.5 s 灭 0.5 s。观察至少数秒；灯态仅提供线索，异常时需结合停驻位置。按配置慢速总线 12 MHz，CH1 重载值 5999999；实际频率须独立测量。此次只修改 main 和 README，正式驱动及 Keil 配置不动。真实编译及实板待验证，禁止连接制动功率。
 
+实板结果更新：负责人反馈 0fa28fc 蓝灯正常闪烁，CH1 周期中断与 GPIO 回调的正常功能验证通过；未独立测量周期精度。CH0、Timebase、OSIF 尚未实板验证，暂转 UART1。
+
+### 下一步 UART1 实板验证（待工程变更授权）
+
+依据 RM-YTM32B1LE0-Q64-EVB-REVA V1.0 §4，板载 UART-USB 连接 UART1，TX=PTC9 ALT2（35 脚），RX=PTC8 ALT2（36 脚）。第一轮拟采用原厂 UART SDK，FIRC 功能时钟、115200 8N1、启动字符串及单字节回显；不启用 DMA 传输，不依赖尚未实测的 CH0/OSIF 延时。SDK 的轮询 API 不提供超时，限隔离功率的 EVB 验证，不作为正式业务阻塞策略。UART_DRV_Init 内仍创建 OSIF 信号量并安装 IRQ，需保留现有 OSIF 适配及 RAM 向量表机制。
+
+当前 Keil 工程已引用但排除了 uart_driver.c、uart_hw_access.c、uart_irq.c、dma_driver.c、dma_hw_access.c、dma_irq.c。LE0 SDK 编译启用了 UART DMA 支持，UART 驱动内含 DMA 引用；拟仅启用上述六个已存在的编译单元，不初始化 DMA、不改变 Debug/Utilities/Flash Algorithm。待负责人授权后修改工程的 IncludeInBuild 及 UART 验证源码；目前保留已通过的 CH1 固件，不发布无法按默认工程构建的 UART 入口。
+
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信、BMA510 或制动控制。
 
 [固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。
