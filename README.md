@@ -42,6 +42,10 @@ Watchdog：src/bsw/driver/watchdog/watchdog.c/.h。WDG0 选择 SDK WDG_SIRC_CLOC
 
 Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK 的 i2c_driver.c、i2c_irq.c、wdg_driver.c、wdg_hw_access.c；之前已启用 DMA 依赖，不实际使用 DMA。Debug、Utilities、Flash Algorithm 等保持原样。新增模块仅为源码实现，尚未实际 Keil 编译、烧录和实板验证，不能用于实际制动输出。后续先验证时间服务、I2C EEPROM 读及看门狗，再依据 BMA510 和蓝牙模块规格建立设备层驱动；不在总线驱动内混入设备协议。
 
+### BMA510 设备驱动
+
+已增加 `src/bsw/device/bma510/bma510.c/.h`，基于现有 I2C 与 Timebase，完成协议选择、软复位、芯片识别、健康与配置检查及三轴原始采样。当前 main 不启用传感器；实际接线、I2C 实板及传感器采样尚待验证。详见 [BMA510 设备驱动设计及验证边界](docs/bma510-driver.md)。
+
 已从当前源码树删除旧 src/validation 联合验证、专项自动测试、其专属 Host 测试，以及仅供旧测试使用的 BoardInfo、EvbLed 和 Board_LedsReady。历史源码可由 Git 提交 8ba3b8b 恢复。独立的 tests/timebase_osif_test.c 仍保留，用于正式时间服务和 OSIF 的 Host 回归，不参与 Keil 固件编译。历史说明见 [W1 驱动专项实板验证](docs/w1-driver-validation.md)、[W1 基础运行环境](docs/w1-foundation.md)、[代码质量整改](docs/w1-code-quality-review.md)。旧 Watch 字段、红灯故障指示和按键切换行为不适用当前 main。完整 SDK 集成、真实 AC6 编译及实板结果须重新记录，历史 PASS 不继承。未实施正式调度、看门狗、通信协议、BMA510 或制动控制。
 
 [固件工程认知基线](docs/firmware-engineering-baseline.md)：当前基础驱动验证优先采用直接 API 调用、可观察现象和单步跟踪；正式驱动与测试框架分开，不因简化示例而删除正式驱动契约或异常检查。
