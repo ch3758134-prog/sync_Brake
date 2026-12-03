@@ -6,30 +6,32 @@
   "worker": "BS-APP",
   "epoch": 1,
   "revision": 2,
-  "sequence": 5,
+  "sequence": 6,
   "state": "awaiting_decision",
-  "recorded_at": "2026-12-03T07:26:17.407Z",
+  "recorded_at": "2026-12-03T07:51:42.891Z",
   "input_refs": [
     "sync_Brake#3",
     "sync_Brake#7",
-    "app@c48d49d57e810877c513d875e780500da3017fd7",
-    "management@32865bc9dbf49cbffe61d00de020a78dde284de0:docs/design/BLE_APP_SYSTEM.md",
-    "rv_hmi.pdf V4.0 pp17–22"
+    "app@c9eeb2d38763a5a2be91fef6b0a7bb5a4f589991",
+    "负责人本轮直接确认 A0/A1"
   ],
   "artifacts": [
     "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md",
     "evidence/BS-APP/BS-APP-01/uni-app-foundation-candidate.md",
     "evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md",
-    "evidence/BS-APP/BS-APP-01/app-software-architecture-v0.1.md"
+    "evidence/BS-APP/BS-APP-01/app-software-architecture-v0.1.md",
+    "evidence/BS-APP/BS-APP-01/a0-a1-implementation.md",
+    "app/README.md"
   ],
-  "summary": "依据负责人要求和总管理联合研究，完成 uni-app 软件详细架构候选：TS/CLI/Pinia、路由/分层、设备权威状态、事务、生命周期、测试和构建分步方案。官方平台资料已核对，实际代码、构建、测试均未执行。",
-  "next": "总管理回读架构候选并明确正式 app/ 初始化及旧 Flutter CI 处置授权；获准后按 A0/A1 基础工程和页面，A2 无设备业务逻辑，后续按共享合同进行 BLE。",
+  "summary": "A0/A1 正式工程源码落位，31 文件、9 页面；GitHub 回读与静态检查通过，npm registry EAI_AGAIN，构建/真机未验证。未修改 CI 或设备接口。",
+  "next": "BS-MGR 同步 #7 并协调旧 CI；在可联网环境安装依赖、生成锁文件、类型检查、测试、构建并验证，随后 A2。",
   "blockers": [
-    "#7 revision 2 未允许正式 app/ 替换或 CI 变更",
-    "工具链版本组合、HBuilderX 构建和真机未验证",
-    "首发 OS、正式能力/参数合同及 BLE 模块事实未冻结"
+    "#7 revision 2 尚未同步负责人直接实施指示",
+    "npm registry EAI_AGAIN，依赖锁文件及构建未完成",
+    "旧 Flutter CI 未处理",
+    "设备能力及协议待确认"
   ],
   "decision_requests": [
-    "确认 TS/CLI/Pinia 工程候选与正式 app/ 初始化范围；不改变统一参数和安全责任。"
+    "总管理同步 A0/A1 落位和后续任务授权，明确旧 CI 处置。"
   ]
 }

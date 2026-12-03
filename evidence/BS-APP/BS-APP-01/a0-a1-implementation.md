@@ -1,0 +1,3 @@
+# A0/A1 落位记录
+负责人本轮直接确认“可以，改吧，把界面做出来”，仅实施 A0/A1；#7 revision 2 尚未同步，未自行修改 Issue 或 CI。正式工程 c9eeb2d38763a5a2be91fef6b0a7bb5a4f589991，正常 fast-forward，旧 Flutter app/ 的 8 个文件删除，历史保留，新工程 31 文件，四个一级页面、五个次级页面、3 公共组件、最小领域模型/Pinia、TS/SCSS/Vite/Vitest 与检查脚本。默认离线，不伪造设备数据，不进行实际设备连接、扫描、配置或制动。首次设置仅流程入口，实际重量档/制动力选择待能力合同与 A2。未启用选配、多配置暂不显示。产品名称暂用“拖挂制动器”，TabBar 暂为文字导航。
+实际检查：HEAD 与文件树回读、JSON、9 路由与跳转目标、4 Tab、manifest 无新增设备权限、默认离线与 DCloud 版本一致均 PASS。npm registry EAI_AGAIN，依赖安装、锁文件、typecheck、Vitest、H5/App build、Android/iOS 真机均未完成。界面图为依据源码布局的静态 Chromium HTML 预览，不是 uni-app 编译截图。版本来自 DCloud 官方 Vue3/Vite 模板（https://gitee.com/dcloud/uni-preset-vue/blob/vite/package.json），兼容待实际构建。旧根 Flutter CI 未动，可能失败，需总管理协调处置。未改其他分支或真实设备。
