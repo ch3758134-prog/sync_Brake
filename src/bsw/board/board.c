@@ -12,8 +12,6 @@
 #include "timer.h"
 #include "timebase.h"
 
-static bool leds_ready;
-
 /* GPIO ISR 唯一写入；主循环读取对齐的 32 位计数。 */
 static volatile uint32_t key1_edges;
 
@@ -31,9 +29,6 @@ Board_InitResult Board_Init(void)
         return BOARD_INIT_GPIO_ERROR;
     }
 
-    /* 即使后续模块初始化失败，GPIO 已成功配置，可尝试用 LED 报告。 */
-    leds_ready = true;
-
     if (!Interrupt_CanWait() || !Timer_Init(BOARD_TIMER_PRIORITY) ||
         !Timebase_Init(BOARD_TIMEBASE_CHANNEL))
     {
@@ -50,11 +45,6 @@ Board_InitResult Board_Init(void)
     Interrupt_Enable(INTERRUPT_GPIO);
 
     return BOARD_INIT_OK;
-}
-
-bool Board_LedsReady(void)
-{
-    return leds_ready;
 }
 
 uint32_t Board_Key1EdgeCount(void)

@@ -29,7 +29,7 @@ int main(void)
     }
 
     /* Timer 周期单位为 us，500000 us = 500 ms。 */
-    if (!Timer_Configure(BOARD_TEST_TIMER_1, 500000U, TimerCallback))
+    if (!Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback))
     {
         for (;;)
         {
@@ -37,7 +37,7 @@ int main(void)
         }
     }
 
-    if (!Timer_Start(BOARD_TEST_TIMER_1))
+    if (!Timer_Start(BOARD_LED_TIMER_CHANNEL))
     {
         for (;;)
         {

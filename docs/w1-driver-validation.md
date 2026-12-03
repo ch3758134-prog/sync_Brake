@@ -1,6 +1,6 @@
 # W1 Interrupt / Timer / Timebase / OSIF 专项实板验证
 
-> 历史记录：自本轮直接驱动使用示例起，旧自动验证模块不参与默认 Keil 工程；当前烧录现象和操作以 README 的 W1 实测为准。历史记录及验证范围不代表当前版本实测结果。
+> 历史记录：旧自动验证模块及其专属 Host 测试已从当前源码树移除，原实现可查看 firmware@8ba3b8b32a276a5c4b9f648f006ecaab34cb5e00。以下旧代码路径、测试命令和验收现象仅对应历史版本；当前操作以 README 为准。
 
 基线 firmware@eaa74bb647be9f5a36de04658820e986115abebb。只用于 YTM32B1LE0 EVB Q64 Rev.A，实际制动功率物理隔离。保留正式驱动、时钟、GPIO、IRQ 优先级、CH0 1 ms Timebase 和原有 W1 LED/按键行为。BoardCfg 仅追加 W1 临时测试通道 1/2/3 的分配；正式产品不得沿用。验证逻辑独立在 src/validation/driver_validation.c/.h，已加入 Keil Application 分组。
 

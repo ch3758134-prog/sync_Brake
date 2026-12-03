@@ -25,9 +25,6 @@ typedef enum
  */
 Board_InitResult Board_Init(void);
 
-/** @brief GPIO 初始化成功后返回 true，允许尝试使用评估板 LED 报告状态。 */
-bool Board_LedsReady(void);
-
 /** @brief 返回 SW1 已消费的 IRQ 事件计数，允许自然回绕，不等于有效按键次数。 */
 uint32_t Board_Key1EdgeCount(void);
 

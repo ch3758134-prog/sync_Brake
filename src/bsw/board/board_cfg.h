@@ -27,9 +27,7 @@ extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
 #define BOARD_TIMER_PRIORITY    (1U)
 #define BOARD_GPIO_PRIORITY     (2U)
 
-/* 仅供 W1 专项验证临时占用，正式产品不得沿用该分配。 */
-#define BOARD_TEST_TIMER_1      (1U)
-#define BOARD_TEST_TIMER_2      (2U)
-#define BOARD_TEST_TIMER_3      (3U)
+/* EVB 蓝灯定时中断示例使用 CH1；CH2/3 暂未分配。 */
+#define BOARD_LED_TIMER_CHANNEL (1U)
 
 #endif /* BSW_BOARD_CFG_H */
