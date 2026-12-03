@@ -50,8 +50,8 @@ bool Clock_Read(Clock_Frequencies *out);
 /**
  * @brief 首次使能指定外设时钟，后续重复调用不重新配置已成功的时钟。
  * @param[in] peripheral 外设时钟资源。
- * @return true 表示可用；false 表示参数或时钟状态异常。
- * @note 仅在 Clock_Init 成功后的初始化上下文调用。
+ * @return true 表示门控/时钟配置检查通过；false 表示参数或时钟状态异常。
+ * @note 仅在 Clock_Init 成功后的初始化上下文调用；不代表外设已实际运行。
  */
 bool Clock_EnablePeripheral(Clock_Peripheral peripheral);
 

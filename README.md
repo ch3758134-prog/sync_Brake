@@ -14,7 +14,7 @@ Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂�
 
 ## W1 实测：分步隔离故障
 
-上一版用户反馈三个 LED 全灭；W0 LED/SysTick 已实测成功。W0 未主动切换系统时钟，W1 新增 Clock_Init、GPIO 输入初始化、pTMR 与 Timebase；当前缺少实板寄存器证据，尚未定位根因。此次仅 main 分步直接调用现有驱动，不改时钟树或正式驱动。
+用户实板反馈 e270ed2 仅绿灯常亮：Clock_Init、Gpio_Init 已通过并成功点亮 GPIO，故障范围缩小至 Timer_Init 或其后的红灯写入。检查 SDK 1.5.0 LE0 特性头文件 pTMR_CLOCK_NAMES={SLOW_BUS_CLK}、IPC_pTMR0_INDEX=55，以及 CLOCK_DRV_GetFreq 中不区分外设是否具备功能时钟的说明，发现之前将 pTMR0_CLK 的 IPC 源频率非零作为门控成功判据不正确。本轮改用 SDK IPC_SetClockMode / IPC_GetClockMode，仅开启并回读 pTMR 门控，计数频率查询 SLOW_BUS_CLK；保持 GPIO 及系统时钟配置、main、Timer 和中断逻辑不变。实际 SRCSEL 回读值和停驻点尚未获取，故根因仍需烧录确认。
 
 接通 J14，复位后连续运行。绿色低有效，先独立点亮，不等待定时器。
 

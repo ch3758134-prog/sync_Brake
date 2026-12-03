@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "clock_manager.h"
+#include "ipc_hw_access.h"
 #include "scu_hw_access.h"
 
 /* LE0 时钟及 Flash 访问限制，依据 RM 1.8 §12.3.2 与 EFM RWS。 */
@@ -101,17 +102,26 @@ bool Clock_EnablePeripheral(Clock_Peripheral peripheral)
         return false;
     }
 
-    const clock_names_t clock_name =
-        (peripheral == CLOCK_PERIPHERAL_GPIO) ? GPIO_CLK : pTMR0_CLK;
-
     if (!enabled[peripheral])
     {
-        /* E130001：启动阶段一次配置，运行期不切换已成功的分频。 */
-        CLOCK_DRV_SetModuleClock(clock_name, false, CLK_SRC_FIRC, DIV_BY_1);
-        CLOCK_DRV_SetModuleClock(clock_name, true, CLK_SRC_FIRC, DIV_BY_1);
+        if (peripheral == CLOCK_PERIPHERAL_PTMR)
+        {
+            /* LE0 的 pTMR 使用慢速总线计数；IPC 只需使能门控。 */
+            IPC_SetClockMode(&IPC->CTRL[IPC_pTMR0_INDEX], true);
 
-        enabled[peripheral] = (CLOCK_SYS_GetFreq(clock_name, &frequency_hz) == STATUS_SUCCESS) &&
-                              (frequency_hz != 0U);
+            enabled[peripheral] = IPC_GetClockMode(IPC, pTMR0_CLK) &&
+                                  (CLOCK_SYS_GetFreq(SLOW_BUS_CLK, &frequency_hz) == STATUS_SUCCESS) &&
+                                  (frequency_hz != 0U);
+        }
+        else
+        {
+            /* 保持已通过实板点灯的 GPIO 时钟配置。 */
+            CLOCK_DRV_SetModuleClock(GPIO_CLK, false, CLK_SRC_FIRC, DIV_BY_1);
+            CLOCK_DRV_SetModuleClock(GPIO_CLK, true, CLK_SRC_FIRC, DIV_BY_1);
+
+            enabled[peripheral] = (CLOCK_SYS_GetFreq(GPIO_CLK, &frequency_hz) == STATUS_SUCCESS) &&
+                                  (frequency_hz != 0U);
+        }
     }
 
     return enabled[peripheral];
