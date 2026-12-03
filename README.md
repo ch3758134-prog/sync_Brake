@@ -8,6 +8,10 @@
 2. 打开 `target/keil/BrakeSync.uvprojx`（Target：YTM32B1LE05）。需要已安装的合法 Keil AC6 和器件包。
 3. 执行 Rebuild all target files，保存日志、AXF/HEX/MAP。本轮负责人直接要求由本人在隔离制动功率的 YTM32B1LE0 EVB Q64 Rev.A 上烧录并观察 LED；禁止连接实际制动执行硬件。
 
+### 本地烧录配置
+
+使用同一个本地 Git 工作目录增量拉取，不要每次下载 ZIP 覆盖已有 Keil 工程。先关闭 Keil 或保存本机已验证的 Debug/Utilities/Flash Algorithm 配置；保留本机 `BrakeSync.uvprojx` 中的个人配置以及 `.uvoptx`，后者已被 Git 忽略。`git diff -- target/keil/BrakeSync.uvprojx` 可检查本地工程改动。若未来工程文件确有经批准的构建配置变更，先备份本机工程文件再合并必要的源码引用，保留烧录配置；不要强制 reset、checkout 或用仓库模板覆盖本机配置。仓库尚未获得负责人本机完整配置，不猜测调试器驱动或 Flash Algorithm。
+
 官方固件 SDK 资源 V1.5.0 已直接纳入 `vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/`，不再需要单独执行 SDK 导入脚本。原始 SDK 中两个超过本次接口单文件传输限制的大文件（SVD 调试描述、CMSIS DSP 公共查找表）以无损 `.xz` 保存；当前工程不使用这两项，拉取即可进行 W1 编译。以后需要时可运行 `python target/keil/restore_optional_sdk.py` 恢复原始文件并校验 SHA-256。许可、版本、排除项及哈希见 `docs/sdk-distribution.md`、`docs/sdk-manifest.json`。配置工具、Demo 及带保密限制的 Green Hills 链接文件不纳入公开仓库；不影响当前 Keil 工程引用。原始完整 SDK 由负责人本地保存。
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
