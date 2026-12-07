@@ -1,12 +1,27 @@
 # 拖挂制动器 App — A0/A1
 
-研发代号 BrakeSync，仅用于仓库及工程标识。用户可见名称暂用功能性名称，品牌未冻结。本次为实际 Vue 3/TypeScript uni-app 源码，不复用旧 Flutter、Blue_APP 业务、蓝牙或加密代码。
+使用 HBuilderX 原生 uni-app Vue 3 工程（不是 uni-app x，也不是 CLI 项目）。
+研发代号 BrakeSync 仅用于代码仓库，客户品牌尚未确定。
 
-## 工具链
-参考 DCloud 官方 Vue3/Vite CLI 模板（https://uniapp.dcloud.net.cn/quickstart-cli.html；https://gitee.com/dcloud/uni-preset-vue/blob/vite/package.json），统一 DCloud 版本 3.0.0-5030420261029002；依赖安装与实际兼容性尚未验证。Node 20/22。网络恢复后在本目录执行 npm install，确认并提交生成的 package-lock.json，然后 npm run check:structure、npm run typecheck、npm test、npm run build:h5。锁文件未生成，不声称可复现构建已完成。HBuilderX 导入本目录，使用实际 AppID 和运行基座验证；CLI App 资源构建不等于安装包。无发布身份、无真实设备权限。
+## 日常运行
 
-## 页面
-四个原生 TabBar 首页/配置/状态/设置；独立设备、首次设置、重量档、设备信息、故障记录路由。统一组件、SCSS 与最小 Pinia 投影。A1 默认未连接，禁用实际设置及扫描，不假装连接、正常或无故障。未启用选配、高级调节及多配置不显示。A2 后由应用服务实现真实状态、配置事务及可测试模拟入口；A3 才接入真实 BLE。无控制命令。
+1. 同步 GitHub 的 app 分支。
+2. HBuilderX 导入本目录（直接包含 manifest.json、pages.json、App.vue、main.js）。
+3. 运行到内置浏览器检查页面，或运行到 Android 手机/模拟器的标准运行基座。优先沿用现有 HBuilderX 5.26 App 开发版和匹配基座。
+4. 若 HBuilderX 提示 AppID 缺失，使用独立测试 AppID，不复用 Blue_APP 的身份；不要上传签名文件、账号或密钥。
 
-## 验收
-本轮源码与路径静态检查；npm 访问失败，依赖安装、类型检查、Vitest、H5/App 构建、Android/iOS 真机均未完成。现有仓库根 Flutter CI 不在本次授权范围，需另行处理。
+无需执行 npm install，无需安装 Vue、Pinia、Vite、Sass、TypeScript 或 Vitest 软件包。Vue 3、Pinia、TS/SCSS 编译使用 HBuilderX 内置能力。package.json 仅保留无依赖的研发检查入口，不负责 App 构建。
+
+## 工程分层
+
+App.vue / main.js / manifest.json / pages.json / uni.scss：应用基础配置。
+pages/：首页、配置、状态、设置及五个次级页面。
+components/：共享界面组件；stores/：Pinia 设备状态投影；domain/：纯 TypeScript 模型；i18n/、styles/：公共文字及样式。
+本阶段无真实设备、无 BLE、无实际参数写入；默认未连接，禁用相关操作。
+
+## 研发检查（非用户日常运行前置）
+
+有 Node.js 22 的研发环境可直接运行 npm run check:structure 和 npm test，无需 npm install。
+前者检查项目根、路由、配置及离线默认值，后者运行纯领域模型用例。
+GitHub CI 仅运行结构检查，不能替代 HBuilderX 编译或真机运行。HBuilderX 实际编译、目标平台兼容性、AppID 和发行身份仍需验证。
+官方依据：https://uniapp.dcloud.net.cn/quickstart-hx 、https://uniapp.dcloud.net.cn/tutorial/compiler.html 、https://uniapp.dcloud.net.cn/tutorial/vue3-pinia.html 、https://uniapp.dcloud.net.cn/tutorial/typescript-subject.html

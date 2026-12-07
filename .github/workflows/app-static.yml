@@ -3,17 +3,16 @@ on:
   push:
     branches: [app]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  flutter:
+  structure:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          channel: stable
-      - name: Dependencies
-        run: cd app && flutter pub get
-      - name: Analyze
-        run: cd app && flutter analyze
-      - name: Test
-        run: cd app && flutter test
+          node-version: '22'
+      - name: Check HBuilderX project structure (not a build)
+        working-directory: app
+        run: npm run check:structure
