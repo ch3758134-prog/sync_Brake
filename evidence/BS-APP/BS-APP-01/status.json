@@ -5,15 +5,16 @@
   "assignment": "BS-APP-01",
   "worker": "BS-APP",
   "epoch": 1,
-  "revision": 2,
-  "sequence": 6,
-  "state": "awaiting_decision",
-  "recorded_at": "2026-12-03T07:51:42.891Z",
+  "revision": 3,
+  "sequence": 7,
+  "state": "active",
+  "recorded_at": "2026-12-07T01:16:34.584Z",
   "input_refs": [
     "sync_Brake#3",
-    "sync_Brake#7",
-    "app@c9eeb2d38763a5a2be91fef6b0a7bb5a4f589991",
-    "负责人本轮直接确认 A0/A1"
+    "sync_Brake#7 revision3",
+    "app@ede036fe8311b2145c37f20bfcdd9d5398484e23",
+    "Project-AI-Sys@cf3057f9d17fb7ab5ba80dbd06902d516cfb036f",
+    "负责人确认改为 HBuilderX 原生工程"
   ],
   "artifacts": [
     "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md",
@@ -23,15 +24,10 @@
     "evidence/BS-APP/BS-APP-01/a0-a1-implementation.md",
     "app/README.md"
   ],
-  "summary": "A0/A1 正式工程源码落位，31 文件、9 页面；GitHub 回读与静态检查通过，npm registry EAI_AGAIN，构建/真机未验证。未修改 CI 或设备接口。",
-  "next": "BS-MGR 同步 #7 并协调旧 CI；在可联网环境安装依赖、生成锁文件、类型检查、测试、构建并验证，随后 A2。",
+  "summary": "开始 A0/A1 工具链简化：保留页面与 TS/Pinia，采用 HBuilderX 内置编译器及 Pinia，不依赖 npm install。",
+  "next": "迁移根目录结构、修正入口、改用无依赖检查并核对远端源码。",
   "blockers": [
-    "#7 revision 2 尚未同步负责人直接实施指示",
-    "npm registry EAI_AGAIN，依赖锁文件及构建未完成",
-    "旧 Flutter CI 未处理",
-    "设备能力及协议待确认"
+    "HBuilderX 实际构建与真机需要本地环境"
   ],
-  "decision_requests": [
-    "总管理同步 A0/A1 落位和后续任务授权，明确旧 CI 处置。"
-  ]
+  "decision_requests": []
 }
