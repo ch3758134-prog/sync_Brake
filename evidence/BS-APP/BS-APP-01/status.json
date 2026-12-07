@@ -6,15 +6,15 @@
   "worker": "BS-APP",
   "epoch": 1,
   "revision": 3,
-  "sequence": 7,
-  "state": "active",
-  "recorded_at": "2026-12-07T01:16:34.584Z",
+  "sequence": 8,
+  "state": "submitted",
+  "recorded_at": "2026-12-07T01:19:26.626Z",
   "input_refs": [
     "sync_Brake#3",
     "sync_Brake#7 revision3",
-    "app@ede036fe8311b2145c37f20bfcdd9d5398484e23",
+    "app@06c34eac412504e364f3f2e81888ad7d7e09ebc8",
     "Project-AI-Sys@cf3057f9d17fb7ab5ba80dbd06902d516cfb036f",
-    "负责人确认改为 HBuilderX 原生工程"
+    "负责人确认 HBuilderX 原生工程"
   ],
   "artifacts": [
     "evidence/BS-APP/BS-APP-01/app-research-and-engineering-candidate.md",
@@ -22,12 +22,14 @@
     "evidence/BS-APP/BS-APP-01/ui-prototype-v0.2.md",
     "evidence/BS-APP/BS-APP-01/app-software-architecture-v0.1.md",
     "evidence/BS-APP/BS-APP-01/a0-a1-implementation.md",
-    "app/README.md"
+    "app/README.md",
+    "evidence/BS-APP/BS-APP-01/hbuilderx-native-migration.md"
   ],
-  "summary": "开始 A0/A1 工具链简化：保留页面与 TS/Pinia，采用 HBuilderX 内置编译器及 Pinia，不依赖 npm install。",
-  "next": "迁移根目录结构、修正入口、改用无依赖检查并核对远端源码。",
+  "summary": "HBuilderX 原生工程迁移完成，19 源码 blob 原样迁移，零 npm 依赖；结构 CI PASS，纯 TS 4/4 测试及单文件严格类型检查 PASS。未验证 HBuilderX/手机运行。",
+  "next": "本地同步 app 分支，使用现有 HBuilderX 5.26 打开 app 根目录，执行无设备构建与页面验证；总管理回读并同步工具链决定。",
   "blockers": [
-    "HBuilderX 实际构建与真机需要本地环境"
+    "HBuilderX 真实编译及手机运行待本地验证",
+    "AppID 尚未设置，按实际运行提示办理"
   ],
   "decision_requests": []
 }

@@ -1,0 +1,6 @@
+# A0/A1 HBuilderX 原生工程迁移
+
+负责人确认撤销独立 CLI 工具链，沿用已有 HBuilderX 开发习惯。本轮按 #7 revision3 A0/A1 构建修复范围和直接决定执行，不扩展 A2/设备。正式源码 06c34eac412504e364f3f2e81888ad7d7e09ebc8。19 个源码 blob 原样迁移至 app 根目录，保留9路由/4 Tab/3公共组件/领域模型/Pinia；删除 CLI 编译器配置、npm 依赖、Vitest；main.js 按 DCloud 官方示例返回 app, Pinia，HBuilderX 内置 Pinia，无须单独安装。保留 package.json 仅为零依赖研发检查入口，Node22 内置 test/type stripping 取代 Vitest，不是用户日常运行前置。CI 替换旧 Flutter job，按已授权范围仅执行结构检查。
+官方依据：https://uniapp.dcloud.net.cn/quickstart-hx 、https://uniapp.dcloud.net.cn/tutorial/compiler.html 、https://uniapp.dcloud.net.cn/tutorial/vue3-pinia.html 、https://uniapp.dcloud.net.cn/tutorial/typescript-subject.html 。
+
+实际验证：GitHub HEAD、19个迁移 blob SHA、根目录/零依赖/入口/9路由及4Tab/跳转类型/相对导入/离线默认检查全部 PASS。GitHub app-static run 47728140344 completed/success（06c34eac412504e364f3f2e81888ad7d7e09ebc8；https://github.com/ch3758134-prog/sync_Brake/actions/runs/47728140344）。Node v22.16.0 本地运行纯领域模型测试 4/4 PASS；参与测试文件的 git hash-object 与仓库 blob 一致（domain/device.ts 1005f4861753b41f84b611c8d155405e402d9d1a，tests/device.test.mjs 4f669ad6972138aab65a695090dad606edf6f805）；tsc 5.8.3 --strict --noEmit --target ES2022 domain/device.ts PASS，仅此纯 TS 文件，非全工程类型检查。未运行 HBuilderX 编译/H5/Android/iOS 真机，AppID 暂空。当前页面保持默认离线，无设备通信/实际写入。下一步本地同步 app 分支，HBuilderX 5.26 App 开发版导入包含 manifest.json 的 app 根目录，先浏览器再标准基座；无设备操作。管理同步工具链决定、记录实际编译日志；A2/LAB 后续按授权。
