@@ -1,0 +1,90 @@
+{
+  "schema": "project-ai-sys/structure/1",
+  "repo": "ch3758134-prog/sync_Brake",
+  "managementRef": "management",
+  "nodes": [
+    {
+      "id": "product",
+      "title": "产品目标与需求",
+      "issues": [
+        4
+      ],
+      "documents": [
+        "docs/SYSTEM.md",
+        "docs/decisions/001-initialization.md"
+      ]
+    },
+    {
+      "id": "system",
+      "title": "系统与控制方案",
+      "issues": [
+        8
+      ],
+      "documents": [
+        "docs/DESIGN.md",
+        "docs/design/SYSTEM_ARCHITECTURE.md",
+        "docs/design/CONTROL_AND_RUNTIME.md"
+      ]
+    },
+    {
+      "id": "hardware",
+      "title": "硬件与器件",
+      "issues": [
+        5
+      ],
+      "documents": [
+        "assets/hardware/README.md",
+        "docs/design/DEVICE_SOURCE_REVIEW.md"
+      ]
+    },
+    {
+      "id": "firmware",
+      "title": "基础固件",
+      "issues": [
+        6
+      ],
+      "documents": [
+        "docs/DESIGN.md",
+        "docs/decisions/002-fixed-branches.md",
+        "docs/STATUS.md"
+      ]
+    },
+    {
+      "id": "communication",
+      "title": "通信与共用接口",
+      "issues": [
+        8,
+        7,
+        6
+      ],
+      "documents": [
+        "docs/design/BLE_APP_SYSTEM.md",
+        "docs/design/LAB_PROTOCOL_V0.1.md",
+        "docs/design/LAB_PROTOCOL_VECTORS.json"
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": "手机 App",
+      "issues": [
+        7
+      ],
+      "documents": [
+        "docs/design/BLE_APP_SYSTEM.md",
+        "docs/STATUS.md"
+      ]
+    },
+    {
+      "id": "integration",
+      "title": "系统集成与验证",
+      "issues": [
+        8
+      ],
+      "documents": [
+        "docs/verification/INDEX.md",
+        "docs/STATUS.md",
+        "docs/PROJECT_MANAGEMENT.json"
+      ]
+    }
+  ]
+}
