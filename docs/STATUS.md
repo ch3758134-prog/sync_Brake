@@ -1,5 +1,16 @@
 # 当前研发状态
 
+## 当前管理入口与实物证据（M2 接入）
+本项目仍按原已确认 V1→V2→V3 路线开展；不是重新立项。正式目标、工作、成果评价、决定和运行状态见 [统一管理记录](PROJECT_MANAGEMENT.json)，不在本文件复制任务状态。管理迁移以 3cb0542143516d4fcd7df5563a75fb5b22977708 的知识和原 #3–#8 授权为依据，保留历史而不迁移未经验证的通过结论。
+
+- [当前固件工程与说明](https://github.com/ch3758134-prog/sync_Brake/blob/22d9941ea16fb0a3b42ba505db65b0505f25e1a2/README.md)：基础驱动、设备源码及正式 Keil 工程已存在；[专项 seq20 原回执](https://github.com/ch3758134-prog/sync_Brake/blob/102ef30cdecee82a8b298bb4baec889d085dcd5f/evidence/BS-FW/BS-FW-01/status.json) 对应旧 d095462d，不能证明最新完整目标构建/实板验收。
+- [当前 App HBuilderX 原生工程](https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/app/README.md) 与 [seq8 回执](https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/evidence/BS-APP/BS-APP-01/status.json)：迁移已报告完成，结构及纯 TS 检查为专项自报；HBuilderX 真实构建、手机运行和 BLE 尚未确认。
+- 系统总体/控制运行/BLE/LAB 候选及器件原件复核均保留在原知识位置；实际重要接口与安全条件未冻结，真实制动功率禁止。当前管理迁移没有执行编译、设备动作、产品验收或增加实施授权。
+
+---
+
+## 迁移前历史状态（下文按原文保留，不代表当前正式工作状态）
+
 本轮按实际 GitHub 快照更新。管理体系按负责人最新指令重建，软件研发归零；产品需求、阶段性目标和三版路线已经确定，不重新立项。
 
 | 项目 | 当前状态 |
