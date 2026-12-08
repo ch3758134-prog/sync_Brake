@@ -1,0 +1,314 @@
+{
+  "schema": "project-ai-sys/management/1",
+  "projectId": "brakesync",
+  "name": "BrakeSync",
+  "source": {
+    "repo": "ch3758134-prog/sync_Brake",
+    "ref": "management"
+  },
+  "entries": [
+    {
+      "id": "definition",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "define",
+        "purpose": "研发面向拖挂式房车的独立电子同步制动控制系统。按既定 V1 基础功能测试版、V2 LCD 完整交付版、V3 App 智能版推进。",
+        "scope": "主控制器、必要硬件输入与执行接口、基础固件、同步制动控制与诊断、参数管理、LCD 与手机 App、分层验证。手机与 LCD 不是实时制动闭环必要节点；不继承历史自研软件，不将研发板或候选方案当作最终产品。",
+        "success": "按 SYSTEM.md 的既定三版路线取得对应实际功能、工程及验证证据；核心独立运行，配置与状态语义一致，实际制动与产品交付必须经过独立安全准入和负责人确认。以下目标接受条件是对已有路线的管理组织，不是新产品规格。",
+        "owner": "项目负责人（人）",
+        "constraints": "正式分支 main、management、firmware、app；firmware 与 app 平行。BS-MGR 总管理 epoch 1，BS-FW 持续固件责任，BS-APP 持续 App 责任。保留既有专项授权、revision/epoch 和成果通道；不扩大实施权限。真实制动功率禁止（EVB_NO_BRAKE_POWER）；BMA510 仅隔离非功率研究；设备操作、正式接口/重要架构、安全决定及发布须另行明确授权；不公开受限资料。不把历史 PASS 继承到不同版本。"
+      }
+    },
+    {
+      "id": "v1",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "V1 基础功能测试版",
+        "expected": "真实制动意图、运动信息、独立控制、执行与诊断链路的功能验证；必要配置、测试观测。完整 V1 涉及实际功率的部分须独立安全准入，不等于基础驱动完成。",
+        "conditions": [
+          "已确定产品功能、V1 实际可观察成果及版本边界有可靠依据。",
+          "真实硬件、研发板与产品板、工具链、器件适用性及安全边界已核定。",
+          "目标固件可复现完整构建，必要基础外设与系统服务有对应版本验证。",
+          "输入质量、独立控制、逻辑请求、配置/状态/诊断及共同接口方案与实现证据一致。",
+          "完整 V1 链路有可复验的实际集成证据；涉及功率及实际制动效果的验证经过独立安全准入。"
+        ],
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v2",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "V2 LCD 完整交付版",
+        "expected": "同源核心控制与 LCD 本地完整操作，实际产品验证。",
+        "conditions": [
+          "LCD 主屏、重量档、制动力调节、菜单、状态与故障符合既定产品需求。",
+          "配置保存、恢复与控制器真实生效一致。",
+          "同源控制器与 LCD 集成及实际产品验证达到对应交付要求。"
+        ],
+        "dependsOn": [
+          "v1"
+        ]
+      }
+    },
+    {
+      "id": "v3",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "V3 App 智能版",
+        "expected": "继承同源核心、统一参数语义，完成真实 BLE 连接、设备身份、配置/回执、状态与诊断，不复制实时制动核心。App 可与 V1 平行研究和开发，正式接受遵循版本路线。",
+        "conditions": [
+          "App 基础工程和用户界面在实际目标工具链及目标设备上验证。",
+          "与真实控制器的 BLE 身份、连接、配置/回执、状态、诊断以及断开恢复有实际端到端证据。",
+          "完整产品验证符合既定 V3 范围及安全边界。"
+        ],
+        "dependsOn": [
+          "v2"
+        ]
+      }
+    },
+    {
+      "id": "current-focus",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "focus",
+        "ids": [
+          "v1"
+        ]
+      }
+    },
+    {
+      "id": "continue-project",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "负责人既有开展决定（AI 迁移记录）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "lifecycle",
+        "target": "active",
+        "note": "负责人此前已明确产品需求和阶段目标并授权实际研发；本轮要求接入新的管理机制，延续原已开展项目而非重新立项。本事件是 AI 对既有开展决定的迁移记录，不是负责人新签署的技术方案、成果接受或功率试验授权。依据 SYSTEM.md、AGENTS.md、控制 #3。"
+      }
+    },
+    {
+      "id": "BS-REQ-01",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "恢复已确定的产品需求与 V1 验证目标",
+        "goalId": "v1",
+        "requirements": "对照既有产品需求原件、SYSTEM.md 和有效决定，恢复完整功能与 V1 可观察结果；已读 V1.1/V2.6/V3 三份需求文本，仍需核对最终选配、标定及较晚决定。不是重新审批已确定需求。",
+        "expected": "有效需求与三版功能边界、V1 可观察成果、实际未知项。",
+        "completion": "需求来源、功能与验证条件可追踪，未知事实与已定要求区分；重要变化由负责人决定。",
+        "issue": 4,
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "BS-REQ-01-assignment",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "BS-REQ-01",
+        "responsible": "BS-MGR",
+        "boundary": "继承 #4 revision 2 / epoch 1。只读合法原件、工程及研究；在 management 的 SYSTEM/DESIGN/相关知识内整理，不修改产品代码、不执行设备或发布。",
+        "start": true
+      }
+    },
+    {
+      "id": "BS-HW-01",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "核实真实硬件、器件与研发条件",
+        "goalId": "v1",
+        "requirements": "核定实际产品 PCB/器件、EVB、MCU、SDK 与工具链。已确认 YTM32B1LE0 EVB Q64 Rev.A；BMA510 Rev1.0、WLT8016 F1_15 Rev2.1 已签收核查，仍缺实际模块软件手册、接线/电平和产品安全适用器件等证据。",
+        "expected": "可复核的真实硬件事实、资料版本/许可及剩余缺口。",
+        "completion": "产品板与研发板分离；原件、实际环境、安全限制和未知事项清楚，不猜测电气配置。",
+        "issue": 5,
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "BS-HW-01-assignment",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "BS-HW-01",
+        "responsible": "BS-MGR",
+        "boundary": "继承 #5 revision 2 / epoch 1，只读合法资料并维护管理知识/硬件索引，不修改产品代码、不连接设备或运行功率。",
+        "start": true
+      }
+    },
+    {
+      "id": "BS-SYS-01",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "收敛整机系统设计、控制与共同接口",
+        "goalId": "v1",
+        "requirements": "依已有 SYSTEM_ARCHITECTURE、CONTROL_AND_RUNTIME、BLE_APP_SYSTEM 与 LAB V0.1 候选，结合实际固件、App 和硬件事实收敛系统级职责、时序、故障、安全与验证。不把稿件或参考 JS 自检当正式协议和两端验证。",
+        "expected": "一致、可追踪且可指导后续实施和验证的系统方案；重要技术设计及安全决定有明确依据。",
+        "completion": "共同业务语义、系统边界、关键时序/资源、验证方法及需决定事项相互一致；核心控制与执行安全不由本管理迁移定案。",
+        "issue": 8,
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "BS-SYS-01-assignment",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "BS-SYS-01",
+        "responsible": "BS-MGR",
+        "boundary": "继承 #8 revision 1 / epoch 1；维护 management 系统研究和协作，允许独立离线研究；未经具体授权不得改产品代码、冻结重要接口、设备动作、实际制动功率或发布。",
+        "start": true
+      }
+    },
+    {
+      "id": "BS-FW-01",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "基础固件工程、驱动与实际验证",
+        "goalId": "v1",
+        "requirements": "核对 firmware 最新 HEAD 与 #6 当前授权、负责人直接决定、编码规范及 seq20 旧回执。已存在完整 SDK、Keil 工程、基础驱动及设备源码；优先取得完整目标构建及已有模块实际验证证据，研究后续系统服务/时序。",
+        "expected": "可复现的基础固件候选、实际版本对应的 Keil 构建/验证记录、清晰的待实测及设计差距。",
+        "completion": "真实目标工具链构建、关键现有驱动验证、受测 SHA、日志与未测项明确；旧回执与新 HEAD 不混用，正式业务和功率安全不提前接受。",
+        "issue": 6,
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "BS-FW-01-assignment",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "BS-FW-01",
+        "responsible": "BS-FW",
+        "boundary": "继承 #6 revision 3 / epoch 1 和已经明确的负责人直接授权；专属 evidence/bs-fw:evidence/BS-FW/，产品代码仅限原具体授权，未对齐范围先由 BS-MGR 收敛。不得新增实施范围、烧录/设备动作、实际功率、重要接口定案或发布；负责人自行操作已获准的隔离 EVB。",
+        "start": true
+      }
+    },
+    {
+      "id": "BS-APP-01",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "手机 App 基础工程、界面与离线通信研究",
+        "goalId": "v3",
+        "requirements": "继承负责人确认的 HBuilderX 原生 uni-app Vue3 A0/A1。保持 app:app/ 唯一工程；先核对实际 HBuilderX 5.26 构建和页面运行，再在既有范围内开展 LAB 独立验证及候选接口研究。",
+        "expected": "实际移动端基础工程与 UI、目标构建/运行证据、离线通信研究成果。",
+        "completion": "实际 HBuilderX 构建、页面运行及对应版本记录；结构检查和纯 TS 测试仅为对应层级证据；不得把 Mock、UI 或参考向量当真实 BLE 验收。",
+        "issue": 7,
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "BS-APP-01-assignment",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "BS-APP-01",
+        "responsible": "BS-APP",
+        "boundary": "继承 #7 revision 3 / epoch 1 及负责人已确认的 HBuilderX 迁移，限 A0/A1 构建和既有功能修复及专属 evidence/BS-APP/ 离线研究；不新增 A2/真实 BLE、实际参数写入、设备动作、签名/发布。",
+        "start": true
+      }
+    },
+    {
+      "id": "fw-observed-candidate",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "BS-FW-01",
+        "action": "submit",
+        "reference": "https://github.com/ch3758134-prog/sync_Brake/blob/22d9941ea16fb0a3b42ba505db65b0505f25e1a2/README.md",
+        "version": "firmware@22d9941ea16fb0a3b42ba505db65b0505f25e1a2",
+        "note": "M2 接入时由管理方登记已存在的工程候选，非 BS-FW 新自报或验收。README 记录基础驱动、BMA510/WLT8016、ADC/PWM/Flash/CAN 源码与 Keil 路径；当前完整 Keil 构建和新增模块实板证据缺失。实际专项回执 seq20 对应旧 d095462d，须补齐最新回执及授权差异。待负责人/BS-MGR 核对实际受测版本及结果。"
+      }
+    },
+    {
+      "id": "app-observed-candidate",
+      "at": "2026-12-08T03:32:04Z",
+      "actor": {
+        "name": "BS-MGR 管理资料迁移（网页 AI 整理）",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "BS-APP-01",
+        "action": "submit",
+        "reference": "https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/evidence/BS-APP/BS-APP-01/status.json",
+        "version": "app@e004a65c63499177661f41f1f71386837c32df28（seq8 回执所在版本）",
+        "note": "管理迁移回读到专项真实 seq8 submitted：HBuilderX 原生迁移，19 源码 blob 原样迁移，零 npm 依赖；专项报告结构 CI、纯 TS 4/4 和单文件类型检查通过。实际 HBuilderX 编译、手机运行及 BLE 未验证；不能作为产品成果接受。回执 input_refs 包含 app@06c34eac，须按实际受测 SHA 核对。"
+      }
+    }
+  ]
+}
