@@ -45,13 +45,27 @@ typedef struct
 /** @brief 显示固定模型；非法数据拒绝，故障状态优先于其他页面。 */
 bool LcdUi_Render(const LcdUi_Model *model);
 
-/** @brief 选择页面，编辑重量档时复制当前档位为草稿。 */
-void LcdUi_Open(LcdUi_Page page, const LcdUi_Model *model);
+typedef enum
+{
+    LCD_UI_REQUEST_NONE,
+    LCD_UI_REQUEST_LEVEL,
+    LCD_UI_REQUEST_WEIGHT,
+    LCD_UI_REQUEST_DEFAULT_LEVEL
+} LcdUi_RequestType;
+
+typedef struct
+{
+    LcdUi_RequestType type;
+    uint8_t value;
+} LcdUi_Request;
+
+/** @brief 返回首页并清除导航草稿；业务状态变更时由集成方调用。 */
+void LcdUi_Reset(void);
 
 /**
- * @brief EVB 模拟交互，接受/拒绝仅针对模拟模型；没有制动、Flash 或蓝牙调用。
- * @note 主循环唯一调用方；后续真实参数接入时替换模拟模型修改为请求/回执。
+ * @brief 处理导航或生成参数请求，不修改业务模型；成功不代表参数已生效。
+ * @note 主循环调用；请求由外部业务或隔离台架处理，拒绝时不提交请求。
  */
-bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model);
+bool LcdUi_OnAction(LcdUi_Action action, const LcdUi_Model *model, LcdUi_Request *request);
 
 #endif /* ASW_HMI_LCD_UI_H */

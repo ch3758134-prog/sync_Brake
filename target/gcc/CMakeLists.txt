@@ -6,7 +6,9 @@ set(IMAGE "${OUTPUT_DIR}/BrakeSync_Base")
 include(sources.cmake)
 option(BRAKESYNC_LCD_HARDWARE_SPI "Use EVB LCD SPI2 on J18" ON)
 if(BRAKESYNC_LCD_HARDWARE_SPI)
-    list(APPEND FIRMWARE_SOURCES "${SDK}/platform/drivers/src/spi/spi_hw_access.c")
+    list(APPEND FIRMWARE_SOURCES
+        "${SDK}/platform/drivers/src/spi/spi_hw_access.c"
+        "${ROOT}/src/bsw/driver/spi/spi2.c")
 endif()
 foreach(path IN LISTS FIRMWARE_SOURCES FIRMWARE_INCLUDES)
     if(NOT EXISTS "${path}")

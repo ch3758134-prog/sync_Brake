@@ -2,6 +2,7 @@
 # Update deliberately when adding/removing firmware files; no recursive glob.
 set(FIRMWARE_SOURCES
     "${ROOT}/src/main.c"
+    "${ROOT}/src/validation/lcd_validation.c"
     "${ROOT}/src/bsw/board/board.c"
     "${ROOT}/src/bsw/board/board_cfg.c"
     "${SDK}/platform/devices/YTM32B1LE0/startup/gcc/YTM32B1LE0_startup_gcc.S"
@@ -64,6 +65,8 @@ set(FIRMWARE_INCLUDES
     "${SDK}/rtos/osif"
     "${SDK}/CMSIS/DSP/Include"
     "${ROOT}/src/bsw/board"
+    "${ROOT}/src/validation"
+    "${ROOT}/src/bsw/driver/spi"
     "${ROOT}/src/bsw/driver/clock"
     "${ROOT}/src/bsw/driver/gpio"
     "${ROOT}/src/bsw/driver/interrupt"

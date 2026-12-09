@@ -5,6 +5,9 @@
 
 #include "board_cfg.h"
 #include "board.h"
+#if BOARD_LCD_HARDWARE_SPI
+#include "spi2.h"
+#endif
 
 /* FIRC 标称 48 MHz；Core/Fast/Slow 为 24/24/12 MHz，Flash RWS=1。 */
 const Clock_Config Board_ClockConfig =
@@ -165,7 +168,7 @@ const St7565r_Config Board_LcdConfig =
     .common_reverse = false,
 #if BOARD_LCD_HARDWARE_SPI
     .transport_init = Board_LcdSpiInit,
-    .transport_write = Board_LcdSpiWrite
+    .transport_write = Spi2_Write
 #endif
 };
 

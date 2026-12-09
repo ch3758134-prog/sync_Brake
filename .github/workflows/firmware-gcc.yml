@@ -23,6 +23,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
           arm-none-eabi-gcc --version
+      - name: Check C style and LCD host regression
+        run: |
+          python3 tools/check_c_style.py
+          cc -std=c11 -Wall -Wextra -Werror -Isrc/asw/hmi -Isrc/bsw/service/display \
+            -Isrc/bsw/device/st7565r tests/lcd/lcd_host_test.c src/asw/hmi/lcd_ui.c \
+            src/bsw/service/display/display.c src/bsw/service/display/font.c -o /tmp/lcd_host_test
+          /tmp/lcd_host_test
       - name: Configure and build
         run: |
           cmake --preset gcc-debug

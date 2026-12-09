@@ -6,6 +6,7 @@
 #include "display.h"
 
 #include <stddef.h>
+#include <string.h>
 
 #include "font.h"
 #include "st7565r.h"
@@ -14,6 +15,9 @@ _Static_assert(DISPLAY_WIDTH == ST7565R_WIDTH, "LCD width");
 _Static_assert(DISPLAY_HEIGHT == ST7565R_PAGE_COUNT * 8U, "LCD height");
 
 static uint8_t frame[ST7565R_PAGE_COUNT][DISPLAY_WIDTH];
+/* 已成功发送的页副本用于排除清屏重绘产生的虚假脏页；不代表面板读回。 */
+static uint8_t sent_frame[ST7565R_PAGE_COUNT][DISPLAY_WIDTH];
+static uint8_t valid_pages;
 static uint8_t dirty_pages = UINT8_MAX;
 
 void Display_Clear(bool on)
@@ -163,6 +167,7 @@ void Display_Text(uint8_t x, uint8_t y, const char *text, uint8_t scale, bool on
 
 void Display_Invalidate(void)
 {
+    valid_pages = 0U;
     dirty_pages = UINT8_MAX;
 }
 
@@ -179,11 +184,20 @@ bool Display_FlushNext(void)
 
         if ((dirty_pages & bit) != 0U)
         {
+            if (((valid_pages & bit) != 0U) &&
+                (memcmp(frame[page], sent_frame[page], DISPLAY_WIDTH) == 0))
+            {
+                dirty_pages &= (uint8_t)~bit;
+                continue;
+            }
+
             if (!St7565r_WritePage(page, frame[page]))
             {
                 return false;
             }
 
+            memcpy(sent_frame[page], frame[page], DISPLAY_WIDTH);
+            valid_pages |= bit;
             dirty_pages &= (uint8_t)~bit;
             break;
         }

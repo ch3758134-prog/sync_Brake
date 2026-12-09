@@ -1,6 +1,6 @@
 /**
  * @file lcd_ui.c
- * @brief 128×64 产品页面布局及隔离台架模拟参数交互。
+ * @brief 128×64 页面布局、导航及用户参数请求；不写入业务模型。
  */
 
 #include "lcd_ui.h"
@@ -19,7 +19,7 @@ static const char *const weights[WEIGHT_COUNT] =
 
 static const char *const menu_items[MENU_COUNT] =
 {
-    "重量制动档", "制动力等级", "工作状态", "恢复默认", "返回首页"
+    "重量制动档", "制动力等级", "工作状态", "等级默认", "返回首页"
 };
 
 static LcdUi_Page current_page = LCD_UI_HOME;
@@ -50,7 +50,7 @@ static void Home(const LcdUi_Model *model)
 {
     Header("制动档");
     Display_Text(66U, 5U, weights[model->weight_index], 1U, true);
-    Display_Text(6U, 22U, "制动力", 1U, true);
+    Display_Text(6U, 22U, "制动等级", 1U, true);
     /* 两位等级 10 也保留独立区域，不覆盖单位和条形图。 */
     DrawLevel(model->level, (model->level == 10U) ? 62U : 71U, 18U, 3U);
     Display_Text(103U, 29U, "/10", 1U, true);
@@ -86,7 +86,6 @@ static void Menu(void)
 static void Fault(void)
 {
     Header("故障");
-    Display_Text(6U, 22U, "输出回路异常", 1U, true);
     Display_Text(6U, 42U, "请停车后检查", 1U, true);
 }
 
@@ -136,8 +135,8 @@ bool LcdUi_Render(const LcdUi_Model *model)
     }
     else
     {
-        Header("恢复默认");
-        Display_Text(6U, 22U, "制动力 5", 1U, true);
+        Header("等级默认");
+        Display_Text(6U, 22U, "等级 5", 1U, true);
         Display_Rect(confirm_default ? 65U : 6U, 42U, 57U, 17U, true, true);
         Display_Text(14U, 44U, "取消", 1U, confirm_default);
         Display_Text(81U, 44U, "确认", 1U, !confirm_default);
@@ -146,7 +145,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
     return true;
 }
 
-void LcdUi_Open(LcdUi_Page page, const LcdUi_Model *model)
+static void OpenPage(LcdUi_Page page, const LcdUi_Model *model)
 {
     if (!ValidModel(model) || ((unsigned)page > LCD_UI_DEFAULT) ||
         (model->status == LCD_UI_FAULT) ||
@@ -171,8 +170,23 @@ void LcdUi_Open(LcdUi_Page page, const LcdUi_Model *model)
     }
 }
 
-bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model)
+void LcdUi_Reset(void)
 {
+    current_page = LCD_UI_HOME;
+    focus = 0U;
+    draft = 0U;
+    confirm_default = false;
+}
+
+bool LcdUi_OnAction(LcdUi_Action action, const LcdUi_Model *model, LcdUi_Request *request)
+{
+    if (request == NULL)
+    {
+        return false;
+    }
+
+    *request = (LcdUi_Request){.type = LCD_UI_REQUEST_NONE, .value = 0U};
+
     if (!ValidModel(model) || ((unsigned)action > LCD_UI_BACK) || (model->status == LCD_UI_FAULT))
     {
         return false;
@@ -188,7 +202,7 @@ bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model)
     {
         if (action == LCD_UI_CONFIRM)
         {
-            LcdUi_Open(LCD_UI_WEIGHT, model);
+            OpenPage(LCD_UI_WEIGHT, model);
             return true;
         }
 
@@ -205,7 +219,7 @@ bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model)
     {
         if (current_page == LCD_UI_HOME)
         {
-            LcdUi_Open(LCD_UI_MENU, model);
+            OpenPage(LCD_UI_MENU, model);
         }
         else if (current_page == LCD_UI_MENU)
         {
@@ -214,19 +228,19 @@ bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model)
                 LCD_UI_WEIGHT, LCD_UI_LEVEL, LCD_UI_DIAGNOSTIC, LCD_UI_DEFAULT, LCD_UI_HOME
             };
 
-            LcdUi_Open(pages[focus], model);
+            OpenPage(pages[focus], model);
         }
         else if (current_page == LCD_UI_WEIGHT)
         {
-            model->weight_index = draft;
-            model->status = LCD_UI_READY;
+            request->type = LCD_UI_REQUEST_WEIGHT;
+            request->value = draft;
             current_page = LCD_UI_HOME;
         }
         else if (current_page == LCD_UI_DEFAULT)
         {
             if (confirm_default)
             {
-                model->level = 5U;
+                request->type = LCD_UI_REQUEST_DEFAULT_LEVEL;
             }
 
             current_page = LCD_UI_HOME;
@@ -245,11 +259,13 @@ bool LcdUi_OnAction(LcdUi_Action action, LcdUi_Model *model)
     {
         if (increase && (model->level < 10U))
         {
-            ++model->level;
+            request->type = LCD_UI_REQUEST_LEVEL;
+            request->value = (uint8_t)(model->level + 1U);
         }
         else if (!increase && (model->level > 1U))
         {
-            --model->level;
+            request->type = LCD_UI_REQUEST_LEVEL;
+            request->value = (uint8_t)(model->level - 1U);
         }
     }
     else if (current_page == LCD_UI_MENU)
