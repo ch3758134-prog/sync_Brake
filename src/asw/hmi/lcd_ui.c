@@ -35,9 +35,9 @@ static bool ValidModel(const LcdUi_Model *model)
 
 static void Header(const char *title)
 {
-    Display_Text(2U, 1U, title, 1U, true);
-    Display_Text(102U, 3U, "DEMO", 1U, true);
-    Display_Line(0U, 14U, 127U, 14U, true);
+    /* 页面保留边缘留白；完整物理像素映射另由串口测试图验证。 */
+    Display_Text(6U, 3U, title, 1U, true);
+    Display_Line(6U, 16U, 121U, 16U, true);
 }
 
 static void DrawLevel(uint8_t level, uint8_t x, uint8_t y, uint8_t scale)
@@ -49,18 +49,18 @@ static void DrawLevel(uint8_t level, uint8_t x, uint8_t y, uint8_t scale)
 static void Home(const LcdUi_Model *model)
 {
     Header("制动档");
-    Display_Text(48U, 3U, weights[model->weight_index], 1U, true);
-    Display_Text(4U, 21U, "制动力", 1U, true);
-    DrawLevel(model->level, 67U, 17U, 3U);
-    Display_Text(106U, 30U, "/10", 1U, true);
+    Display_Text(66U, 5U, weights[model->weight_index], 1U, true);
+    Display_Text(6U, 22U, "制动力", 1U, true);
+    /* 两位等级 10 也保留独立区域，不覆盖单位和条形图。 */
+    DrawLevel(model->level, (model->level == 10U) ? 62U : 71U, 18U, 3U);
+    Display_Text(103U, 29U, "/10", 1U, true);
 
     for (uint8_t index = 0U; index < 10U; ++index)
     {
-        Display_Rect((uint8_t)(4U + index * 12U), 42U, 10U, 7U, index < model->level, true);
+        Display_Rect((uint8_t)(6U + index * 12U), 41U, 8U, 6U, index < model->level, true);
     }
 
-    Display_Text(4U, 51U, (model->status == LCD_UI_BRAKING) ? "制动中" : "工作正常", 1U, true);
-    Display_Text(104U, 55U, "MENU", 1U, true);
+    Display_Text(6U, 49U, (model->status == LCD_UI_BRAKING) ? "制动中" : "工作正常", 1U, true);
 }
 
 static void Menu(void)
@@ -72,23 +72,22 @@ static void Menu(void)
     for (uint8_t row = 0U; row < 3U; ++row)
     {
         const uint8_t item = (uint8_t)(first + row);
-        const uint8_t y = (uint8_t)(17U + row * 15U);
+        const uint8_t y = (uint8_t)(18U + row * 15U);
 
         if (item == focus)
         {
-            Display_Rect(0U, y, 128U, 14U, true, true);
+            Display_Rect(6U, y, 116U, 13U, true, true);
         }
 
-        Display_Text(4U, (uint8_t)(y + 1U), menu_items[item], 1U, item != focus);
+        Display_Text(8U, (uint8_t)(y + 1U), menu_items[item], 1U, item != focus);
     }
 }
 
 static void Fault(void)
 {
     Header("故障");
-    Display_Text(4U, 18U, "输出回路异常", 1U, true);
-    Display_Text(4U, 34U, "请停车后检查", 1U, true);
-    Display_Text(4U, 52U, "DEMO E01", 1U, true);
+    Display_Text(6U, 22U, "输出回路异常", 1U, true);
+    Display_Text(6U, 42U, "请停车后检查", 1U, true);
 }
 
 bool LcdUi_Render(const LcdUi_Model *model)
@@ -107,8 +106,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
     {
         Header("未配置");
-        Display_Text(4U, 20U, "选择重量档", 1U, true);
-        Display_Text(4U, 40U, "W / OK", 1U, true);
+        Display_Text(6U, 28U, "选择重量档", 1U, true);
     }
     else if ((model->status == LCD_UI_BRAKING) || (current_page == LCD_UI_HOME))
     {
@@ -121,30 +119,26 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if (current_page == LCD_UI_WEIGHT)
     {
         Header("重量制动档");
-        Display_Text(12U, 21U, weights[draft], 2U, true);
-        Display_Text(4U, 50U, "- +", 1U, true);
+        Display_Text(17U, 24U, weights[draft], 2U, true);
         Display_Text(32U, 48U, "确认", 1U, true);
         Display_Text(80U, 48U, "返回", 1U, true);
     }
     else if (current_page == LCD_UI_LEVEL)
     {
         Header("制动力等级");
-        DrawLevel(model->level, 43U, 21U, 4U);
-        Display_Text(88U, 38U, "/10", 1U, true);
-        Display_Text(4U, 54U, "- +   OK", 1U, true);
+        DrawLevel(model->level, (model->level == 10U) ? 38U : 50U, 22U, 4U);
+        Display_Text(94U, 38U, "/10", 1U, true);
     }
     else if (current_page == LCD_UI_DIAGNOSTIC)
     {
         Header("工作状态");
-        Display_Text(4U, 20U, "工作正常", 1U, true);
-        Display_Text(4U, 36U, "DEMO", 1U, true);
-        Display_Text(4U, 53U, "OK / BACK", 1U, true);
+        Display_Text(6U, 28U, "工作正常", 1U, true);
     }
     else
     {
         Header("恢复默认");
-        Display_Text(4U, 20U, "制动力 5", 1U, true);
-        Display_Rect(confirm_default ? 65U : 2U, 42U, 60U, 17U, true, true);
+        Display_Text(6U, 22U, "制动力 5", 1U, true);
+        Display_Rect(confirm_default ? 65U : 6U, 42U, 57U, 17U, true, true);
         Display_Text(14U, 44U, "取消", 1U, confirm_default);
         Display_Text(81U, 44U, "确认", 1U, !confirm_default);
     }
