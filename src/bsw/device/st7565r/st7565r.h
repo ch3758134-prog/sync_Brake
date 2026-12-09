@@ -26,6 +26,9 @@ typedef struct
     uint8_t start_line;  /* RAM 起始行 0～63，独立于 SEG/COM 和列偏移。 */
     bool segment_reverse;
     bool common_reverse;
+    /* 两个回调均为空时使用 GPIO SPI；否则由板级提供同步传输。 */
+    bool (*transport_init)(void);
+    bool (*transport_write)(const uint8_t *data, uint16_t length);
 } St7565r_Config;
 
 /** @brief GPIO/Timebase 就绪后主循环初始化，清除 RAM 后开启显示；仅确认发送成功。 */
