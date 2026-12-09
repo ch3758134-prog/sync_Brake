@@ -73,3 +73,7 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 ### LCD 显示地址与资料归档
 
 实板照片确认约32行垂直循环错位；已新增起始行候选32及串口 l/L/z，待实板复核。背光混色 j/i/p/s 已提供受板级通道数限制的命令，默认单色，暂不假设多路电流能力。详见 [LCD EVB 验证](docs/lcd-evb-validation.md) 和 [原始技术资料管理索引](docs/references/README.md)。
+
+### LCD 参数收敛 / SPI2
+
+负责人已确认白色背光可用，EV=30 显示可接受。GCC 默认硬件 SPI2（J18-12 SCK、J18-13 SOUT），接线仅移动两根线；软件 SPI 可通过 CMake 选项回退。Keil 工程配置保持不变，使用原 GPIO SPI。详见 [LCD EVB 验证](docs/lcd-evb-validation.md) 最新章节。硬件 SPI 尚待实板确认。
