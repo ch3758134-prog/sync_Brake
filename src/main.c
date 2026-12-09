@@ -336,23 +336,29 @@ int main(void)
         Stop();
     }
 
-    /* 先点亮背光，再初始化 LCD；初始只请求绿色，不自动点亮三色。 */
+    /* 先点亮经实测确认的白色背光，再初始化 LCD。 */
     backlight_ready = Backlight_Init(&Board_BacklightConfig);
 
     if (Board_BacklightConfig.enabled)
     {
-        if (!backlight_ready || !Backlight_Set(BACKLIGHT_GREEN))
+        if (!backlight_ready || !Backlight_Set(BOARD_LCD_DEFAULT_BACKLIGHT))
         {
             Log("[错误] 背光初始化或控制输出失败\r\n");
             Stop();
         }
 
-        Log("[背光] 已输出绿色背光控制信号（未确认实物点亮）\r\n");
+        Log("[背光] 已输出白色背光控制信号（未确认实物点亮）\r\n");
     }
     else
     {
         Log("[背光] 未启用，请勿连接控制线\r\n");
     }
+
+#if BOARD_LCD_HARDWARE_SPI
+    Log("[LCD 总线] SPI2 硬件 SPI，1 MHz，MODE0，J18-12 SCK / J18-13 SOUT\r\n");
+#else
+    Log("[LCD 总线] GPIO SPI，J17-11 SCL / J17-12 SDA\r\n");
+#endif
 
     if (!St7565r_Init(&Board_LcdConfig))
     {
