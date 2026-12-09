@@ -185,7 +185,8 @@ bool LcdUi_OnAction(LcdUi_Action action, const LcdUi_Model *model, LcdUi_Request
         return false;
     }
 
-    *request = (LcdUi_Request){.type = LCD_UI_REQUEST_NONE, .value = 0U};
+    request->type = LCD_UI_REQUEST_NONE;
+    request->value = 0U;
 
     if (!ValidModel(model) || ((unsigned)action > LCD_UI_BACK) || (model->status == LCD_UI_FAULT))
     {
