@@ -337,7 +337,7 @@
               <MiscControls>-std=c11</MiscControls>
               <Define>CPU_YTM32B1LE0,YTM32B1LE0,DISABLE_WDOG=1</Define>
               <Undefine/>
-              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../src/bsw/driver/clock;../../src/bsw/driver/gpio;../../src/bsw/driver/interrupt;../../src/bsw/driver/reset;../../src/bsw/driver/timer;../../src/bsw/driver/uart;../../src/bsw/driver/i2c;../../src/bsw/driver/watchdog;../../src/bsw/driver/adc;../../src/bsw/driver/pwm;../../src/bsw/driver/flash;../../src/bsw/driver/can;../../src/bsw/device/bma510;../../src/bsw/device/wlt8016;../../src/bsw/service/timebase;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
+              <IncludePath>../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/common;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/devices/YTM32B1LE0/startup;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/Core/Include;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/inc/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/rtos/osif;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/CMSIS/DSP/Include;../../src/bsw/board;../../src/bsw/driver/clock;../../src/bsw/driver/gpio;../../src/bsw/driver/interrupt;../../src/bsw/driver/reset;../../src/bsw/driver/timer;../../src/bsw/driver/uart;../../src/bsw/driver/i2c;../../src/bsw/driver/watchdog;../../src/bsw/driver/adc;../../src/bsw/driver/pwm;../../src/bsw/driver/flash;../../src/bsw/driver/can;../../src/bsw/device/bma510;../../src/bsw/device/wlt8016;../../src/bsw/service/timebase;../../src/bsw/device/st7565r;../../src/bsw/device/backlight;../../src/bsw/service/display;../../src/asw/hmi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/acmp;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/adc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/clock/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/crc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/dma;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ee_emulation;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/emu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/etmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/fee;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flash;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/flexcan;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/i2c;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/lptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/pins;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/power/YTM32B1Lx;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/ptmr;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rcu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/rtc;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/spi;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/tmu;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/uart;../../vendor/ytmicro/sdk-1.5.0/YTM32Bx_SDK/platform/drivers/src/wdg</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -3309,6 +3309,26 @@
               <FileType>5</FileType>
               <FilePath>..\..\src\bsw\device\wlt8016\wlt8016.h</FilePath>
             </File>
+            <File>
+              <FileName>st7565r.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\device\st7565r\st7565r.c</FilePath>
+            </File>
+            <File>
+              <FileName>st7565r.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\device\st7565r\st7565r.h</FilePath>
+            </File>
+            <File>
+              <FileName>backlight.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\device\backlight\backlight.c</FilePath>
+            </File>
+            <File>
+              <FileName>backlight.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\device\backlight\backlight.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -3328,6 +3348,41 @@
               <FileName>timebase.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\..\src\bsw\service\timebase\timebase.h</FilePath>
+            </File>
+            <File>
+              <FileName>display.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\service\display\display.c</FilePath>
+            </File>
+            <File>
+              <FileName>display.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\service\display\display.h</FilePath>
+            </File>
+            <File>
+              <FileName>font.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\bsw\service\display\font.c</FilePath>
+            </File>
+            <File>
+              <FileName>font.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\bsw\service\display\font.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>HMI</GroupName>
+          <Files>
+            <File>
+              <FileName>lcd_ui.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\src\asw\hmi\lcd_ui.c</FilePath>
+            </File>
+            <File>
+              <FileName>lcd_ui.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\src\asw\hmi\lcd_ui.h</FilePath>
             </File>
           </Files>
         </Group>

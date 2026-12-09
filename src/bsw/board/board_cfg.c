@@ -56,6 +56,71 @@ const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] =
         .direction = GPIO_INPUT,
         .pull = GPIO_PULL_UP,
         .initial_high = false
+    },
+    /* EVB J17：CS 先置高，RESET 保持低，SCL/SDA/A0 空闲低。 */
+    [BOARD_LCD_CS] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 5U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = true
+    },
+    [BOARD_LCD_RESET] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 10U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = false
+    },
+    [BOARD_LCD_A0] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 4U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = false
+    },
+    [BOARD_LCD_SCL] =
+    {
+        .port = GPIO_PORT_B,
+        .pin = 7U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = false
+    },
+    [BOARD_LCD_SDA] =
+    {
+        .port = GPIO_PORT_B,
+        .pin = 6U,
+        .direction = GPIO_OUTPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = false
+    },
+    [BOARD_LCD_RED] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 3U,
+        .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = !BOARD_LCD_RED_ACTIVE_HIGH
+    },
+    [BOARD_LCD_GREEN] =
+    {
+        .port = GPIO_PORT_D,
+        .pin = 16U,
+        .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = !BOARD_LCD_GREEN_ACTIVE_HIGH
+    },
+    [BOARD_LCD_BLUE] =
+    {
+        .port = GPIO_PORT_D,
+        .pin = 15U,
+        .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
+        .pull = GPIO_PULL_NONE,
+        .initial_high = !BOARD_LCD_BLUE_ACTIVE_HIGH
     }
 };
 
@@ -79,4 +144,29 @@ const I2c_Config Board_I2cConfig =
     .sda = {GPIO_PORT_D, 0U, 5U},
     .baud_rate_hz = 100000U,
     .irq_priority = 2U
+};
+
+/* HD26675T：首次采用候选方向、列偏移和较低的内部驱动电压。 */
+const St7565r_Config Board_LcdConfig =
+{
+    .cs = BOARD_LCD_CS,
+    .reset = BOARD_LCD_RESET,
+    .a0 = BOARD_LCD_A0,
+    .scl = BOARD_LCD_SCL,
+    .sda = BOARD_LCD_SDA,
+    .contrast = 24U,
+    .column_offset = 0U,
+    .segment_reverse = true,
+    .common_reverse = false
+};
+
+const Backlight_Config Board_BacklightConfig =
+{
+    .red = BOARD_LCD_RED,
+    .green = BOARD_LCD_GREEN,
+    .blue = BOARD_LCD_BLUE,
+    .red_active_high = BOARD_LCD_RED_ACTIVE_HIGH != 0U,
+    .green_active_high = BOARD_LCD_GREEN_ACTIVE_HIGH != 0U,
+    .blue_active_high = BOARD_LCD_BLUE_ACTIVE_HIGH != 0U,
+    .hardware_confirmed = BOARD_LCD_BACKLIGHT_ENABLED != 0U
 };

@@ -61,3 +61,7 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 ## 开发规范
 
 自研 C/H 遵循 [C 语言编码规范](docs/c-coding-standard.md)、[嵌入式模块设计规范](docs/embedded-module-design.md) 与 [固件本地 Skill](skills/firmware-c-development/SKILL.md)。提交前运行 `python tools/check_c_style.py` 并逐文件审查。原版 SDK 不进行格式化。
+
+### LCD 当前评估板入口
+
+当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键；RGB 硬件未确认，默认禁用。具体接线、串口指令、硬件边界见 [LCD EVB 验证](docs/lcd-evb-validation.md)。前面 Timebase/OSIF 现象为历史验证入口，不再适用当前 main。完整 Keil 构建和实物验收待执行。

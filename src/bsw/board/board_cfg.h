@@ -9,6 +9,8 @@
 #include "gpio.h"
 #include "i2c.h"
 #include "uart.h"
+#include "st7565r.h"
+#include "backlight.h"
 
 /* GPIO 配置表的逻辑通道，供 Board 和 LED 模块使用。 */
 typedef enum
@@ -18,6 +20,14 @@ typedef enum
     BOARD_LED_RED,
     BOARD_KEY1,
     BOARD_KEY2,
+    BOARD_LCD_CS,
+    BOARD_LCD_RESET,
+    BOARD_LCD_A0,
+    BOARD_LCD_SCL,
+    BOARD_LCD_SDA,
+    BOARD_LCD_RED,
+    BOARD_LCD_GREEN,
+    BOARD_LCD_BLUE,
     BOARD_GPIO_COUNT
 } Board_Gpio;
 
@@ -25,6 +35,14 @@ extern const Clock_Config Board_ClockConfig;
 extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
 extern const Uart_Config Board_UartConfig;
 extern const I2c_Config Board_I2cConfig;
+extern const St7565r_Config Board_LcdConfig;
+extern const Backlight_Config Board_BacklightConfig;
+
+/* 转接板极性、电流、默认电平尚未确认。确认并核实三路电路后才能改为 1。 */
+#define BOARD_LCD_BACKLIGHT_ENABLED (0U)
+#define BOARD_LCD_RED_ACTIVE_HIGH   (1U)
+#define BOARD_LCD_GREEN_ACTIVE_HIGH (1U)
+#define BOARD_LCD_BLUE_ACTIVE_HIGH  (1U)
 
 /* 通道资源和中断优先级由本板统一分配。 */
 #define BOARD_TIMEBASE_CHANNEL  (0U)
