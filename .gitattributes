@@ -1,8 +1,15 @@
-# Self-developed firmware and C tests: checkout with LF on every OS.
-/src/**/*.c text eol=lf
-/src/**/*.h text eol=lf
-/tests/**/*.c text eol=lf
-/tests/**/*.h text eol=lf
+# Self-developed C/H: one canonical UTF-8/LF representation, no extra transforms.
+/src/**/*.c text eol=lf -filter -ident -working-tree-encoding
+/src/**/*.h text eol=lf -filter -ident -working-tree-encoding
+/tests/**/*.c text eol=lf -filter -ident -working-tree-encoding
+/tests/**/*.h text eol=lf -filter -ident -working-tree-encoding
+
+# Repository-owned Git/editor/check configuration.
+/.gitattributes text eol=lf
+/.editorconfig text eol=lf
+/.vscode/settings.json text eol=lf
+/.github/workflows/firmware-gcc.yml text eol=lf
+/tools/*.py text eol=lf
 
 # Preserve the original vendor SDK bytes.
 /vendor/ytmicro/sdk-1.5.0/** -text

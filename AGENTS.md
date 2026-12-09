@@ -11,3 +11,5 @@
 - Keil 工程配置保护：日常驱动开发、故障定位、验证程序修改只改必要源码；未经负责人明确同意，不修改 `target/keil/BrakeSync.uvprojx`、调试器选择、Debug/Utilities、Flash Algorithm、烧录工具、接口速度或其他本机调试/烧录设置。若新增/删除源码确需调整工程，先说明必要性并获得授权，最小化修改文件引用及必要 IncludePath，保留其余 XML 原样；提交前核对工程文件 diff。不得覆盖、清除或提交负责人本地 `.uvoptx` 等调试设置。
 
 - GCC 主构建入口：`cmake --preset gcc-debug` 与 `cmake --build --preset gcc-debug`。源码清单变更同步 `target/gcc/sources.cmake`，不得递归扫描 vendor 或引入第二份业务源码。保留 Keil 本机配置；编译、链接、镜像检查、烧录和实测分别记录。
+
+- Git 工作区规范：遵循 [跨平台 Git 检出规范](docs/git-workspace.md)。不要反复对源码执行换行重写；CI 验证 Windows 两种 autocrlf 配置和 Linux 干净检出。诊断用 `python tools/check_git_checkout.py`，不掩盖实际修改、不改全局 Git 配置。

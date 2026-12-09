@@ -4,6 +4,11 @@ on:
     branches: [firmware]
     paths:
       - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - '.gitattributes'
+      - '.editorconfig'
+      - '.vscode/settings.json'
       - 'vendor/**'
       - 'target/gcc/**'
       - 'CMakeLists.txt'
@@ -25,6 +30,7 @@ jobs:
           arm-none-eabi-gcc --version
       - name: Check C style and LCD host regression
         run: |
+          python3 tools/check_git_checkout.py
           python3 tools/check_c_style.py
           cc -std=c11 -Wall -Wextra -Werror -Isrc/asw/hmi -Isrc/bsw/service/display \
             -Isrc/bsw/device/st7565r tests/lcd/lcd_host_test.c src/asw/hmi/lcd_ui.c \
@@ -40,3 +46,26 @@ jobs:
           path: build/gcc-debug/output/
           if-no-files-found: error
           retention-days: 7
+  windows-checkout:
+    name: Windows checkout (autocrlf=${{ matrix.autocrlf }})
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        autocrlf: ['true', 'false']
+    steps:
+      # Global setting is limited to the disposable CI runner, not a developer PC.
+      - name: Set test checkout policy
+        run: git config --global core.autocrlf ${{ matrix.autocrlf }}
+      - uses: actions/checkout@v4
+      - name: Verify effective checkout policy
+        shell: pwsh
+        run: |
+          $actual = git config --get core.autocrlf
+          if ($actual -ne '${{ matrix.autocrlf }}') { throw "Unexpected core.autocrlf: $actual" }
+          git ls-files --eol -- src tests
+      - name: Check clean checkout bytes and C style
+        run: |
+          python tools/check_git_checkout.py
+          python tools/check_c_style.py

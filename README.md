@@ -2,6 +2,10 @@
 
 唯一固件分支 `firmware`。目标 YTM32B1LE05 / Cortex-M0+；参考 Keil MDK 5.43、Arm Compiler 6.24、DFP 1.4.0。
 
+## Git 工作区
+
+自研 C/H 使用 UTF-8 无 BOM、LF。仓库统一 Git 属性和编辑器设置，并对 Windows（autocrlf=true/false）及 Linux 检出进行 CI 验证。正常开发直接增量拉取；异常诊断与新工作区方法见 [跨平台 Git 检出规范](docs/git-workspace.md)。
+
 ## 主构建方式：VS Code + Arm GNU
 
 新增 GCC/CMake/Ninja 构建入口，共用源码与 SDK，不依赖 Keil 链接器授权。根目录执行 `cmake --preset gcc-debug`、`cmake --build --preset gcc-debug`，或 VS Code Ctrl+Shift+B。输出 `build/gcc-debug/output/BrakeSync_Base.elf/.hex/.bin/.map`，须通过实际构建及镜像检查。详见 [VS Code GCC 构建手册](docs/gcc-vscode-build.md)。已新增 VS Code `BrakeSync: Build and Flash GCC Debug` 任务，按构建手册配置本地 OpenOCD 路径及可选 Ctrl+Alt+B。Keil 工程保持不变；在线调试单独验证。
