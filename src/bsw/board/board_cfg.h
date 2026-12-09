@@ -45,6 +45,19 @@ extern const Backlight_Config Board_BacklightConfig;
 #define BOARD_LCD_RED_ACTIVE_HIGH   (1U)
 #define BOARD_LCD_GREEN_ACTIVE_HIGH (1U)
 #define BOARD_LCD_BLUE_ACTIVE_HIGH  (1U)
+#define BOARD_LCD_DEFAULT_BACKLIGHT (BACKLIGHT_RED | BACKLIGHT_GREEN | BACKLIGHT_BLUE)
+
+/* GCC 配置默认硬件 SPI；未指定的其他构建继续使用旧 GPIO 接线。 */
+#ifndef BOARD_LCD_HARDWARE_SPI
+#define BOARD_LCD_HARDWARE_SPI (0U)
+#endif
+
+/* Rev.2.0 Pinmux Table / Rev.A J18：SPI2 SCK=PTC16、SOUT=PTC15，均 ALT4。 */
+#define BOARD_LCD_SPI_SCK_PIN  (16U)
+#define BOARD_LCD_SPI_SOUT_PIN (15U)
+#define BOARD_LCD_SPI_MUX      (4U)
+#define BOARD_LCD_SPI_CLOCK_HZ (12000000U)
+#define BOARD_LCD_SPI_BAUD_HZ  (1000000U)
 
 /* 通道资源和中断优先级由本板统一分配。 */
 #define BOARD_TIMEBASE_CHANNEL  (0U)
