@@ -17,7 +17,7 @@
 #define SPI2_POLL_LIMIT (100000U)
 #define SPI2_MAX_BYTES  (132U)
 
-/* SPI2 由 LCD 独占；只在主循环调用，失败后不继续发送。 */
+/* SPI2 由单一调用者独占；只在主循环调用，失败后不继续发送。 */
 static bool ready;
 
 static bool InitPin(Gpio_Port gpio_port, uint8_t pin, uint8_t mux)
@@ -32,7 +32,7 @@ static bool InitPin(Gpio_Port gpio_port, uint8_t pin, uint8_t mux)
         .pullConfig = PCTRL_INTERNAL_PULL_NOT_ENABLED,
         .rateSelect = PCTRL_SLOW_SLEW_RATE,
         .driveSelect = PCTRL_LOW_DRIVE_STRENGTH,
-        .mux = (port_mux_t)BOARD_SPI2_MUX,
+        .mux = (port_mux_t)mux,
         .intConfig = PCTRL_DMA_INT_DISABLED,
         .clearIntFlag = true,
         .gpioBase = gpio_bases[gpio_port],
@@ -40,7 +40,7 @@ static bool InitPin(Gpio_Port gpio_port, uint8_t pin, uint8_t mux)
     };
 
     return (PINS_DRV_Init(1U, &config) == STATUS_SUCCESS) &&
-           ((port->PCR[pin] & PCTRL_PCR_MUX_MASK) == PCTRL_PCR_MUX(BOARD_SPI2_MUX));
+           ((port->PCR[pin] & PCTRL_PCR_MUX_MASK) == PCTRL_PCR_MUX(mux));
 }
 
 bool Spi2_Init(const Spi2_Config *config)
@@ -64,8 +64,8 @@ bool Spi2_Init(const Spi2_Config *config)
 
     uint32_t prescale = 0U;
 
-    if (SPI_SetBaudRate(SPI2, BOARD_SPI2_BAUD_HZ, BOARD_SPI2_CLOCK_HZ, &prescale) !=
-        BOARD_SPI2_BAUD_HZ)
+    if (SPI_SetBaudRate(SPI2, config->baud_hz, config->clock_hz, &prescale) !=
+        config->baud_hz)
     {
         return false;
     }
@@ -95,7 +95,7 @@ bool Spi2_Init(const Spi2_Config *config)
     SPI_Enable(SPI2);
     SPI_SetTxCommandReg(SPI2, &command);
 
-    if (!LcdSpiPinInit(BOARD_SPI2_SCK_PIN) || !LcdSpiPinInit(BOARD_SPI2_SOUT_PIN))
+    if (!InitPin(config->port, config->sck, config->mux) || !InitPin(config->port, config->sout, config->mux))
     {
         SPI_Init(SPI2);
         return false;
