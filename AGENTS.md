@@ -9,3 +9,5 @@
 - 禁止将临时 EVB 诊断或 LED 状态作为实际制动安全许可。没有授权不得进行设备或真实制动功率操作。
 - 基础驱动开发阶段优先通过简洁 main 直接调用正式驱动，使用 LED、按键、调试器和仪器观察；未有明确需求不引入自动测试框架或诊断状态机。已废弃的验证模块及其专属测试从当前源码树清除，历史通过 Git 追溯；仍有独立价值的正式模块回归测试放在 tests，不参与固件编译。
 - Keil 工程配置保护：日常驱动开发、故障定位、验证程序修改只改必要源码；未经负责人明确同意，不修改 `target/keil/BrakeSync.uvprojx`、调试器选择、Debug/Utilities、Flash Algorithm、烧录工具、接口速度或其他本机调试/烧录设置。若新增/删除源码确需调整工程，先说明必要性并获得授权，最小化修改文件引用及必要 IncludePath，保留其余 XML 原样；提交前核对工程文件 diff。不得覆盖、清除或提交负责人本地 `.uvoptx` 等调试设置。
+
+- GCC 主构建入口：`cmake --preset gcc-debug` 与 `cmake --build --preset gcc-debug`。源码清单变更同步 `target/gcc/sources.cmake`，不得递归扫描 vendor 或引入第二份业务源码。保留 Keil 本机配置；编译、链接、镜像检查、烧录和实测分别记录。

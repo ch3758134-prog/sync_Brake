@@ -2,7 +2,11 @@
 
 唯一固件分支 `firmware`。目标 YTM32B1LE05 / Cortex-M0+；参考 Keil MDK 5.43、Arm Compiler 6.24、DFP 1.4.0。
 
-## 使用
+## 主构建方式：VS Code + Arm GNU
+
+新增 GCC/CMake/Ninja 构建入口，共用源码与 SDK，不依赖 Keil 链接器授权。根目录执行 `cmake --preset gcc-debug`、`cmake --build --preset gcc-debug`，或 VS Code Ctrl+Shift+B。输出 `build/gcc-debug/output/BrakeSync_Base.elf/.hex/.bin/.map`，须通过实际构建及镜像检查。详见 [VS Code GCC 构建手册](docs/gcc-vscode-build.md)。当前 LCD main 和 Keil 工程保持不变；下载和在线调试单独验证。
+
+## Keil 备用构建（历史及本地烧录设置）
 
 1. 拉取 `firmware` 或下载源码 ZIP，解压至工程目录。
 2. 打开 `target/keil/BrakeSync.uvprojx`（Target：YTM32B1LE05）。需要已安装的合法 Keil AC6 和器件包。

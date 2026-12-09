@@ -1,0 +1,35 @@
+name: Firmware GCC build
+on:
+  push:
+    branches: [firmware]
+    paths:
+      - 'src/**'
+      - 'vendor/**'
+      - 'target/gcc/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/firmware-gcc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gcc-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GNU Arm toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
+          arm-none-eabi-gcc --version
+      - name: Configure and build
+        run: |
+          cmake --preset gcc-debug
+          cmake --build --preset gcc-debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BrakeSync-gcc-debug
+          path: build/gcc-debug/output/
+          if-no-files-found: error
+          retention-days: 7

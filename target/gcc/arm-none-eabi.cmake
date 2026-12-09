@@ -1,0 +1,27 @@
+# Cross compiler discovered from PATH; no machine-specific settings.
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR cortex-m0plus)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+find_program(ARM_GCC NAMES arm-none-eabi-gcc REQUIRED)
+get_filename_component(ARM_BIN "${ARM_GCC}" DIRECTORY)
+foreach(tool IN ITEMS ar ranlib objcopy size nm)
+    string(TOUPPER "${tool}" upper)
+    find_program(ARM_${upper} NAMES arm-none-eabi-${tool}
+        HINTS "${ARM_BIN}" NO_DEFAULT_PATH REQUIRED)
+    set(CMAKE_${upper} "${ARM_${upper}}" CACHE FILEPATH "Arm ${tool}" FORCE)
+endforeach()
+execute_process(COMMAND "${ARM_GCC}" -dumpmachine
+    OUTPUT_VARIABLE ARM_TRIPLE OUTPUT_STRIP_TRAILING_WHITESPACE
+    RESULT_VARIABLE ARM_RESULT)
+if(NOT ARM_RESULT EQUAL 0 OR NOT ARM_TRIPLE STREQUAL "arm-none-eabi")
+    message(FATAL_ERROR "Install the bare-metal arm-none-eabi GNU toolchain")
+endif()
+set(CMAKE_C_COMPILER "${ARM_GCC}")
+set(CMAKE_ASM_COMPILER "${ARM_GCC}")
+set(CMAKE_C_FLAGS_INIT "-mcpu=cortex-m0plus -mthumb -mfloat-abi=soft")
+set(CMAKE_ASM_FLAGS_INIT "-mcpu=cortex-m0plus -mthumb -mfloat-abi=soft")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-mcpu=cortex-m0plus -mthumb -mfloat-abi=soft")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
