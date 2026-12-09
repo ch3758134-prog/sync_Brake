@@ -9,7 +9,6 @@
 #include "timebase.h"
 #include "timer.h"
 
-#define STARTUP_PATTERN_MS (1500U)
 #define TX_POLL_LIMIT      (100000U)
 
 static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
@@ -19,7 +18,6 @@ static bool common_reverse;
 static uint8_t column_offset;
 static uint8_t start_line;
 static uint8_t contrast;
-static bool splash;
 static bool pattern_mode;
 
 static void Log(const char *text)
@@ -66,24 +64,26 @@ static void TimerCallback(void)
 static void DrawPattern(void)
 {
     Display_Clear(false);
-    Display_Rect(0U, 0U, 128U, 64U, false, true);
-    Display_Text(4U, 4U, "LCD 128X64", 1U, true);
-    Display_Text(4U, 16U, "TL", 1U, true);
-    Display_Text(108U, 16U, "TR", 1U, true);
 
-    for (uint8_t row = 0U; row < 4U; ++row)
+    /* 外框验证 128×64 的实际边界；内框用于辨认四周缺失的像素。 */
+    Display_Rect(0U, 0U, 128U, 64U, false, true);
+    Display_Rect(4U, 4U, 120U, 56U, false, true);
+    Display_Text(8U, 8U, "制动档", 1U, true);
+    Display_Text(80U, 8U, "制动档", 1U, true);
+
+    for (uint8_t row = 0U; row < 2U; ++row)
     {
-        for (uint8_t col = 0U; col < 16U; ++col)
+        for (uint8_t col = 0U; col < 14U; ++col)
         {
             if (((row + col) % 2U) == 0U)
             {
-                Display_Rect((uint8_t)(col * 8U), (uint8_t)(23U + row * 8U), 8U, 8U, true, true);
+                Display_Rect((uint8_t)(8U + col * 8U), (uint8_t)(24U + row * 8U), 8U, 8U, true, true);
             }
         }
     }
 
-    Display_Text(4U, 55U, "BL", 1U, true);
-    Display_Text(108U, 55U, "BR", 1U, true);
+    Display_Text(8U, 44U, "BL", 1U, true);
+    Display_Text(108U, 44U, "BR", 1U, true);
     Display_Invalidate();
     pattern_mode = true;
 }
@@ -105,7 +105,7 @@ static void Help(void)
     Log("h 首页 / m 菜单 / w 重量档 / d 诊断\r\n");
     Log("+ 增加 / - 减小 / e 确认 / q 返回\r\n");
     Log("n 正常 / v 制动中 / f 故障 / u 未配置\r\n");
-    Log("t 棋盘格 / k 清屏 / a 全点显示\r\n");
+    Log("t 全屏边界及字形测试 / k 清屏 / a 全点显示\r\n");
     Log("c 降低对比度 / C 提高对比度 / x SEG / y COM / o 列偏移\r\n");
     Log("l 起始行减1 / L 起始行加1 / z 起始行切换半屏\r\n");
     Log("r 红色 / g 绿色 / b 蓝色 / 0 关闭背光\r\n");
@@ -225,7 +225,8 @@ static void HandleCommand(uint8_t command)
 
         if (channels > Board_BacklightConfig.max_active_channels)
         {
-            Log("[拒绝] 混色超过当前板级允许通道数，保持原背光\r\n");
+            Log("[拒绝] 混色需要多路同时输出，板级电流限制未解除，保持原背光\r\n");
+            Log("[提示] 白色需 RGB 三路；请先用 r/g/b 分别验证并测量背光电流\r\n");
             return;
         }
 
@@ -309,8 +310,7 @@ static void HandleCommand(uint8_t command)
         return;
     }
 
-    splash = false;
-    Log("[操作] 模拟界面指令已接受\r\n");
+    Log("[操作] 台架指令已接受\r\n");
 }
 
 int main(void)
@@ -370,9 +370,8 @@ int main(void)
     LogSettings();
     Help();
 
-    DrawPattern();
-    splash = true;
-    const uint32_t started_ms = Timebase_NowMs();
+    /* 默认直接显示产品页面，测试图仅在串口显式请求时出现。 */
+    RenderUi();
     bool pending = true;
     (void)Gpio_Write(BOARD_LED_GREEN, false);
 
@@ -388,12 +387,6 @@ int main(void)
         else if (rx != UART_RESULT_BUSY)
         {
             Log("[错误] 串口接收异常，请重新发送\r\n");
-        }
-
-        if (splash && Timebase_Elapsed(started_ms, STARTUP_PATTERN_MS))
-        {
-            splash = false;
-            RenderUi();
         }
 
         if (Display_HasPending())
