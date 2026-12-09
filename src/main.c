@@ -91,7 +91,7 @@ static void RenderUi(void)
 {
     if (!LcdUi_Render(&model))
     {
-        Log("ERR MODEL\r\n");
+        Log("[错误] LCD 模拟数据无效\r\n");
         return;
     }
 
@@ -100,11 +100,14 @@ static void RenderUi(void)
 
 static void Help(void)
 {
-    Log("LCD DEMO 115200 8N1; SEND ONE ASCII BYTE\r\n");
-    Log("h home m menu w weight d diagnostic + - e OK q back\r\n");
-    Log("n ready v braking f fault u unconfigured; t pattern k clear a all\r\n");
-    Log("c lower C higher contrast; x SEG y COM o offset\r\n");
-    Log("r red g green b blue 0 off (EVB backlight)\r\n");
+    Log("[操作] LCD 台架测试，115200 8N1，每次发送一个字符\r\n");
+    Log("h 首页 / m 菜单 / w 重量档 / d 诊断\r\n");
+    Log("+ 增加 / - 减小 / e 确认 / q 返回\r\n");
+    Log("n 正常 / v 制动中 / f 故障 / u 未配置\r\n");
+    Log("t 棋盘格 / k 清屏 / a 全点显示\r\n");
+    Log("c 降低对比度 / C 提高对比度 / x SEG / y COM / o 列偏移\r\n");
+    Log("r 红色 / g 绿色 / b 蓝色 / 0 关闭背光\r\n");
+    Log("? 查看帮助\r\n");
 }
 
 static void LogSettings(void)
@@ -115,6 +118,7 @@ static void LogSettings(void)
     value[10] = segment_reverse ? '1' : '0';
     value[16] = common_reverse ? '1' : '0';
     value[25] = (char)('0' + column_offset);
+    Log("[LCD 参数] ");
     Log(value);
 }
 
@@ -179,7 +183,7 @@ static void HandleCommand(uint8_t command)
     {
         if (!AdjustPanel(command))
         {
-            Log("ERR LCD COMMAND\r\n");
+            Log("[错误] LCD 控制命令发送失败\r\n");
             Stop();
         }
 
@@ -192,8 +196,20 @@ static void HandleCommand(uint8_t command)
                              (command == 'g') ? BACKLIGHT_GREEN :
                              (command == 'b') ? BACKLIGHT_BLUE : 0U;
 
-        Log((backlight_ready && Backlight_Set(mask)) ? "BACKLIGHT REQUEST SENT\r\n" :
-                                                     "BACKLIGHT DISABLED OR ERROR\r\n");
+        if (backlight_ready && Backlight_Set(mask))
+        {
+            const char *color = (command == 'r') ? "红色" :
+                                (command == 'g') ? "绿色" :
+                                (command == 'b') ? "蓝色" : "关闭";
+
+            Log("[背光] 控制信号已输出：");
+            Log(color);
+            Log("（未确认实物状态）\r\n");
+        }
+        else
+        {
+            Log("[错误] 背光未启用或控制输出失败\r\n");
+        }
         return;
     }
 
@@ -212,7 +228,7 @@ static void HandleCommand(uint8_t command)
         if (((command != 'h') && ((model.status == LCD_UI_BRAKING) || (model.status == LCD_UI_FAULT))) ||
             ((model.status == LCD_UI_UNCONFIGURED) && (command != 'h') && (command != 'w')))
         {
-            Log("REJECTED BY DEMO STATUS\r\n");
+            Log("[拒绝] 当前模拟状态不允许此操作\r\n");
             return;
         }
 
@@ -243,7 +259,7 @@ static void HandleCommand(uint8_t command)
 
         if (!LcdUi_OnAction(action, &model))
         {
-            Log("REJECTED BY DEMO STATUS\r\n");
+            Log("[拒绝] 当前模拟状态不允许此操作\r\n");
             return;
         }
 
@@ -251,12 +267,12 @@ static void HandleCommand(uint8_t command)
     }
     else
     {
-        Log("UNKNOWN; SEND ?\r\n");
+        Log("[提示] 未知指令，发送 ? 查看帮助\r\n");
         return;
     }
 
     splash = false;
-    Log("DEMO COMMAND ACCEPTED\r\n");
+    Log("[操作] 模拟界面指令已接受\r\n");
 }
 
 int main(void)
@@ -271,14 +287,14 @@ int main(void)
         Stop();
     }
 
-    Log("\r\nLCD BOOT\r\n");
+    Log("\r\n[启动] LCD 台架测试\r\n");
 
     if (!Timer_Init(BOARD_TIMER_PRIORITY) ||
         !Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback) ||
         !Timer_Start(BOARD_LED_TIMER_CHANNEL) ||
         !Timebase_Init(BOARD_TIMEBASE_CHANNEL))
     {
-        Log("ERR TIMEBASE/TIMER\r\n");
+        Log("[错误] 定时器或系统时基初始化失败\r\n");
         Stop();
     }
 
@@ -289,24 +305,24 @@ int main(void)
     {
         if (!backlight_ready || !Backlight_Set(BACKLIGHT_GREEN))
         {
-            Log("ERR BACKLIGHT INIT\r\n");
+            Log("[错误] 背光初始化或控制输出失败\r\n");
             Stop();
         }
 
-        Log("BACKLIGHT GREEN REQUEST SENT\r\n");
+        Log("[背光] 已输出绿色背光控制信号（未确认实物点亮）\r\n");
     }
     else
     {
-        Log("BACKLIGHT DISABLED; LEAVE WIRES OPEN\r\n");
+        Log("[背光] 未启用，请勿连接控制线\r\n");
     }
 
     if (!St7565r_Init(&Board_LcdConfig))
     {
-        Log("ERR LCD INIT\r\n");
+        Log("[错误] LCD 初始化命令发送失败\r\n");
         Stop();
     }
 
-    Log("LCD INIT COMMANDS SENT (WRITE ONLY)\r\n");
+    Log("[LCD] 初始化命令已发送（只写接口，无回读）\r\n");
 
     segment_reverse = Board_LcdConfig.segment_reverse;
     common_reverse = Board_LcdConfig.common_reverse;
@@ -332,7 +348,7 @@ int main(void)
         }
         else if (rx != UART_RESULT_BUSY)
         {
-            Log("UART RX ERROR; SEND AGAIN\r\n");
+            Log("[错误] 串口接收异常，请重新发送\r\n");
         }
 
         if (splash && Timebase_Elapsed(started_ms, STARTUP_PATTERN_MS))
@@ -347,14 +363,14 @@ int main(void)
 
             if (!Display_FlushNext())
             {
-                Log("ERR LCD PAGE\r\n");
+                Log("[错误] LCD 页面数据发送失败\r\n");
                 Stop();
             }
         }
         else if (pending)
         {
             pending = false;
-            Log("LCD FRAME SENT\r\n");
+            Log("[LCD] 显示缓冲数据已发送（未确认实物显示）\r\n");
         }
     }
 }
