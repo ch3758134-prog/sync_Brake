@@ -1,6 +1,6 @@
 /**
  * @file backlight.c
- * @brief RGB 背光独立通道开关；未确认硬件时不操作 GPIO。
+ * @brief RGB 背光独立通道开关；板级配置禁用时不操作 GPIO。
  */
 
 #include "backlight.h"
@@ -24,7 +24,7 @@ static bool WriteMask(uint8_t mask)
 
 bool Backlight_Init(const Backlight_Config *config)
 {
-    if (ready || (config == NULL) || !config->hardware_confirmed || !Interrupt_CanWait() ||
+    if (ready || (config == NULL) || !config->enabled || !Interrupt_CanWait() ||
         (config->red == config->green) || (config->red == config->blue) || (config->green == config->blue))
     {
         return false;

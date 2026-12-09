@@ -19,3 +19,6 @@ target/keil/Listings/
 # GCC / CMake local build products and machine-specific presets.
 /build/
 /CMakeUserPresets.json
+
+# Local programmer installation path (not shared).
+/.vscode/openocd.local.txt

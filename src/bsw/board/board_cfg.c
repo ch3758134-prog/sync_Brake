@@ -168,5 +168,5 @@ const Backlight_Config Board_BacklightConfig =
     .red_active_high = BOARD_LCD_RED_ACTIVE_HIGH != 0U,
     .green_active_high = BOARD_LCD_GREEN_ACTIVE_HIGH != 0U,
     .blue_active_high = BOARD_LCD_BLUE_ACTIVE_HIGH != 0U,
-    .hardware_confirmed = BOARD_LCD_BACKLIGHT_ENABLED != 0U
+    .enabled = BOARD_LCD_BACKLIGHT_ENABLED != 0U
 };

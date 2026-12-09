@@ -1,6 +1,6 @@
 /**
  * @file backlight.h
- * @brief RGB 背光开关设备接口，控制已确认的外部限流开关电路。
+ * @brief RGB 背光开关设备接口，控制外部限流开关电路，不直接驱动 LED。
  */
 #ifndef BSW_DEVICE_BACKLIGHT_H
 #define BSW_DEVICE_BACKLIGHT_H
@@ -20,10 +20,10 @@ typedef struct
     bool red_active_high;
     bool green_active_high;
     bool blue_active_high;
-    bool hardware_confirmed;
+    bool enabled;   /* 软件使能配置，不代表外部电路已经实测。 */
 } Backlight_Config;
 
-/** @brief 仅已确认硬件且 GPIO 默认关闭时允许绑定，初始化关闭三路。 */
+/** @brief 软件使能且 GPIO 默认关闭时初始化；调用方保证外部电路适用。 */
 bool Backlight_Init(const Backlight_Config *config);
 
 /** @brief 设置 0～7 的 RGB 位掩码；仅主循环，不直接驱动 LED 电流。 */

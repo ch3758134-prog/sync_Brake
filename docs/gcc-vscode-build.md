@@ -36,8 +36,30 @@ Release：cmake --preset gcc-release 后 cmake --build --preset gcc-release。De
 
 ## 烧录与调试
 
-本轮仅迁移构建，不自动烧录、不新增未经验证的 launch.json，不猜测 ST-LINK 对云途 OpenOCD 的支持。保留原 Keil 下载方案；后续确认现有探针及 Flash 工具能否加载外部 HEX，再配置 VS Code 下载/在线调试。不能假定 Keil F8 会下载 GCC 文件。首轮先隔离功率验证复位、UART1、蓝灯周期、LCD。
+用户已验证 OpenOCD 云途版 2026-10-24 + ST-LINK V2 SWD 连接、GCC 15.2.1 Windows 构建及旧版 LCD 固件启动。当前新增 Windows 编译烧录任务，保留 Keil 工程；暂不新增未经验证的 launch.json。
+
+在仓库根目录执行一次（路径以本机实际安装位置为准）：
+
+```powershell
+Set-Content -LiteralPath .vscode/openocd.local.txt -Value 'D:\04_Installers\YunTu\openocd-ytmicro-20261024\openocd' -Encoding ascii
+```
+
+本机路径文件已加入 .gitignore；也可设置 YTMICRO_OPENOCD_ROOT 环境变量或将云途版 openocd.exe 加入 PATH（优先级：环境变量、本地文件、PATH）。不需要更换现有 USB 驱动。隔离实际制动功率，确认 3.3V 供电及 SWD 接线，关闭 Keil 或其他占用 ST-LINK 的程序。
+
+Ctrl+Shift+B 仍为仅编译。Ctrl+Shift+P → Tasks: Run Task → BrakeSync: Build and Flash GCC Debug，自动 Configure、重新导出并校验 HEX、OpenOCD program/verify/reset/exit；任何阶段非零退出即中止，不烧录旧镜像。仅擦写 HEX 涉及的 PFlash 区域，不请求整片擦除。
+
+可在 Ctrl+Shift+P → Preferences: Open Keyboard Shortcuts (JSON) 的用户级 keybindings.json 数组中添加以下对象（VS Code 工作区不支持直接分发全局快捷键）：
+
+```json
+{
+  "key": "ctrl+alt+b",
+  "command": "workbench.action.tasks.runTask",
+  "args": "BrakeSync: Build and Flash GCC Debug"
+}
+```
+
+此后 Ctrl+Alt+B 一键编译烧录。脚本使用进程级 ExecutionPolicy Bypass，不修改系统策略。输出需包含 Image layout PASS、OpenOCD Verified OK 和复位结果。新任务的 Windows 端实际执行及新 LCD 固件实测待负责人验证。
 
 ## 验证状态
 
-容器无法解析 GitHub，且无 arm-none-eabi-gcc；本地完整 GCC 构建未执行。仓库 Actions 构建如有权限将运行；结果以对应提交日志为准。即使 GCC 构建通过，实际烧录、运行和产品验证仍待执行。
+前一基线 eef8605 已由 GitHub Actions GCC 13.2.1 及用户 Windows GCC 15.2.1 编译链接、镜像校验通过，旧版 LCD 固件 UART 启动日志已确认。新版本以对应提交 Actions 和实际 Windows 烧录日志为准。RWX LOAD segment 警告仍待单独审查；不屏蔽。实板显示及产品验证仍待执行。

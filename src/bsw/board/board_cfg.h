@@ -38,8 +38,8 @@ extern const I2c_Config Board_I2cConfig;
 extern const St7565r_Config Board_LcdConfig;
 extern const Backlight_Config Board_BacklightConfig;
 
-/* 转接板极性、电流、默认电平尚未确认。确认并核实三路电路后才能改为 1。 */
-#define BOARD_LCD_BACKLIGHT_ENABLED (0U)
+/* EVB 点屏候选：控制端暂按高有效。接线前须确认外部限流、开关、电源和极性。 */
+#define BOARD_LCD_BACKLIGHT_ENABLED (1U)
 #define BOARD_LCD_RED_ACTIVE_HIGH   (1U)
 #define BOARD_LCD_GREEN_ACTIVE_HIGH (1U)
 #define BOARD_LCD_BLUE_ACTIVE_HIGH  (1U)

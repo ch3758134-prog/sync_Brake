@@ -4,7 +4,7 @@
 
 ## 主构建方式：VS Code + Arm GNU
 
-新增 GCC/CMake/Ninja 构建入口，共用源码与 SDK，不依赖 Keil 链接器授权。根目录执行 `cmake --preset gcc-debug`、`cmake --build --preset gcc-debug`，或 VS Code Ctrl+Shift+B。输出 `build/gcc-debug/output/BrakeSync_Base.elf/.hex/.bin/.map`，须通过实际构建及镜像检查。详见 [VS Code GCC 构建手册](docs/gcc-vscode-build.md)。当前 LCD main 和 Keil 工程保持不变；下载和在线调试单独验证。
+新增 GCC/CMake/Ninja 构建入口，共用源码与 SDK，不依赖 Keil 链接器授权。根目录执行 `cmake --preset gcc-debug`、`cmake --build --preset gcc-debug`，或 VS Code Ctrl+Shift+B。输出 `build/gcc-debug/output/BrakeSync_Base.elf/.hex/.bin/.map`，须通过实际构建及镜像检查。详见 [VS Code GCC 构建手册](docs/gcc-vscode-build.md)。已新增 VS Code `BrakeSync: Build and Flash GCC Debug` 任务，按构建手册配置本地 OpenOCD 路径及可选 Ctrl+Alt+B。Keil 工程保持不变；在线调试单独验证。
 
 ## Keil 备用构建（历史及本地烧录设置）
 
@@ -68,4 +68,4 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 
 ### LCD 当前评估板入口
 
-当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键；RGB 硬件未确认，默认禁用。具体接线、串口指令、硬件边界见 [LCD EVB 验证](docs/lcd-evb-validation.md)。前面 Timebase/OSIF 现象为历史验证入口，不再适用当前 main。完整 Keil 构建和实物验收待执行。
+当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键；本轮 EVB 候选开启绿色背光后初始化 LCD（高有效为候选，接线前确认外部限流驱动和极性）。具体接线、串口指令、硬件边界见 [LCD EVB 验证](docs/lcd-evb-validation.md)。前面 Timebase/OSIF 现象为历史验证入口，不再适用当前 main。完整 Keil 构建和实物验收待执行。

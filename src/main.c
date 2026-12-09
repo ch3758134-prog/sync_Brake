@@ -43,6 +43,11 @@ static void Log(const char *text)
 
 static void Stop(void)
 {
+    if (backlight_ready)
+    {
+        (void)Backlight_Set(0U);
+    }
+
     /* EVB 观察灯，失败时尽力点亮红灯；不是制动关断逻辑。 */
     (void)Gpio_Write(BOARD_LED_RED, false);
 
@@ -99,7 +104,7 @@ static void Help(void)
     Log("h home m menu w weight d diagnostic + - e OK q back\r\n");
     Log("n ready v braking f fault u unconfigured; t pattern k clear a all\r\n");
     Log("c lower C higher contrast; x SEG y COM o offset\r\n");
-    Log("r red g green b blue 0 off (requires verified board)\r\n");
+    Log("r red g green b blue 0 off (EVB backlight)\r\n");
 }
 
 static void LogSettings(void)
@@ -277,6 +282,24 @@ int main(void)
         Stop();
     }
 
+    /* 先点亮背光，再初始化 LCD；初始只请求绿色，不自动点亮三色。 */
+    backlight_ready = Backlight_Init(&Board_BacklightConfig);
+
+    if (Board_BacklightConfig.enabled)
+    {
+        if (!backlight_ready || !Backlight_Set(BACKLIGHT_GREEN))
+        {
+            Log("ERR BACKLIGHT INIT\r\n");
+            Stop();
+        }
+
+        Log("BACKLIGHT GREEN REQUEST SENT\r\n");
+    }
+    else
+    {
+        Log("BACKLIGHT DISABLED; LEAVE WIRES OPEN\r\n");
+    }
+
     if (!St7565r_Init(&Board_LcdConfig))
     {
         Log("ERR LCD INIT\r\n");
@@ -289,8 +312,6 @@ int main(void)
     common_reverse = Board_LcdConfig.common_reverse;
     column_offset = Board_LcdConfig.column_offset;
     contrast = Board_LcdConfig.contrast;
-    backlight_ready = Backlight_Init(&Board_BacklightConfig);
-    Log(backlight_ready ? "BACKLIGHT READY\r\n" : "BACKLIGHT DISABLED; LEAVE WIRES OPEN\r\n");
     LogSettings();
     Help();
 
