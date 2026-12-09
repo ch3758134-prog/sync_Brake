@@ -4,6 +4,10 @@ set(LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/YTM32B1LE05_flash.ld")
 set(OUTPUT_DIR "${CMAKE_BINARY_DIR}/output")
 set(IMAGE "${OUTPUT_DIR}/BrakeSync_Base")
 include(sources.cmake)
+option(BRAKESYNC_LCD_HARDWARE_SPI "Use EVB LCD SPI2 on J18" ON)
+if(BRAKESYNC_LCD_HARDWARE_SPI)
+    list(APPEND FIRMWARE_SOURCES "${SDK}/platform/drivers/src/spi/spi_hw_access.c")
+endif()
 foreach(path IN LISTS FIRMWARE_SOURCES FIRMWARE_INCLUDES)
     if(NOT EXISTS "${path}")
         message(FATAL_ERROR "Missing firmware input: ${path}")
@@ -18,6 +22,9 @@ set_target_properties(BrakeSync PROPERTIES
 )
 target_include_directories(BrakeSync PRIVATE ${FIRMWARE_INCLUDES})
 target_compile_definitions(BrakeSync PRIVATE CPU_YTM32B1LE0 YTM32B1LE0 DISABLE_WDOG=1)
+if(BRAKESYNC_LCD_HARDWARE_SPI)
+    target_compile_definitions(BrakeSync PRIVATE BOARD_LCD_HARDWARE_SPI=1)
+endif()
 target_compile_options(BrakeSync PRIVATE
     "$<$<COMPILE_LANGUAGE:C>:-ffunction-sections;-fdata-sections;-fno-common;-fshort-enums;-ffreestanding;-fno-unwind-tables;-fno-asynchronous-unwind-tables;-finput-charset=UTF-8;-fexec-charset=UTF-8;-Wall;-Wextra>"
     "$<$<AND:$<COMPILE_LANGUAGE:C>,$<CONFIG:Debug>>:-Og;-g3>"
