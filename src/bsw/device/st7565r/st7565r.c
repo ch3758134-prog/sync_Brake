@@ -143,7 +143,8 @@ static bool ClearRam(void)
 bool St7565r_Init(const St7565r_Config *config)
 {
     if (ready || (config == NULL) || !Timebase_IsReady() || !Interrupt_CanWait() ||
-        (config->contrast > ST7565R_MAX_CONTRAST) || (config->column_offset > ST7565R_MAX_OFFSET))
+        (config->contrast > ST7565R_MAX_CONTRAST) || (config->column_offset > ST7565R_MAX_OFFSET) ||
+        (config->start_line > ST7565R_MAX_START_LINE))
     {
         return false;
     }
@@ -190,7 +191,11 @@ bool St7565r_Init(const St7565r_Config *config)
         return false;
     }
 
-    const uint8_t enable[] = {CMD_START_LINE, CMD_NORMAL_RAM, CMD_NORMAL_PIXEL, CMD_DISPLAY_ON};
+    /* Ver.1.7c p.41：0x40 | 行地址。保持 RAM 绘图坐标不变。 */
+    const uint8_t enable[] =
+    {
+        (uint8_t)(CMD_START_LINE | panel.start_line), CMD_NORMAL_RAM, CMD_NORMAL_PIXEL, CMD_DISPLAY_ON
+    };
     ready = Commands(enable, sizeof(enable));
 
     return ready;
@@ -243,6 +248,25 @@ bool St7565r_SetOrientation(bool segment_reverse, bool common_reverse, uint8_t c
     panel.segment_reverse = segment_reverse;
     panel.common_reverse = common_reverse;
     panel.column_offset = column_offset;
+
+    return true;
+}
+
+bool St7565r_SetStartLine(uint8_t start_line)
+{
+    if (!ready || !Interrupt_CanWait() || (start_line > ST7565R_MAX_START_LINE))
+    {
+        return false;
+    }
+
+    const uint8_t command = (uint8_t)(CMD_START_LINE | start_line);
+
+    if (!Commands(&command, 1U))
+    {
+        return false;
+    }
+
+    panel.start_line = start_line;
 
     return true;
 }

@@ -40,6 +40,8 @@ extern const Backlight_Config Board_BacklightConfig;
 
 /* EVB 点屏候选：控制端暂按高有效。接线前须确认外部限流、开关、电源和极性。 */
 #define BOARD_LCD_BACKLIGHT_ENABLED (1U)
+/* 总电流及电源能力尚未验收；硬件确认后才允许改为 2 或 3。 */
+#define BOARD_LCD_BACKLIGHT_MAX_CHANNELS (1U)
 #define BOARD_LCD_RED_ACTIVE_HIGH   (1U)
 #define BOARD_LCD_GREEN_ACTIVE_HIGH (1U)
 #define BOARD_LCD_BLUE_ACTIVE_HIGH  (1U)

@@ -11,6 +11,7 @@
 #define ST7565R_WIDTH        (128U)
 #define ST7565R_PAGE_COUNT   (8U)
 #define ST7565R_MAX_OFFSET   (4U)
+#define ST7565R_MAX_START_LINE (63U)
 #define ST7565R_MAX_CONTRAST (30U)
 
 typedef struct
@@ -22,6 +23,7 @@ typedef struct
     uint8_t sda;
     uint8_t contrast;
     uint8_t column_offset;
+    uint8_t start_line;  /* RAM 起始行 0～63，独立于 SEG/COM 和列偏移。 */
     bool segment_reverse;
     bool common_reverse;
 } St7565r_Config;
@@ -40,5 +42,8 @@ bool St7565r_SetContrast(uint8_t contrast);
 
 /** @brief 设置 SEG/COM 方向及 0～4 列偏移，调用方随后重新刷新全部页面。 */
 bool St7565r_SetOrientation(bool segment_reverse, bool common_reverse, uint8_t column_offset);
+
+/** @brief 设置显示起始行 0～63；不修改 RAM 内容，不需要重写帧缓冲。 */
+bool St7565r_SetStartLine(uint8_t start_line);
 
 #endif /* BSW_DEVICE_ST7565R_H */

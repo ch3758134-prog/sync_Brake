@@ -156,6 +156,8 @@ const St7565r_Config Board_LcdConfig =
     .sda = BOARD_LCD_SDA,
     .contrast = 24U,
     .column_offset = 0U,
+    /* 实板照片显示上下约半屏循环错位；32 为待实测修正候选。 */
+    .start_line = 32U,
     .segment_reverse = true,
     .common_reverse = false
 };
@@ -168,5 +170,6 @@ const Backlight_Config Board_BacklightConfig =
     .red_active_high = BOARD_LCD_RED_ACTIVE_HIGH != 0U,
     .green_active_high = BOARD_LCD_GREEN_ACTIVE_HIGH != 0U,
     .blue_active_high = BOARD_LCD_BLUE_ACTIVE_HIGH != 0U,
-    .enabled = BOARD_LCD_BACKLIGHT_ENABLED != 0U
+    .enabled = BOARD_LCD_BACKLIGHT_ENABLED != 0U,
+    .max_active_channels = BOARD_LCD_BACKLIGHT_MAX_CHANNELS
 };

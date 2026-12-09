@@ -17,6 +17,7 @@ static bool backlight_ready;
 static bool segment_reverse;
 static bool common_reverse;
 static uint8_t column_offset;
+static uint8_t start_line;
 static uint8_t contrast;
 static bool splash;
 static bool pattern_mode;
@@ -106,18 +107,22 @@ static void Help(void)
     Log("n 正常 / v 制动中 / f 故障 / u 未配置\r\n");
     Log("t 棋盘格 / k 清屏 / a 全点显示\r\n");
     Log("c 降低对比度 / C 提高对比度 / x SEG / y COM / o 列偏移\r\n");
+    Log("l 起始行减1 / L 起始行加1 / z 起始行切换半屏\r\n");
     Log("r 红色 / g 绿色 / b 蓝色 / 0 关闭背光\r\n");
+    Log("j 黄 / i 青 / p 紫 / s 白（需板级允许同时点亮）\r\n");
     Log("? 查看帮助\r\n");
 }
 
 static void LogSettings(void)
 {
-    char value[] = "EV=00 SEG=0 COM=0 OFFSET=0\r\n";
+    char value[] = "EV=00 SEG=0 COM=0 OFFSET=0 LINE=00\r\n";
     value[3] = (char)('0' + contrast / 10U);
     value[4] = (char)('0' + contrast % 10U);
     value[10] = segment_reverse ? '1' : '0';
     value[16] = common_reverse ? '1' : '0';
     value[25] = (char)('0' + column_offset);
+    value[32] = (char)('0' + start_line / 10U);
+    value[33] = (char)('0' + start_line % 10U);
     Log("[LCD 参数] ");
     Log(value);
 }
@@ -143,6 +148,19 @@ static bool AdjustPanel(uint8_t command)
         }
 
         contrast = next;
+    }
+    else if ((command == 'l') || (command == 'L') || (command == 'z'))
+    {
+        const uint8_t next = (command == 'z') ? (uint8_t)(start_line ^ 32U) :
+                             (command == 'L') ? (uint8_t)((start_line + 1U) % 64U) :
+                                                (uint8_t)((start_line + 63U) % 64U);
+
+        if (!St7565r_SetStartLine(next))
+        {
+            return false;
+        }
+
+        start_line = next;
     }
     else
     {
@@ -179,7 +197,8 @@ static void HandleCommand(uint8_t command)
         return;
     }
 
-    if ((command == 'c') || (command == 'C') || (command == 'x') || (command == 'y') || (command == 'o'))
+    if ((command == 'c') || (command == 'C') || (command == 'x') || (command == 'y') ||
+        (command == 'o') || (command == 'l') || (command == 'L') || (command == 'z'))
     {
         if (!AdjustPanel(command))
         {
@@ -190,17 +209,35 @@ static void HandleCommand(uint8_t command)
         return;
     }
 
-    if ((command == 'r') || (command == 'g') || (command == 'b') || (command == '0'))
+    if ((command == 'r') || (command == 'g') || (command == 'b') || (command == '0') ||
+        (command == 'j') || (command == 'i') || (command == 'p') || (command == 's'))
     {
         const uint8_t mask = (command == 'r') ? BACKLIGHT_RED :
                              (command == 'g') ? BACKLIGHT_GREEN :
-                             (command == 'b') ? BACKLIGHT_BLUE : 0U;
+                             (command == 'b') ? BACKLIGHT_BLUE :
+                             (command == 'j') ? (BACKLIGHT_RED | BACKLIGHT_GREEN) :
+                             (command == 'i') ? (BACKLIGHT_GREEN | BACKLIGHT_BLUE) :
+                             (command == 'p') ? (BACKLIGHT_RED | BACKLIGHT_BLUE) :
+                             (command == 's') ? (BACKLIGHT_RED | BACKLIGHT_GREEN | BACKLIGHT_BLUE) : 0U;
+        const uint8_t channels = (command == 's') ? 3U :
+                                 ((command == 'j') || (command == 'i') || (command == 'p')) ? 2U :
+                                 (command == '0') ? 0U : 1U;
+
+        if (channels > Board_BacklightConfig.max_active_channels)
+        {
+            Log("[拒绝] 混色超过当前板级允许通道数，保持原背光\r\n");
+            return;
+        }
 
         if (backlight_ready && Backlight_Set(mask))
         {
             const char *color = (command == 'r') ? "红色" :
                                 (command == 'g') ? "绿色" :
-                                (command == 'b') ? "蓝色" : "关闭";
+                                (command == 'b') ? "蓝色" :
+                                (command == 'j') ? "黄色候选" :
+                                (command == 'i') ? "青色候选" :
+                                (command == 'p') ? "紫色候选" :
+                                (command == 's') ? "白色候选" : "关闭";
 
             Log("[背光] 控制信号已输出：");
             Log(color);
@@ -210,6 +247,7 @@ static void HandleCommand(uint8_t command)
         {
             Log("[错误] 背光未启用或控制输出失败\r\n");
         }
+
         return;
     }
 
@@ -327,6 +365,7 @@ int main(void)
     segment_reverse = Board_LcdConfig.segment_reverse;
     common_reverse = Board_LcdConfig.common_reverse;
     column_offset = Board_LcdConfig.column_offset;
+    start_line = Board_LcdConfig.start_line;
     contrast = Board_LcdConfig.contrast;
     LogSettings();
     Help();

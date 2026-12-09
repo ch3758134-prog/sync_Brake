@@ -69,3 +69,7 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 ### LCD 当前评估板入口
 
 当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键，上电请求绿色背光并初始化 LCD。**2026-12-09 实板基本点屏通过：硬件同事确认手工转接板原 VCC3V3 / GND 标签互换，按修正标签接线后 LCD 成功显示、串口控制正常。修正标签第6位为 GND、第7位为 VCC3V3，禁止沿用旧接线表。** 具体接线和指令见 [LCD EVB 验证](docs/lcd-evb-validation.md)，历史测量与验收边界见 [LCD 实板验证记录](docs/lcd-evb-bringup-record.md)。当前仓库基线 05d9ff2（实烧 SHA 未单独确认）。此前 Timebase/OSIF 现象为历史入口；Windows GCC 构建与 OpenOCD/ST-LINK 基本链路已实测，完整显示质量及产品级验证仍待完成。
+
+### LCD 显示地址与资料归档
+
+实板照片确认约32行垂直循环错位；已新增起始行候选32及串口 l/L/z，待实板复核。背光混色 j/i/p/s 已提供受板级通道数限制的命令，默认单色，暂不假设多路电流能力。详见 [LCD EVB 验证](docs/lcd-evb-validation.md) 和 [原始技术资料管理索引](docs/references/README.md)。
