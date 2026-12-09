@@ -42,4 +42,10 @@ bool Board_ReadKey1(bool *pressed);
  */
 bool Board_ReadKey2(bool *pressed);
 
+/** @brief EVB LCD 专用 SPI2 初始化，仅硬件 SPI 构建链接。 */
+bool Board_LcdSpiInit(void);
+
+/** @brief 同步发送 1～132 字节；超时/异常后锁存故障，须复位恢复。 */
+bool Board_LcdSpiWrite(const uint8_t *data, uint16_t length);
+
 #endif /* BSW_BOARD_H */
