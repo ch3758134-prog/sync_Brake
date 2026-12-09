@@ -1,1 +1,8 @@
+# Self-developed firmware and C tests: checkout with LF on every OS.
+/src/**/*.c text eol=lf
+/src/**/*.h text eol=lf
+/tests/**/*.c text eol=lf
+/tests/**/*.h text eol=lf
+
+# Preserve the original vendor SDK bytes.
 /vendor/ytmicro/sdk-1.5.0/** -text
