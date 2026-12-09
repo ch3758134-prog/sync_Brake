@@ -36,7 +36,7 @@ Release：cmake --preset gcc-release 后 cmake --build --preset gcc-release。De
 
 ## 烧录与调试
 
-用户已验证 OpenOCD 云途版 2026-10-24 + ST-LINK V2 SWD 连接、GCC 15.2.1 Windows 构建及旧版 LCD 固件启动。当前新增 Windows 编译烧录任务，保留 Keil 工程；暂不新增未经验证的 launch.json。
+用户已验证 OpenOCD 云途版 2026-10-24 + ST-LINK V2J45S7 SWD 连接、GCC 15.2.1 Windows 构建及 LCD 固件启动；2026-12-09 实板基本点屏与串口控制已确认，见 [LCD 实板验证记录](lcd-evb-bringup-record.md)。当前新增 Windows 编译烧录任务，保留 Keil 工程；暂不新增未经验证的 launch.json。
 
 在仓库根目录执行一次（路径以本机实际安装位置为准）：
 
@@ -58,8 +58,8 @@ Ctrl+Shift+B 仍为仅编译。Ctrl+Shift+P → Tasks: Run Task → BrakeSync: B
 }
 ```
 
-此后 Ctrl+Alt+B 一键编译烧录。脚本使用进程级 ExecutionPolicy Bypass，不修改系统策略。输出需包含 Image layout PASS、OpenOCD Verified OK 和复位结果。新任务的 Windows 端实际执行及新 LCD 固件实测待负责人验证。
+此后 Ctrl+Alt+B 一键编译烧录。脚本使用进程级 ExecutionPolicy Bypass，不修改系统策略。输出需包含 Image layout PASS、OpenOCD Verified OK 和复位结果。负责人已确认更新固件烧录并运行、LCD 点屏与串口控制成功；Ctrl+Alt+B 快捷键本身的完整任务日志未单独回报，在线调试仍待验证。
 
 ## 验证状态
 
-前一基线 eef8605 已由 GitHub Actions GCC 13.2.1 及用户 Windows GCC 15.2.1 编译链接、镜像校验通过，旧版 LCD 固件 UART 启动日志已确认。新版本以对应提交 Actions 和实际 Windows 烧录日志为准。RWX LOAD segment 警告仍待单独审查；不屏蔽。实板显示及产品验证仍待执行。
+前一基线 eef8605 已由 GitHub Actions GCC 13.2.1 及用户 Windows GCC 15.2.1 编译链接、镜像校验通过，旧版 LCD 固件 UART 启动日志已确认。新版本以对应提交 Actions 和实际 Windows 烧录日志为准。RWX LOAD segment 警告仍待单独审查；不屏蔽。LCD 基本实板显示已由负责人确认；完整显示质量及产品验证仍待执行。

@@ -22,11 +22,11 @@
 
 Keil 分组：Application、Board、Startup、CMSIS、Device、Drivers（原厂）、Driver（自研）、Device Driver（外部设备）、Service。SDK 与启动/scatter 未修改。默认工程只保留正式基础模块与直接使用驱动的 main。新增 Board/Clock/Reset/GPIO/Interrupt/Timer/Timebase/OSIF，pTMR0 通道0 为统一1ms时间基准，不再使用临时 SysTick。看门狗仍暂关闭，仅限隔离功率的 EVB 验证，非产品策略。
 
-## W1 实测：Timebase 与 OSIF 延时
+## W1 实测：Timebase 与 OSIF 延时（历史入口，非当前 main）
 
-前期三路 GPIO 输出及 CH1 周期中断正常功能已获用户实板反馈；ecf16da 的原厂 UART TX 启动信息已收到。018ffd9 已建立正式 UART 驱动，用户回复 OK 后进入下一阶段，但没有独立的新封装 TX/RX 回显证据，故仍待补录。UART 正式源码、板级配置、工程引用保持原样；本轮 main 不启动 UART，串口无输出为预期。UART 验证方法保存在 018ffd9 的 README 和 main。
+前期三路 GPIO 输出及 CH1 周期中断正常功能已获用户实板反馈；ecf16da 的原厂 UART TX 启动信息已收到。018ffd9 已建立正式 UART 驱动，用户回复 OK 后进入下一阶段，但没有独立的新封装 TX/RX 回显证据，故仍待补录。UART 正式源码、板级配置、工程引用保持原样；该历史版本 main 不启动 UART，串口无输出为预期。UART 验证方法保存在 018ffd9 的 README 和 main。
 
-当前 main 直接使用 Clock、GPIO、Timer、Timebase、OSIF：CH1 每 500 ms 中断翻转蓝灯，CH0 产生 1 ms tick，主循环每约 1000 ms 翻转绿灯，每次 OSIF_TimeDelay(250) 返回后翻转红灯。
+该历史验证版本 main 直接使用 Clock、GPIO、Timer、Timebase、OSIF：CH1 每 500 ms 中断翻转蓝灯，CH0 产生 1 ms tick，主循环每约 1000 ms 翻转绿灯，每次 OSIF_TimeDelay(250) 返回后翻转红灯。
 
 | LED | 正常翻转间隔 | 完整亮灭周期 | 验证内容 |
 |---|---|---|---|
@@ -68,4 +68,4 @@ Keil 本轮只新增 4 个自研文件引用及 2 个包含路径，启用 SDK �
 
 ### LCD 当前评估板入口
 
-当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键；本轮 EVB 候选开启绿色背光后初始化 LCD（高有效为候选，接线前确认外部限流驱动和极性）。具体接线、串口指令、硬件边界见 [LCD EVB 验证](docs/lcd-evb-validation.md)。前面 Timebase/OSIF 现象为历史验证入口，不再适用当前 main。完整 Keil 构建和实物验收待执行。
+当前 main 已替换为 HD26675T / ST7565R LCD 点屏与 UART1 单字符模拟 HMI 验证；先显示棋盘格再显示模拟首页。无需实体按键，上电请求绿色背光并初始化 LCD。**2026-12-09 实板基本点屏通过：硬件同事确认手工转接板原 VCC3V3 / GND 标签互换，按修正标签接线后 LCD 成功显示、串口控制正常。修正标签第6位为 GND、第7位为 VCC3V3，禁止沿用旧接线表。** 具体接线和指令见 [LCD EVB 验证](docs/lcd-evb-validation.md)，历史测量与验收边界见 [LCD 实板验证记录](docs/lcd-evb-bringup-record.md)。当前仓库基线 05d9ff2（实烧 SHA 未单独确认）。此前 Timebase/OSIF 现象为历史入口；Windows GCC 构建与 OpenOCD/ST-LINK 基本链路已实测，完整显示质量及产品级验证仍待完成。
