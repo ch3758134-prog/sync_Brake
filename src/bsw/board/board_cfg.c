@@ -4,6 +4,7 @@
  */
 
 #include "board_cfg.h"
+#include "board.h"
 
 /* FIRC 标称 48 MHz；Core/Fast/Slow 为 24/24/12 MHz，Flash RWS=1。 */
 const Clock_Config Board_ClockConfig =
@@ -154,13 +155,18 @@ const St7565r_Config Board_LcdConfig =
     .a0 = BOARD_LCD_A0,
     .scl = BOARD_LCD_SCL,
     .sda = BOARD_LCD_SDA,
-    .contrast = 24U,
+    /* 负责人实测 EV=30 白光下可接受；最终偏压及温度验证待补。 */
+    .contrast = 30U,
     /* SEG 反向时左边缘存在疑似缺列；4 为当前面板映射候选，须全屏边框确认。 */
     .column_offset = 4U,
     /* LINE=32 实板首页已无半屏循环错位；完整边界仍须复核。 */
     .start_line = 32U,
     .segment_reverse = true,
-    .common_reverse = false
+    .common_reverse = false,
+#if BOARD_LCD_HARDWARE_SPI
+    .transport_init = Board_LcdSpiInit,
+    .transport_write = Board_LcdSpiWrite
+#endif
 };
 
 const Backlight_Config Board_BacklightConfig =
