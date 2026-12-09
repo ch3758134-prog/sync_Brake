@@ -1,6 +1,6 @@
 /**
  * @file st7565r.c
- * @brief ST7565R Ver.1.7c §31～34、41～52、64 页，GPIO 模拟只写串行。
+ * @brief ST7565R Ver.1.7c §31～34、41～52、64 页，只写串行协议，支持板级硬件 SPI 或 GPIO SPI。
  */
 
 #include "st7565r.h"
@@ -46,7 +46,7 @@ static bool WaitTicks(uint32_t ticks)
 static bool Idle(void)
 {
     const bool cs = Gpio_Write(panel.cs, true);
-    const bool scl = Gpio_Write(panel.scl, false);
+    const bool scl = (panel.transport_write != NULL) || Gpio_Write(panel.scl, false);
 
     return cs && scl;
 }
@@ -86,16 +86,29 @@ static bool End(bool sent)
     return true;
 }
 
-static bool Commands(const uint8_t *data, uint8_t length)
+/* 传输返回后最后一位必须已经发送完成，才能释放 CS 或改变 A0。 */
+static bool Transfer(const uint8_t *data, uint16_t length, bool is_data)
 {
-    bool sent = Begin(false);
+    bool sent = Begin(is_data);
 
-    for (uint8_t index = 0U; sent && (index < length); ++index)
+    if (sent && (panel.transport_write != NULL))
     {
-        sent = WriteByte(data[index]);
+        sent = panel.transport_write(data, length);
+    }
+    else
+    {
+        for (uint16_t index = 0U; sent && (index < length); ++index)
+        {
+            sent = WriteByte(data[index]);
+        }
     }
 
     return End(sent);
+}
+
+static bool Commands(const uint8_t *data, uint8_t length)
+{
+    return Transfer(data, length, false);
 }
 
 static bool WritePage(uint8_t page, const uint8_t *data)
@@ -107,23 +120,18 @@ static bool WritePage(uint8_t page, const uint8_t *data)
         return false;
     }
 
-    bool sent = Begin(true);
+    uint8_t page_data[RAM_COLUMNS] = {0};
 
     /* 每次覆盖全部 132 列，偏移改变时也不会遗留隐藏列旧像素。 */
-    for (uint8_t column = 0U; sent && (column < RAM_COLUMNS); ++column)
+    if (data != NULL)
     {
-        uint8_t value = 0U;
-
-        if ((data != NULL) && (column >= panel.column_offset) &&
-            (column < (panel.column_offset + ST7565R_WIDTH)))
+        for (uint8_t column = 0U; column < ST7565R_WIDTH; ++column)
         {
-            value = data[column - panel.column_offset];
+            page_data[panel.column_offset + column] = data[column];
         }
-
-        sent = WriteByte(value);
     }
 
-    return End(sent);
+    return Transfer(page_data, RAM_COLUMNS, true);
 }
 
 static bool ClearRam(void)
@@ -144,7 +152,8 @@ bool St7565r_Init(const St7565r_Config *config)
 {
     if (ready || (config == NULL) || !Timebase_IsReady() || !Interrupt_CanWait() ||
         (config->contrast > ST7565R_MAX_CONTRAST) || (config->column_offset > ST7565R_MAX_OFFSET) ||
-        (config->start_line > ST7565R_MAX_START_LINE))
+        (config->start_line > ST7565R_MAX_START_LINE) ||
+        ((config->transport_init == NULL) != (config->transport_write == NULL)))
     {
         return false;
     }
@@ -163,6 +172,13 @@ bool St7565r_Init(const St7565r_Config *config)
     }
 
     panel = *config;
+
+    /* 片选无效、屏幕仍处于复位期间配置硬件总线。 */
+    if (!Gpio_Write(panel.cs, true) || !Gpio_Write(panel.reset, false) ||
+        ((panel.transport_init != NULL) && !panel.transport_init()))
+    {
+        return false;
+    }
 
     /* 板级初始 RESET 为低、CS 为高；供电稳定后才释放硬件复位。 */
     if (!Idle() || !Gpio_Write(panel.reset, false) || !WaitTicks(11U) ||
