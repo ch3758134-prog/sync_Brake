@@ -37,12 +37,17 @@ int main(void)
         Stop();
     }
 
-    if (!Uart_Init(&Board_UartConfig) ||
-        !Timer_Init(BOARD_TIMER_PRIORITY) ||
+    if (!Uart_Init(&Board_UartConfig))
+    {
+        Stop();
+    }
+
+    if (!Timer_Init(BOARD_TIMER_PRIORITY) ||
         !Timer_Configure(BOARD_LED_TIMER_CHANNEL, 500000U, TimerCallback) ||
         !Timer_Start(BOARD_LED_TIMER_CHANNEL) ||
         !Timebase_Init(BOARD_TIMEBASE_CHANNEL))
     {
+        LcdValidation_Log("[SYS] TIMER/TIMEBASE ERROR\r\n");
         Stop();
     }
 
@@ -52,12 +57,14 @@ int main(void)
 
         if (!backlight_ready || !Backlight_Set(BOARD_LCD_DEFAULT_BACKLIGHT))
         {
+            LcdValidation_Log("[LCD] BACKLIGHT INIT ERROR\r\n");
             Stop();
         }
     }
 
     if (!St7565r_Init(&Board_LcdConfig) || !LcdValidation_Init())
     {
+        LcdValidation_Log("[LCD] INIT ERROR\r\n");
         Stop();
     }
 

@@ -19,7 +19,7 @@ static const char *const weights[WEIGHT_COUNT] =
 
 static const char *const menu_items[MENU_COUNT] =
 {
-    "重量制动档", "制动力等级", "工作状态", "等级默认", "返回首页"
+    "重量制动档", "制动等级", "工作状态", "等级默认", "返回首页"
 };
 
 static LcdUi_Page current_page = LCD_UI_HOME;
@@ -124,7 +124,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
     }
     else if (current_page == LCD_UI_LEVEL)
     {
-        Header("制动力等级");
+        Header("制动等级");
         DrawLevel(model->level, (model->level == 10U) ? 38U : 50U, 22U, 4U);
         Display_Text(94U, 38U, "/10", 1U, true);
     }

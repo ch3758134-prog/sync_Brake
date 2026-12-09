@@ -7,6 +7,9 @@
 
 #include <stdbool.h>
 
+/** @brief UART 初始化后输出有限等待的台架日志；不可从 ISR 调用。 */
+void LcdValidation_Log(const char *text);
+
 /** @brief LCD、背光、UART 就绪后初始化模拟页面。 */
 bool LcdValidation_Init(void);
 

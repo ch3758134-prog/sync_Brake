@@ -14,8 +14,10 @@
 static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
 static bool pattern_mode;
 static bool first_frame = true;
+static bool rx_error_reported;
+static uint8_t active_backlight = BOARD_LCD_DEFAULT_BACKLIGHT;
 
-static void Log(const char *text)
+void LcdValidation_Log(const char *text)
 {
     while (*text != '\0')
     {
@@ -72,8 +74,8 @@ static bool Render(void)
 
 static void Help(void)
 {
-    Log("+/- 增减或选项 e 确认 q 返回 h 首页\r\n");
-    Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
+    LcdValidation_Log("+/- 增减或选项 e 确认 q 返回 h 首页\r\n");
+    LcdValidation_Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
 }
 
 /* 台架候选色策略：正常/制动白，故障红，未配置黄；文字始终独立表达状态。 */
@@ -88,7 +90,17 @@ static bool UpdateBacklight(void)
                           (model.status == LCD_UI_UNCONFIGURED) ? (BACKLIGHT_RED | BACKLIGHT_GREEN) :
                           BOARD_LCD_DEFAULT_BACKLIGHT;
 
-    return Backlight_Set(color);
+    if (color != active_backlight)
+    {
+        if (!Backlight_Set(color))
+        {
+            return false;
+        }
+
+        active_backlight = color;
+    }
+
+    return true;
 }
 
 /* 只有台架拥有模拟业务值；未来由真实参数模块校验并回执。 */
@@ -164,14 +176,14 @@ static bool HandleCommand(uint8_t command)
 
             if (!LcdUi_OnAction(action, &model, &request))
             {
-                Log("[HMI] 操作不可用\r\n");
+                LcdValidation_Log("[HMI] 操作不可用\r\n");
                 return true;
             }
 
             return ApplyRequest(&request) && Render();
         }
         default:
-            Log("[UART] 未知指令，? 查看帮助\r\n");
+            LcdValidation_Log("[UART] 未知指令，? 查看帮助\r\n");
             return true;
     }
 }
@@ -180,9 +192,9 @@ bool LcdValidation_Init(void)
 {
     LcdUi_Reset();
 #if BOARD_LCD_HARDWARE_SPI
-    Log("[LCD] SPI2 1000kHz MODE0\r\n");
+    LcdValidation_Log("[LCD] SPI2 1000kHz MODE0\r\n");
 #else
-    Log("[LCD] GPIO SPI\r\n");
+    LcdValidation_Log("[LCD] GPIO SPI\r\n");
 #endif
     char value[] = "EV=00 SEG=0 COM=0 OFFSET=0 LINE=00\r\n";
     value[3] = (char)('0' + Board_LcdConfig.contrast / 10U);
@@ -192,8 +204,8 @@ bool LcdValidation_Init(void)
     value[25] = (char)('0' + Board_LcdConfig.column_offset);
     value[32] = (char)('0' + Board_LcdConfig.start_line / 10U);
     value[33] = (char)('0' + Board_LcdConfig.start_line % 10U);
-    Log("[LCD 参数] ");
-    Log(value);
+    LcdValidation_Log("[LCD 参数] ");
+    LcdValidation_Log(value);
     return Render();
 }
 
@@ -204,26 +216,33 @@ bool LcdValidation_Run(void)
 
     if ((rx == UART_RESULT_OK) && !HandleCommand(command))
     {
-        Log("[LCD] 状态更新失败\r\n");
+        LcdValidation_Log("[LCD] 状态更新失败\r\n");
         return false;
     }
 
     if ((rx != UART_RESULT_OK) && (rx != UART_RESULT_BUSY))
     {
-        Log("[UART] 接收异常\r\n");
-        return false;
+        if (!rx_error_reported)
+        {
+            LcdValidation_Log("[UART] 接收异常\r\n");
+            rx_error_reported = true;
+        }
+    }
+    else if (rx == UART_RESULT_OK)
+    {
+        rx_error_reported = false;
     }
 
     if (Display_HasPending() && !Display_FlushNext())
     {
-        Log("[LCD] TX ERROR\r\n");
+        LcdValidation_Log("[LCD] TX ERROR\r\n");
         return false;
     }
 
     if (first_frame && !Display_HasPending())
     {
         first_frame = false;
-        Log("[LCD] TX OK\r\n");
+        LcdValidation_Log("[LCD] TX OK\r\n");
     }
 
     return true;
