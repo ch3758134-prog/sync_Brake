@@ -155,8 +155,9 @@ const St7565r_Config Board_LcdConfig =
     .scl = BOARD_LCD_SCL,
     .sda = BOARD_LCD_SDA,
     .contrast = 24U,
-    .column_offset = 0U,
-    /* 实板照片显示上下约半屏循环错位；32 为待实测修正候选。 */
+    /* SEG 反向时左边缘存在疑似缺列；4 为当前面板映射候选，须全屏边框确认。 */
+    .column_offset = 4U,
+    /* LINE=32 实板首页已无半屏循环错位；完整边界仍须复核。 */
     .start_line = 32U,
     .segment_reverse = true,
     .common_reverse = false
