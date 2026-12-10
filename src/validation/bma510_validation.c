@@ -128,6 +128,17 @@ static void StopAcquisition(const char *stage, Bma510_Result result)
     ReportError(stage, result);
 }
 
+static void FormatHex32(char *out, uint32_t value)
+{
+    static const char hex[] = "0123456789ABCDEF";
+
+    for (uint8_t index = 0U; index < 8U; ++index)
+    {
+        out[7U - index] = hex[value & 0x0FU];
+        value >>= 4U;
+    }
+}
+
 /* 初始化回读使用十六进制；FF表示该项未采集。 */
 static void ReportI2cInit(void)
 {
@@ -149,6 +160,17 @@ static void ReportI2cInit(void)
     }
 
     Validation_Log(line);
+
+    if (!Board_I2cConfig.software_mode)
+    {
+        char hardware[] = "[I2C HW] sdk=0x00000000 MSTS=0x00000000 baud=0x00000000 irq=00\r\n";
+        FormatHex32(&hardware[15], info.sdk_status);
+        FormatHex32(&hardware[31], info.master_status);
+        FormatHex32(&hardware[47], info.actual_baud_hz);
+        hardware[60] = hex[info.actual_irq_priority >> 4U];
+        hardware[61] = hex[info.actual_irq_priority & 0x0FU];
+        Validation_Log(hardware);
+    }
 }
 
 void Bma510Validation_Init(void)
@@ -165,7 +187,7 @@ void Bma510Validation_Init(void)
 
     const bool bus_ready = I2c_Init(&Board_I2cConfig);
 
-    if (Board_I2cConfig.software_mode)
+    if (Board_I2cConfig.software_mode || !bus_ready)
     {
         ReportI2cInit();
     }
@@ -192,6 +214,7 @@ void Bma510Validation_Init(void)
     if (result != BMA510_RESULT_OK)
     {
         StopAcquisition("[BMA510] INIT ERROR", result);
+        ReportI2cInit();
         return;
     }
 

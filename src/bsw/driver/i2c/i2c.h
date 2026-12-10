@@ -77,8 +77,10 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
                         uint8_t *rx, uint16_t rx_size,
                         uint32_t timeout_ms);
 
-/* GPIO 模拟初始化回读：电平位0=SCL、位1=SDA；0xFF表示未测。
- * stage: 1 参数、2 时钟、3 SCL配置、4 SDA配置、5 空闲检查、6 就绪。
+/* 初始化回读：电平位0=SCL、位1=SDA；0xFF表示未测。
+ * stage: 1 参数、2 时钟、3 SCL配置、4 SDA配置、5 GPIO空闲、6 就绪、
+ * 7 SDK主机初始化、8 速率/IRQ检查。硬件模式的电平为 ALT 复用下 GPIO 读值。
+ * SDK返回值、MSTS、速率未测为 UINT32_MAX，IRQ未测为0xFF。
  */
 typedef struct
 {
@@ -92,9 +94,13 @@ typedef struct
     uint8_t input_enabled;
     uint8_t output_enabled;
     uint8_t output_latch;
+    uint8_t actual_irq_priority;
+    uint32_t sdk_status;
+    uint32_t master_status;
+    uint32_t actual_baud_hz;
 } I2c_InitDiagnostic;
 
-/** @brief 最近一次 GPIO 模拟初始化回读，不访问总线。 */
+/** @brief 最近一次主机初始化回读，不访问总线。 */
 I2c_InitDiagnostic I2c_LastInitDiagnostic(void);
 
 /** @brief 查询最近一次已接纳事务阶段；不访问硬件，释放实例后仍可查询。 */

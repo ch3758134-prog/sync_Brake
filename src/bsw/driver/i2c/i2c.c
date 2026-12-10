@@ -278,7 +278,8 @@ bool I2c_Init(const I2c_Config *config)
     init_diagnostic = (I2c_InitDiagnostic)
     {
         1U, 0xFFU, 0xFFU, 0xFFU, 0xFFU,
-        0xFFU, 0xFFU, 0xFFU, 0xFFU, 0xFFU
+        0xFFU, 0xFFU, 0xFFU, 0xFFU, 0xFFU,
+        0xFFU, UINT32_MAX, UINT32_MAX, UINT32_MAX
     };
 
     if ((config == NULL) || (config->instance >= I2C_INSTANCE_COUNT) ||
@@ -308,8 +309,24 @@ bool I2c_Init(const I2c_Config *config)
         return SoftInit(config, frequencies.core_hz);
     }
 
-    if (!Clock_EnablePeripheral(clock) || !InitPin(&config->scl, false) || !InitPin(&config->sda, false))
+    if (!Clock_EnablePeripheral(clock))
     {
+        return false;
+    }
+
+    init_diagnostic.stage = 3U;
+
+    if (!InitPin(&config->scl, false))
+    {
+        CapturePins(config);
+        return false;
+    }
+
+    init_diagnostic.stage = 4U;
+
+    if (!InitPin(&config->sda, false))
+    {
+        CapturePins(config);
         return false;
     }
 
@@ -324,17 +341,25 @@ bool I2c_Init(const I2c_Config *config)
     INT_SYS_DisableIRQ(i2c_irqs[instance]);
     INT_SYS_ClearPending(i2c_irqs[instance]);
     INT_SYS_SetPriority(i2c_irqs[instance], config->irq_priority);
+    init_diagnostic.stage = 7U;
     const status_t status = I2C_DRV_MasterInit(instance, &sdk_config, &states[instance]);
     INT_SYS_DisableIRQ(i2c_irqs[instance]);
     INT_SYS_ClearPending(i2c_irqs[instance]);
     Interrupt_Unlock(irq_state);
 
+    init_diagnostic.sdk_status = (uint32_t)status;
+
     if (status != STATUS_SUCCESS)
     {
+        /* 在 SDK Deinit 复位模块之前保存现场，不切换复用、不驱动总线。 */
+        init_diagnostic.master_status = i2c_bases[instance]->MSTS;
+        CapturePins(config);
+        init_diagnostic.initial_levels = SoftLevels(config);
         Release(instance);
         return false;
     }
 
+    init_diagnostic.stage = 8U;
     i2c_baud_rate_params_t actual = {0};
     I2C_DRV_MasterGetBaudRate(instance, &actual);
 
@@ -345,10 +370,16 @@ bool I2c_Init(const I2c_Config *config)
         (actual.baudRate > (config->baud_rate_hz * 11U / 10U)) ||
         (INT_SYS_GetPriority(i2c_irqs[instance]) != config->irq_priority))
     {
+        init_diagnostic.master_status = i2c_bases[instance]->MSTS;
+        init_diagnostic.actual_baud_hz = actual.baudRate;
+        init_diagnostic.actual_irq_priority = (uint8_t)INT_SYS_GetPriority(i2c_irqs[instance]);
+        CapturePins(config);
+        init_diagnostic.initial_levels = SoftLevels(config);
         Release(instance);
         return false;
     }
 
+    init_diagnostic.stage = 6U;
     ready[instance] = true;
     INT_SYS_EnableIRQ(i2c_irqs[instance]);
 
