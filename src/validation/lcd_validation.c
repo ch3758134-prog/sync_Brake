@@ -182,7 +182,7 @@ bool LcdValidation_Init(void)
     LcdValidation_Log(value);
     char analog[] = "[LCD] BIAS=1/9 RR=0\r\n";
     analog[13] = Board_LcdConfig.bias_1_7 ? '7' : '9';
-    analog[17] = (char)('0' + Board_LcdConfig.resistor_ratio_code);
+    analog[18] = (char)('0' + Board_LcdConfig.resistor_ratio_code);
     LcdValidation_Log(analog);
     return Render();
 }
