@@ -77,6 +77,26 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
                         uint8_t *rx, uint16_t rx_size,
                         uint32_t timeout_ms);
 
+/* GPIO 模拟初始化回读：电平位0=SCL、位1=SDA；0xFF表示未测。
+ * stage: 1 参数、2 时钟、3 SCL配置、4 SDA配置、5 空闲检查、6 就绪。
+ */
+typedef struct
+{
+    uint8_t stage;
+    uint8_t initial_levels;
+    uint8_t settled_levels;
+    uint8_t weak_pull_levels;
+    uint8_t restored_levels;
+    uint8_t scl_mux;
+    uint8_t sda_mux;
+    uint8_t input_enabled;
+    uint8_t output_enabled;
+    uint8_t output_latch;
+} I2c_InitDiagnostic;
+
+/** @brief 最近一次 GPIO 模拟初始化回读，不访问总线。 */
+I2c_InitDiagnostic I2c_LastInitDiagnostic(void);
+
 /** @brief 查询最近一次已接纳事务阶段；不访问硬件，释放实例后仍可查询。 */
 I2c_Phase I2c_LastPhase(uint8_t instance);
 

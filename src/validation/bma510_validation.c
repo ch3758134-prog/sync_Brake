@@ -96,6 +96,29 @@ static void StopAcquisition(const char *stage, Bma510_Result result)
     ReportError(stage, result);
 }
 
+/* 初始化回读使用十六进制；FF表示该项未采集。 */
+static void ReportI2cInit(void)
+{
+    const I2c_InitDiagnostic info = I2c_LastInitDiagnostic();
+    static const char hex[] = "0123456789ABCDEF";
+    const uint8_t values[] =
+    {
+        info.stage, info.scl_mux, info.sda_mux, info.input_enabled,
+        info.output_enabled, info.output_latch, info.initial_levels,
+        info.settled_levels, info.weak_pull_levels, info.restored_levels
+    };
+    static const uint8_t offsets[] = {11U, 18U, 21U, 27U, 33U, 40U, 49U, 52U, 60U, 71U};
+    char line[] = "[I2C] init=00 mux=00/00 in=00 oe=00 out=00 level=00/00 weak=00 restore=00\r\n";
+
+    for (uint8_t index = 0U; index < sizeof(values); ++index)
+    {
+        line[offsets[index]] = hex[values[index] >> 4U];
+        line[offsets[index] + 1U] = hex[values[index] & 0x0FU];
+    }
+
+    Validation_Log(line);
+}
+
 void Bma510Validation_Init(void)
 {
     if (Board_I2cConfig.software_mode)
@@ -107,7 +130,14 @@ void Bma510Validation_Init(void)
         Validation_Log("[BMA510] I2C1 100kHz ADDR=0x18\r\n");
     }
 
-    if (!I2c_Init(&Board_I2cConfig))
+    const bool bus_ready = I2c_Init(&Board_I2cConfig);
+
+    if (Board_I2cConfig.software_mode)
+    {
+        ReportI2cInit();
+    }
+
+    if (!bus_ready)
     {
         state = BMA510_VALIDATION_FAULT;
         Validation_Log("[BMA510] I2C INIT ERROR\r\n");

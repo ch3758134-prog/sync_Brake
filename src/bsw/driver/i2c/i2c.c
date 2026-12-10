@@ -33,6 +33,7 @@ static I2c_Phase phases[I2C_INSTANCE_COUNT];
 static bool software[I2C_INSTANCE_COUNT];
 static I2c_Config soft_config[I2C_INSTANCE_COUNT];
 static uint32_t soft_delay[I2C_INSTANCE_COUNT];
+static I2c_InitDiagnostic init_diagnostic;
 
 typedef struct
 {
@@ -110,25 +111,139 @@ static void SoftDelay(uint8_t instance)
     }
 }
 
+/* 仅采集回读，不主动拉低总线。 */
+static uint8_t SoftLevels(const I2c_Config *config)
+{
+    return (uint8_t)((SoftHigh(&config->scl) ? 1U : 0U) | (SoftHigh(&config->sda) ? 2U : 0U));
+}
+
+static void CapturePins(const I2c_Config *config)
+{
+    const I2c_Pin *pins[] = {&config->scl, &config->sda};
+    init_diagnostic.input_enabled = 0U;
+    init_diagnostic.output_enabled = 0U;
+    init_diagnostic.output_latch = 0U;
+
+    for (uint8_t index = 0U; index < 2U; ++index)
+    {
+        const I2c_Pin *pin = pins[index];
+        GPIO_Type *const gpio = gpio_bases[pin->port];
+        const uint32_t mask = UINT32_C(1) << pin->pin;
+        const uint8_t flag = (uint8_t)(1U << index);
+        const uint8_t mux = (uint8_t)((pin_bases[pin->port]->PCR[pin->pin] & PCTRL_PCR_MUX_MASK) >>
+                                      PCTRL_PCR_MUX_SHIFT);
+
+        if (index == 0U)
+        {
+            init_diagnostic.scl_mux = mux;
+        }
+        else
+        {
+            init_diagnostic.sda_mux = mux;
+        }
+
+        if ((PINS_DRV_GetPortInputDisable(gpio) & mask) == 0U)
+        {
+            init_diagnostic.input_enabled |= flag;
+        }
+
+        if ((PINS_DRV_GetPinsDirection(gpio) & mask) != 0U)
+        {
+            init_diagnostic.output_enabled |= flag;
+        }
+
+        if ((PINS_DRV_GetPinsOutput(gpio) & mask) != 0U)
+        {
+            init_diagnostic.output_latch |= flag;
+        }
+    }
+}
+
+/* 使用已有毫秒时基；循环上限防止时基失效时无限等待。 */
+static bool SoftSettle(void)
+{
+    const uint32_t start = Timebase_NowMs();
+
+    for (uint32_t poll = 0U; poll < I2C_MAX_STAGNANT_POLLS; ++poll)
+    {
+        if (Timebase_Elapsed(start, 3U))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static void SoftPull(const I2c_Config *config, port_pull_config_t pull)
+{
+    PINS_DRV_SetPullSel(pin_bases[config->scl.port], config->scl.pin, pull);
+    PINS_DRV_SetPullSel(pin_bases[config->sda.port], config->sda.pin, pull);
+}
+
 static bool SoftInit(const I2c_Config *config, uint32_t core_hz)
 {
     const uint8_t instance = config->instance;
 
-    if (!InitPin(&config->scl, true) || !InitPin(&config->sda, true))
+    init_diagnostic.stage = 3U;
+
+    if (!InitPin(&config->scl, true))
     {
+        CapturePins(config);
+        return false;
+    }
+
+    init_diagnostic.stage = 4U;
+
+    if (!InitPin(&config->sda, true))
+    {
+        CapturePins(config);
         return false;
     }
 
     soft_config[instance] = *config;
     /* 最小半周期5us，保守低速台架验证，不承诺精确100kHz。 */
     soft_delay[instance] = (core_hz + 199999U) / 200000U;
-    SoftDelay(instance);
+    init_diagnostic.stage = 5U;
+    CapturePins(config);
+    init_diagnostic.initial_levels = SoftLevels(config);
 
-    if (!SoftHigh(&config->scl) || !SoftHigh(&config->sda))
+    if (!SoftSettle())
     {
         return false;
     }
 
+    init_diagnostic.settled_levels = SoftLevels(config);
+
+    if ((init_diagnostic.scl_mux != 1U) || (init_diagnostic.sda_mux != 1U) ||
+        (init_diagnostic.input_enabled != 3U) || (init_diagnostic.output_enabled != 0U) ||
+        (init_diagnostic.output_latch != 0U))
+    {
+        return false;
+    }
+
+    if (init_diagnostic.settled_levels != 3U)
+    {
+        /* 弱上拉仅用于区分悬空/被拉低；诊断后恢复无内部上拉。 */
+        SoftPull(config, PCTRL_INTERNAL_PULL_UP_ENABLED);
+        const bool settled = SoftSettle();
+
+        if (settled)
+        {
+            init_diagnostic.weak_pull_levels = SoftLevels(config);
+        }
+
+        SoftPull(config, PCTRL_INTERNAL_PULL_NOT_ENABLED);
+
+        if (SoftSettle())
+        {
+            init_diagnostic.restored_levels = SoftLevels(config);
+        }
+
+        return false;
+    }
+
+    init_diagnostic.stage = 6U;
     software[instance] = true;
     ready[instance] = true;
     return true;
@@ -160,6 +275,9 @@ static void Release(uint8_t instance)
 
 bool I2c_Init(const I2c_Config *config)
 {
+    init_diagnostic = (I2c_InitDiagnostic){1U, 0xFFU, 0xFFU, 0xFFU, 0xFFU,
+                                          0xFFU, 0xFFU, 0xFFU, 0xFFU, 0xFFU};
+
     if ((config == NULL) || (config->instance >= I2C_INSTANCE_COUNT) ||
         !ValidPin(&config->scl) || !ValidPin(&config->sda) ||
         ((config->scl.port == config->sda.port) && (config->scl.pin == config->sda.pin)) ||
@@ -173,6 +291,7 @@ bool I2c_Init(const I2c_Config *config)
     const Clock_Peripheral clock = (Clock_Peripheral)(CLOCK_PERIPHERAL_I2C0 + instance);
 
     Clock_Frequencies frequencies;
+    init_diagnostic.stage = 2U;
 
     /* SDK 初始化的空闲检查要求 core/input 的整数比非零。 */
     if (ready[instance] || !Clock_Read(&frequencies) || (frequencies.core_hz < 12000000U) ||
@@ -649,6 +768,11 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
     }
 
     return result;
+}
+
+I2c_InitDiagnostic I2c_LastInitDiagnostic(void)
+{
+    return init_diagnostic;
 }
 
 I2c_Phase I2c_LastPhase(uint8_t instance)

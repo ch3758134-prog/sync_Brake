@@ -27,3 +27,7 @@ bus：0 OK，1 INVALID，2 NOT_READY，3 BUSY，4 NACK，5 TIMEOUT，6 ARBITRATI
 ## GPIO I2C 对照验证
 
 负责人实测 VDD/SCL/SDA 静态均约3.3V，要求先测试 GPIO 模拟 I2C。Board_I2cConfig.software_mode=true，仅将同一 PTD1/PTD0 设为 GPIO；SCL/SDA 输出锁存为0，通过方向切换模拟开漏，释放高电平由外部上拉提供。使用固定保守的最小5us半周期延时、实际 SCL 高电平检查、START/重复START/STOP、ACK/NACK、共享期限和仲裁检查，禁止主动推高或盲目恢复脉冲。实际 SCL 频率未测，不称100kHz。原硬件 I2C1 路径保留，设置 software_mode=false 可回退。BMA510 寄存器、ODR、量程、地址、LCD、LED、其他引脚不变。启动明确输出 GPIO I2C，错误保留 stage/reg/op/phase。正常时仍输出 XYZ。若模拟通过，仅说明该路径与当前硬件可通信，需继续分析硬件 I2C 时序；若失败，结合阶段、J8、模块端电压及波形排查。当前仅台架验证，不连接实际制动输出。
+
+## GPIO 空闲检查失败的定位
+
+1a499ee 实板：GPIO I2C INIT ERROR，未执行任何 BMA510 寄存器访问。VDD/SCL/SDA 之前测得约3.3V，但 MCU 实际采样未记录。原厂 Rev.A 表与芯片 Rev.2.0 表31 共同确认 J17-1/2 对应 PTD1/0，GPIO ALT1。此次不更改引脚、地址或设备参数；增加释放后的至少2ms稳定等待及输入/输出/复用回读。仅在空闲电平异常且方向及复用正确时，临时启用内部弱上拉取样，然后恢复无内部上拉；失败仍退出，禁止弱上拉代替外部总线上拉。日志 init=01 参数、02 时钟、03 SCL、04 SDA、05 空闲检查、06 就绪。mux 为SCL/SDA，in/oe/out为输入使能/输出使能/输出锁存掩码，level为初始/稳定后输入掩码，weak/restore为弱上拉/恢复后输入掩码；位0=SCL、位1=SDA，03为均高，FF为未测。正常应 mux=01/01 in=03 oe=00 out=00 level=03/03。弱上拉对照不等于上拉阻值、上升时间或线路连接实测。根因仍待回读和硬件证据确认，LCD及LED策略不变。
