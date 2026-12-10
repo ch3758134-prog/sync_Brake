@@ -148,7 +148,7 @@ const I2c_Config Board_I2cConfig =
     .sda = {GPIO_PORT_D, 0U, 5U},
     .baud_rate_hz = 100000U,
     .irq_priority = 2U,
-    .software_mode = true  /* 台架对照：同孔位 GPIO I2C，不启动 I2C1。 */
+    .software_mode = false  /* 恢复硬件 I2C1；同孔位 GPIO I2C 保留备用。 */
 };
 
 /* BMA510 首轮台架基线：Bosch Figure 6，100 Hz、±2g。 */

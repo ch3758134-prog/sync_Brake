@@ -10,7 +10,7 @@
 #include "validation_log.h"
 
 #define POLL_MS        (2U)
-#define REPORT_MS      (200U)
+#define REPORT_MS      (1000U)
 #define HEALTH_MS      (1000U)
 #define STALE_MS       (100U)
 
@@ -22,6 +22,9 @@ static uint32_t last_report;
 static uint32_t last_health;
 static uint32_t last_valid;
 static uint16_t observed;
+static bool seen_valid;
+static uint32_t max_read_ms;
+static uint32_t max_gap_ms;
 static Bma510_Sample latest;
 static Bma510Validation_State state = BMA510_VALIDATION_WAITING;
 
@@ -49,7 +52,13 @@ static int32_t ToMg(int16_t raw, uint8_t range_g)
     return (int32_t)raw * (int32_t)range_g * 1000 / 32768;
 }
 
-static void Report(void)
+/* 一秒窗口实测统计；毫秒时基分辨率为1ms，不代表精确总线波形。 */
+static uint32_t LimitField(uint32_t value)
+{
+    return (value > 99999U) ? 99999U : value;
+}
+
+static void Report(uint32_t elapsed_ms)
 {
     char line[] = "[ACC] raw X=+00000 Y=+00000 Z=+00000 mg X=+00000 Y=+00000 Z=+00000 N=0000\r\n";
     FormatSigned(&line[12], latest.x);
@@ -59,8 +68,15 @@ static void Report(void)
     FormatSigned(&line[51], ToMg(latest.y, latest.range_g));
     FormatSigned(&line[60], ToMg(latest.z, latest.range_g));
     FormatUnsigned(&line[69], observed, 4U);
+    char timing[] = "[ACC TIME] dt=00000ms Hz=0000 readMax=00000ms gapMax=00000ms\r\n";
+    const uint32_t rate = ((uint32_t)observed * 1000U + elapsed_ms / 2U) / elapsed_ms;
+    FormatUnsigned(&timing[14], LimitField(elapsed_ms), 5U);
+    FormatUnsigned(&timing[25], (rate > 9999U) ? 9999U : rate, 4U);
+    FormatUnsigned(&timing[38], LimitField(max_read_ms), 5U);
+    FormatUnsigned(&timing[53], LimitField(max_gap_ms), 5U);
+
     Validation_Log(line);
-    observed = 0U;
+    Validation_Log(timing);
 }
 
 /* 失败后只打印保存的诊断信息，不重新访问故障总线。 */
@@ -184,9 +200,26 @@ Bma510Validation_State Bma510Validation_Run(void)
     {
         last_poll = Timebase_NowMs();
         const Bma510_Result result = Bma510_ReadRaw(&latest);
+        const uint32_t read_ms = Timebase_NowMs() - last_poll;
+
+        if (read_ms > max_read_ms)
+        {
+            max_read_ms = read_ms;
+        }
 
         if (result == BMA510_RESULT_OK)
         {
+            if (seen_valid)
+            {
+                const uint32_t gap_ms = latest.read_ms - last_valid;
+
+                if (gap_ms > max_gap_ms)
+                {
+                    max_gap_ms = gap_ms;
+                }
+            }
+
+            seen_valid = true;
             last_valid = latest.read_ms;
             have_sample = true;
             state = BMA510_VALIDATION_VALID;
@@ -234,16 +267,18 @@ Bma510Validation_State Bma510Validation_Run(void)
 
     if (Timebase_Elapsed(last_report, REPORT_MS))
     {
-        last_report = Timebase_NowMs();
+        const uint32_t now = Timebase_NowMs();
+        const uint32_t elapsed_ms = now - last_report;
+        last_report = now;
 
         if (have_sample && (observed != 0U))
         {
-            Report();
+            Report(elapsed_ms);
         }
-        else
-        {
-            observed = 0U;
-        }
+
+        observed = 0U;
+        max_read_ms = 0U;
+        max_gap_ms = 0U;
     }
 
     return state;
