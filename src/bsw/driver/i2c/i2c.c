@@ -275,8 +275,11 @@ static void Release(uint8_t instance)
 
 bool I2c_Init(const I2c_Config *config)
 {
-    init_diagnostic = (I2c_InitDiagnostic){1U, 0xFFU, 0xFFU, 0xFFU, 0xFFU,
-                                          0xFFU, 0xFFU, 0xFFU, 0xFFU, 0xFFU};
+    init_diagnostic = (I2c_InitDiagnostic)
+    {
+        1U, 0xFFU, 0xFFU, 0xFFU, 0xFFU,
+        0xFFU, 0xFFU, 0xFFU, 0xFFU, 0xFFU
+    };
 
     if ((config == NULL) || (config->instance >= I2C_INSTANCE_COUNT) ||
         !ValidPin(&config->scl) || !ValidPin(&config->sda) ||
