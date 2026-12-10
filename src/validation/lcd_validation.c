@@ -47,13 +47,13 @@ static void DrawPattern(void)
     Display_Text(8U, 10U, "等级", 1U, true);
     Display_Text(66U, 6U, "等级", 2U, true);
 
-    for (uint8_t row = 0U; row < 1U; ++row)
+    for (uint8_t row = 0U; row < 2U; ++row)
     {
-        for (uint8_t col = 0U; col < 14U; ++col)
+        for (uint8_t col = 0U; col < 18U; ++col)
         {
             if (((row + col) % 2U) == 0U)
             {
-                Display_Rect((uint8_t)(8U + col * 8U), (uint8_t)(32U + row * 8U), 8U, 8U, true, true);
+                Display_Rect((uint8_t)(8U + col * 6U), (uint8_t)(31U + row * 6U), 6U, 6U, true, true);
             }
         }
     }
@@ -180,7 +180,10 @@ bool LcdValidation_Init(void)
     value[33] = (char)('0' + Board_LcdConfig.start_line % 10U);
     LcdValidation_Log("[LCD 参数] ");
     LcdValidation_Log(value);
-    LcdValidation_Log("[LCD] BIAS=1/9 RR=5 WHITE\r\n");
+    char analog[] = "[LCD] BIAS=1/9 RR=0\r\n";
+    analog[13] = Board_LcdConfig.bias_1_7 ? '7' : '9';
+    analog[17] = (char)('0' + Board_LcdConfig.resistor_ratio_code);
+    LcdValidation_Log(analog);
     return Render();
 }
 

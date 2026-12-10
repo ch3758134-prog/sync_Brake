@@ -5,6 +5,7 @@
 
 #include <assert.h>
 #include <stddef.h>
+#include <string.h>
 
 #include "lcd_ui.h"
 #include "display.h"
@@ -12,12 +13,19 @@
 
 static unsigned writes;
 static bool fail;
+static uint8_t pixels[ST7565R_PAGE_COUNT][ST7565R_WIDTH];
 
 bool St7565r_WritePage(uint8_t page, const uint8_t data[ST7565R_WIDTH])
 {
     assert(page < ST7565R_PAGE_COUNT);
     assert(data != NULL);
     ++writes;
+
+    if (!fail)
+    {
+        memcpy(pixels[page], data, ST7565R_WIDTH);
+    }
+
     return !fail;
 }
 
@@ -29,6 +37,11 @@ static void Flush(void)
     }
 
     assert(!Display_HasPending());
+}
+
+static bool Pixel(uint8_t x, uint8_t y)
+{
+    return (pixels[y / 8U][x] & (1U << (y % 8U))) != 0U;
 }
 
 int main(void)
@@ -61,6 +74,23 @@ int main(void)
     LcdUi_Reset();
     assert(LcdUi_OnAction(LCD_UI_PLUS, &maximum, &request));
     assert(request.type == LCD_UI_REQUEST_NONE);
+    assert(LcdUi_Render(&maximum));
+    Flush();
+    assert(!Pixel(56U, 26U)); /* 等级标签与两位数字间的留白。 */
+    assert(LcdUi_Render(&fault));
+    Flush();
+    assert(Pixel(6U, 30U));
+    assert(Pixel(121U, 30U));
+    assert(!Pixel(0U, 30U));
+    const LcdUi_Model unconfigured = {5U, 2U, LCD_UI_UNCONFIGURED};
+    LcdUi_Reset();
+    assert(LcdUi_Render(&unconfigured));
+    Flush();
+    assert(Pixel(6U, 16U));
+    assert(LcdUi_OnAction(LCD_UI_CONFIRM, &unconfigured, &request));
+    assert(request.type == LCD_UI_REQUEST_NONE);
+    assert(LcdUi_Render(&unconfigured));
+    Flush();
     Display_Invalidate();
     fail = true;
     assert(!Display_FlushNext());
