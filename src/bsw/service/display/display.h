@@ -20,6 +20,9 @@ void Display_Rect(uint8_t x, uint8_t y, uint8_t width, uint8_t height, bool fill
 /** @brief 绘制 ASCII/有限 UTF-8 中文，scale 1～4，仅绘制字形前景；越界裁剪。 */
 void Display_Text(uint8_t x, uint8_t y, const char *text, uint8_t scale, bool on);
 
+/** @brief 绘制独立 14×22 数字字模，0～9；仅绘制前景，越界裁剪。 */
+void Display_Digit(uint8_t x, uint8_t y, uint8_t digit, bool on);
+
 /** @brief 标记全屏待刷新；每次 FlushNext 最多传输一页。 */
 void Display_Invalidate(void);
 bool Display_HasPending(void);

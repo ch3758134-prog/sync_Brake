@@ -9,6 +9,7 @@
 
 #include "lcd_ui.h"
 #include "display.h"
+#include "font.h"
 #include "st7565r.h"
 
 static unsigned writes;
@@ -46,6 +47,28 @@ static bool Pixel(uint8_t x, uint8_t y)
 
 int main(void)
 {
+    Font_Glyph glyph;
+    Font_GetGlyph(0x7B49U, &glyph);
+    assert(glyph.width == 16U);
+    assert(glyph.height == 16U);
+    assert(glyph.rows[0] == 0x1040U);
+
+    for (uint8_t digit = 0U; digit < 10U; ++digit)
+    {
+        Font_GetDigit(digit, &glyph);
+        assert(glyph.width == 14U);
+        assert(glyph.height == 22U);
+        uint16_t ink = 0U;
+
+        for (uint8_t row = 0U; row < glyph.height; ++row)
+        {
+            assert((glyph.rows[row] & 0xC000U) == 0U);
+            ink |= glyph.rows[row];
+        }
+
+        assert(ink != 0U);
+    }
+
     const LcdUi_Model model = {5U, 2U, LCD_UI_READY};
     LcdUi_Request request;
     LcdUi_Reset();
@@ -86,7 +109,7 @@ int main(void)
     LcdUi_Reset();
     assert(LcdUi_Render(&unconfigured));
     Flush();
-    assert(Pixel(6U, 16U));
+    assert(Pixel(6U, 19U));
     assert(LcdUi_OnAction(LCD_UI_CONFIRM, &unconfigured, &request));
     assert(request.type == LCD_UI_REQUEST_NONE);
     assert(LcdUi_Render(&unconfigured));

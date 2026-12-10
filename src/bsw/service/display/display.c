@@ -130,6 +130,27 @@ static uint32_t NextCodepoint(const char **text)
     return '?';
 }
 
+/* 统一绘制字形前景，数字和文字共用相同像素路径。 */
+static void DrawGlyph(uint16_t x, uint16_t y, const Font_Glyph *glyph, uint8_t scale, bool on)
+{
+    for (uint8_t row = 0U; row < glyph->height; ++row)
+    {
+        for (uint8_t col = 0U; col < glyph->width; ++col)
+        {
+            if ((glyph->rows[row] & (1U << (glyph->width - col - 1U))) != 0U)
+            {
+                for (uint8_t dy = 0U; dy < scale; ++dy)
+                {
+                    for (uint8_t dx = 0U; dx < scale; ++dx)
+                    {
+                        Display_Pixel(x + col * scale + dx, y + row * scale + dy, on);
+                    }
+                }
+            }
+        }
+    }
+}
+
 void Display_Text(uint8_t x, uint8_t y, const char *text, uint8_t scale, bool on)
 {
     if ((text == NULL) || (scale == 0U) || (scale > 4U))
@@ -143,26 +164,16 @@ void Display_Text(uint8_t x, uint8_t y, const char *text, uint8_t scale, bool on
     {
         Font_Glyph glyph;
         Font_GetGlyph(NextCodepoint(&text), &glyph);
-
-        for (uint8_t row = 0U; row < glyph.height; ++row)
-        {
-            for (uint8_t col = 0U; col < glyph.width; ++col)
-            {
-                if ((glyph.rows[row] & (1U << (glyph.width - col - 1U))) != 0U)
-                {
-                    for (uint8_t dy = 0U; dy < scale; ++dy)
-                    {
-                        for (uint8_t dx = 0U; dx < scale; ++dx)
-                        {
-                            Display_Pixel(left + col * scale + dx, (uint16_t)y + row * scale + dy, on);
-                        }
-                    }
-                }
-            }
-        }
-
+        DrawGlyph(left, y, &glyph, scale, on);
         left += (uint16_t)(glyph.width + 1U) * scale;
     }
+}
+
+void Display_Digit(uint8_t x, uint8_t y, uint8_t digit, bool on)
+{
+    Font_Glyph glyph;
+    Font_GetDigit(digit, &glyph);
+    DrawGlyph(x, y, &glyph, 1U, on);
 }
 
 void Display_Invalidate(void)

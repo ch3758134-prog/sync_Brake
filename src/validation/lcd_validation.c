@@ -43,9 +43,11 @@ static void DrawPattern(void)
     /* 外框验证 128×64 的实际边界；内框用于辨认四周缺失的像素。 */
     Display_Rect(0U, 0U, 128U, 64U, false, true);
     Display_Rect(4U, 4U, 120U, 56U, false, true);
-    /* 同一字形 12×12 与 24×24 对照，保持外框及实心块。 */
-    Display_Text(8U, 10U, "等级", 1U, true);
-    Display_Text(66U, 6U, "等级", 2U, true);
+    /* 16×16 中文与独立数字字模，保持原边界及实心块测试。 */
+    Display_Text(8U, 8U, "等级", 1U, true);
+    Display_Digit(65U, 6U, 0U, true);
+    Display_Digit(81U, 6U, 5U, true);
+    Display_Digit(97U, 6U, 9U, true);
 
     for (uint8_t row = 0U; row < 2U; ++row)
     {
@@ -60,7 +62,7 @@ static void DrawPattern(void)
 
     /* 实心块与字形对照：区分液晶对比度不足与笔画过细。 */
     Display_Rect(8U, 44U, 22U, 12U, true, true);
-    Display_Text(36U, 44U, "制动档", 1U, true);
+    Display_Text(36U, 43U, "制动档", 1U, true);
     Display_Rect(98U, 44U, 22U, 12U, false, true);
     Display_Invalidate();
     pattern_mode = true;

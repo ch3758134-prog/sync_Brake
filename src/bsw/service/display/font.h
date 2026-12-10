@@ -11,10 +11,13 @@ typedef struct
 {
     uint8_t width;
     uint8_t height;
-    uint16_t rows[12];   /* 每行低 width 位，最高有效位在左侧。 */
+    uint16_t rows[22];   /* 每行低 width 位，最高有效位在左侧。 */
 } Font_Glyph;
 
-/** @brief 获取 ASCII 5×7 或中文 12×12 点阵；未知字符使用问号；glyph 非空。 */
+/** @brief 获取 ASCII 5×7 或中文 16×16 点阵；未知字符使用问号；glyph 非空。 */
 void Font_GetGlyph(uint32_t codepoint, Font_Glyph *glyph);
+
+/** @brief 获取独立 14×22 数字；超出0～9返回问号；glyph 非空。 */
+void Font_GetDigit(uint8_t digit, Font_Glyph *glyph);
 
 #endif /* BSW_SERVICE_FONT_H */

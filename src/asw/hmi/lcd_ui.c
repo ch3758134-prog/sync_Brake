@@ -35,61 +35,66 @@ static bool ValidModel(const LcdUi_Model *model)
 
 static void Header(const char *title)
 {
-    /* 页面保留边缘留白；完整物理像素映射另由串口测试图验证。 */
-    Display_Text(6U, 3U, title, 1U, true);
-    Display_Line(6U, 16U, 121U, 16U, true);
+    Display_Text(6U, 1U, title, 1U, true);
+    Display_Line(6U, 19U, 121U, 19U, true);
 }
 
-static void DrawLevel(uint8_t level, uint8_t x, uint8_t y, uint8_t scale)
+/* level 已由 ValidModel 限制为1～10；两位数字使用相同字格和间距。 */
+static void DrawLevel(uint8_t level, uint8_t x, uint8_t y)
 {
-    const char digits[] = {(level == 10U) ? '1' : (char)('0' + level), (level == 10U) ? '0' : '\0', '\0'};
-    Display_Text(x, y, digits, scale, true);
+    if (level == 10U)
+    {
+        Display_Digit(x, y, 1U, true);
+        Display_Digit((uint8_t)(x + 16U), y, 0U, true);
+    }
+    else
+    {
+        Display_Digit(x, y, level, true);
+    }
 }
 
 static void Home(const LcdUi_Model *model)
 {
     Header("制动档");
-    Display_Text(66U, 5U, weights[model->weight_index], 1U, true);
-    /* 等级为设定值；两字放大，避免原四字标签贴近两位数字。 */
-    Display_Text(6U, 18U, "等级", 2U, true);
-    /* 两位等级 10 也保留独立区域，不覆盖单位和条形图。 */
-    DrawLevel(model->level, (model->level == 10U) ? 62U : 71U, 18U, 3U);
-    Display_Text(103U, 29U, "/10", 1U, true);
+    Display_Text(72U, 6U, weights[model->weight_index], 1U, true);
+    Display_Text(6U, 24U, "等级", 1U, true);
+    DrawLevel(model->level, (model->level == 10U) ? 63U : 79U, 21U);
+    Display_Text(103U, 31U, "/10", 1U, true);
+    Display_Text(6U, 47U, (model->status == LCD_UI_BRAKING) ? "制动中" : "正常", 1U, true);
 
+    /* 底部左侧预留三字状态，右侧十格为用户设定等级而非实际制动力。 */
     for (uint8_t index = 0U; index < 10U; ++index)
     {
-        Display_Rect((uint8_t)(6U + index * 12U), 44U, 8U, 5U, index < model->level, true);
+        Display_Rect((uint8_t)(62U + index * 6U), 52U, 5U, 8U, index < model->level, true);
     }
-
-    Display_Text(6U, 51U, (model->status == LCD_UI_BRAKING) ? "制动中" : "正常", 1U, true);
 }
 
 static void Menu(void)
 {
     Header("设置菜单");
 
-    const uint8_t first = (focus > 2U) ? (uint8_t)(focus - 2U) : 0U;
+    /* 16 像素字格采用两行滚动窗口，保留全部五个菜单项。 */
+    const uint8_t first = (focus > 0U) ? (uint8_t)(focus - 1U) : 0U;
 
-    for (uint8_t row = 0U; row < 3U; ++row)
+    for (uint8_t row = 0U; row < 2U; ++row)
     {
         const uint8_t item = (uint8_t)(first + row);
-        const uint8_t y = (uint8_t)(18U + row * 15U);
+        const uint8_t y = (uint8_t)(23U + row * 20U);
 
         if (item == focus)
         {
-            Display_Rect(6U, y, 116U, 13U, true, true);
+            Display_Rect(6U, y, 3U, 16U, true, true);
         }
 
-        Display_Text(8U, (uint8_t)(y + 1U), menu_items[item], 1U, item != focus);
+        Display_Text(14U, y, menu_items[item], 1U, true);
     }
 }
 
 static void Fault(void)
 {
-    /* 双倍点阵强调状态与动作，不使用低对比度彩色背景。 */
-    Display_Text(39U, 3U, "故障", 2U, true);
+    Display_Text(47U, 6U, "故障", 1U, true);
     Display_Line(6U, 30U, 121U, 30U, true);
-    Display_Text(13U, 35U, "停车检查", 2U, true);
+    Display_Text(13U, 37U, "请停车后检查", 1U, true);
 }
 
 bool LcdUi_Render(const LcdUi_Model *model)
@@ -108,8 +113,8 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
     {
         Header("未配置");
-        Display_Text(26U, 20U, "重量档", 2U, true);
-        Display_Text(38U, 49U, "确认设置", 1U, true);
+        Display_Text(22U, 24U, "设置重量档", 1U, true);
+        Display_Text(47U, 46U, "确认", 1U, true);
     }
     else if ((model->status == LCD_UI_BRAKING) || (current_page == LCD_UI_HOME))
     {
@@ -122,28 +127,29 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if (current_page == LCD_UI_WEIGHT)
     {
         Header("重量制动档");
-        Display_Text(17U, 24U, weights[draft], 2U, true);
-        Display_Text(32U, 48U, "确认", 1U, true);
-        Display_Text(80U, 48U, "返回", 1U, true);
+        Display_Text(17U, 25U, weights[draft], 2U, true);
+        Display_Text(10U, 46U, "确认", 1U, true);
+        Display_Text(84U, 46U, "返回", 1U, true);
     }
     else if (current_page == LCD_UI_LEVEL)
     {
         Header("制动等级");
-        DrawLevel(model->level, (model->level == 10U) ? 38U : 50U, 22U, 4U);
-        Display_Text(94U, 38U, "/10", 1U, true);
+        DrawLevel(model->level, (model->level == 10U) ? 43U : 59U, 26U);
+        Display_Text(94U, 36U, "/10", 1U, true);
     }
     else if (current_page == LCD_UI_DIAGNOSTIC)
     {
         Header("工作状态");
-        Display_Text(13U, 26U, "工作正常", 2U, true);
+        Display_Text(30U, 32U, "工作正常", 1U, true);
     }
     else
     {
         Header("等级默认");
-        Display_Text(6U, 22U, "等级 5", 1U, true);
-        Display_Rect(confirm_default ? 65U : 6U, 42U, 57U, 17U, true, true);
-        Display_Text(14U, 44U, "取消", 1U, confirm_default);
-        Display_Text(81U, 44U, "确认", 1U, !confirm_default);
+        Display_Text(14U, 24U, "等级", 1U, true);
+        Display_Digit(65U, 21U, 5U, true);
+        Display_Rect(confirm_default ? 65U : 6U, 44U, 57U, 18U, false, true);
+        Display_Text(18U, 45U, "取消", 1U, true);
+        Display_Text(77U, 45U, "确认", 1U, true);
     }
 
     return true;
