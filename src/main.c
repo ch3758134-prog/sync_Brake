@@ -3,6 +3,7 @@
  * @brief EVB LCD 与 BMA510 累计联调入口；不启用蓝牙或任何制动功率。
  */
 
+#include "acceleration.h"
 #include "board_cfg.h"
 #include "bma510_validation.h"
 #include "lcd_validation.h"
@@ -105,13 +106,15 @@ int main(void)
 
     for (;;)
     {
-        if (lcd_ready && !LcdValidation_Run())
+        const Bma510Validation_State sensor = Bma510Validation_Run();
+        const Acceleration_State acceleration = Acceleration_Get(Timebase_NowMs());
+
+        if (lcd_ready && !LcdValidation_Run(&acceleration))
         {
             lcd_ready = false;
             DisableBacklight();
         }
 
-        const Bma510Validation_State sensor = Bma510Validation_Run();
         UpdateIndicators(lcd_ready, sensor);
     }
 }

@@ -36,6 +36,9 @@ jobs:
             -Isrc/bsw/device/st7565r tests/lcd/lcd_host_test.c src/asw/hmi/lcd_ui.c \
             src/bsw/service/display/display.c src/bsw/service/display/font.c -o /tmp/lcd_host_test
           /tmp/lcd_host_test
+          cc -std=c11 -Wall -Wextra -Werror -Isrc/asw/motion tests/motion/acceleration_host_test.c \
+            src/asw/motion/acceleration.c -o /tmp/acceleration_host_test
+          /tmp/acceleration_host_test
       - name: Configure and build
         run: |
           cmake --preset gcc-debug

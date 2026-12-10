@@ -55,6 +55,7 @@ set(FIRMWARE_SOURCES
     "${ROOT}/src/bsw/service/display/display.c"
     "${ROOT}/src/bsw/service/display/font.c"
     "${ROOT}/src/asw/hmi/lcd_ui.c"
+    "${ROOT}/src/asw/motion/acceleration.c"
 )
 set(FIRMWARE_INCLUDES
     "${SDK}/platform/devices"
@@ -88,6 +89,7 @@ set(FIRMWARE_INCLUDES
     "${ROOT}/src/bsw/device/backlight"
     "${ROOT}/src/bsw/service/display"
     "${ROOT}/src/asw/hmi"
+    "${ROOT}/src/asw/motion"
     "${SDK}/platform/drivers/src/acmp"
     "${SDK}/platform/drivers/src/adc"
     "${SDK}/platform/drivers/src/clock/YTM32B1Lx"

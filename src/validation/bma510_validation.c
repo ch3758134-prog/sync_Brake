@@ -5,6 +5,7 @@
 
 #include "bma510_validation.h"
 
+#include "acceleration.h"
 #include "board_cfg.h"
 #include "timebase.h"
 #include "validation_log.h"
@@ -13,6 +14,7 @@
 #define REPORT_MS      (1000U)
 #define HEALTH_MS      (1000U)
 #define STALE_MS       (100U)
+#define RAW_LIMIT      (32760)
 
 static bool initialized;
 static bool have_sample;
@@ -77,6 +79,17 @@ static void Report(uint32_t elapsed_ms)
 
     Validation_Log(line);
     Validation_Log(timing);
+    const Acceleration_State signal = Acceleration_Get(Timebase_NowMs());
+
+    if (signal.quality == ACCELERATION_VALID)
+    {
+        char filtered[] = "[ASW] LPF MG X=+00000 Y=+00000 Z=+00000 ";
+        FormatSigned(&filtered[15], signal.filtered_mg[0]);
+        FormatSigned(&filtered[24], signal.filtered_mg[1]);
+        FormatSigned(&filtered[33], signal.filtered_mg[2]);
+        Validation_Log(filtered);
+        Validation_Log(signal.stable ? "STABLE\r\n" : "UNSTABLE\r\n");
+    }
 }
 
 /* 失败后只打印保存的诊断信息，不重新访问故障总线。 */
@@ -106,6 +119,7 @@ static void ReportError(const char *stage, Bma510_Result result)
 /* 传输或配置失败后驱动可能已释放 I2C；保留故障，等待排障后 MCU 复位。 */
 static void StopAcquisition(const char *stage, Bma510_Result result)
 {
+    Acceleration_Invalidate(ACCELERATION_FAULT);
     initialized = false;
     have_sample = false;
     state = BMA510_VALIDATION_FAULT;
@@ -137,6 +151,7 @@ static void ReportI2cInit(void)
 
 void Bma510Validation_Init(void)
 {
+    Acceleration_Init();
     if (Board_I2cConfig.software_mode)
     {
         Validation_Log("[BMA510] GPIO I2C PTD1/PTD0 ADDR=0x18\r\n");
@@ -155,6 +170,7 @@ void Bma510Validation_Init(void)
 
     if (!bus_ready)
     {
+        Acceleration_Invalidate(ACCELERATION_FAULT);
         state = BMA510_VALIDATION_FAULT;
         Validation_Log("[BMA510] I2C INIT ERROR\r\n");
         return;
@@ -230,8 +246,19 @@ Bma510Validation_State Bma510Validation_Run(void)
 
             seen_valid = true;
             last_valid = latest.read_ms;
+            const int32_t xyz_mg[3] =
+            {
+                ToMg(latest.x, latest.range_g),
+                ToMg(latest.y, latest.range_g),
+                ToMg(latest.z, latest.range_g)
+            };
+            const bool at_limit = (latest.x >= RAW_LIMIT) || (latest.x <= -RAW_LIMIT) ||
+                                  (latest.y >= RAW_LIMIT) || (latest.y <= -RAW_LIMIT) ||
+                                  (latest.z >= RAW_LIMIT) || (latest.z <= -RAW_LIMIT);
+            Acceleration_Update(xyz_mg, latest.read_ms, at_limit);
             have_sample = true;
-            state = BMA510_VALIDATION_VALID;
+            state = (Acceleration_Get(latest.read_ms).quality == ACCELERATION_VALID) ?
+                    BMA510_VALIDATION_VALID : BMA510_VALIDATION_FAULT;
 
             if (observed < 9999U)
             {
@@ -246,6 +273,7 @@ Bma510Validation_State Bma510Validation_Run(void)
         }
         else if (result == BMA510_RESULT_INVALID_DATA)
         {
+            Acceleration_Invalidate(ACCELERATION_FAULT);
             have_sample = false;
             state = BMA510_VALIDATION_FAULT;
 
@@ -264,6 +292,7 @@ Bma510Validation_State Bma510Validation_Run(void)
 
     if (Timebase_Elapsed(last_valid, STALE_MS))
     {
+        Acceleration_Invalidate(ACCELERATION_STALE);
         have_sample = false;
         state = BMA510_VALIDATION_FAULT;
 
