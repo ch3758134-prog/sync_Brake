@@ -67,6 +67,17 @@ int main(void)
     assert(glyph.rows[7] == 0x1108U);
     assert(glyph.rows[9] == 0x1108U);
 
+    /* 查：日字内部两格及底横之间保留完整留白。 */
+    Font_GetGlyph(0x67E5U, &glyph);
+    assert(glyph.width == 16U && glyph.height == 16U);
+    assert(glyph.rows[8] == 0x0FF0U);
+    assert(glyph.rows[9] == 0x0810U);
+    assert(glyph.rows[10] == 0x0FF0U);
+    assert(glyph.rows[11] == 0x0810U);
+    assert(glyph.rows[12] == 0x0FF0U);
+    assert(glyph.rows[13] == 0U);
+    assert(glyph.rows[14] == 0x3FFCU);
+
     for (uint8_t digit = 0U; digit < 10U; ++digit)
     {
         Font_GetDigit(digit, &glyph);

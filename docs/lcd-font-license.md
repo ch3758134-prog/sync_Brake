@@ -98,3 +98,5 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 字模局部修订：重（U+91CD）、量（U+91CF）在原单色字格基础上手工重新安排密集横画及空白行，仍作为 BrakeSync LCD Bitmap 的 OFL-1.1 派生数据管理。
+
+查（U+67E5）同样进行手工字形修订，调整下半部横画间隔，沿用上述 OFL-1.1 管理。
