@@ -1,6 +1,6 @@
 /**
  * @file lcd_validation.c
- * @brief 串口模拟按键、状态和 LCD 边界测试；不连接真实制动或参数存储。
+ * @brief LCD 累计联调及逻辑按键入口；真实参数快照，隔离功率。
  */
 
 #include "lcd_validation.h"
@@ -8,6 +8,7 @@
 #include "board_cfg.h"
 #include "display.h"
 #include "lcd_ui.h"
+#include "product_bench.h"
 #include "timebase.h"
 #include "validation_log.h"
 
@@ -15,11 +16,11 @@
 #define DISPLAY_STEP_MG        (10)
 #define DISPLAY_HYSTERESIS_MG  (8)
 
-static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
+static LcdUi_Model model;
 static bool pattern_mode;
 static bool first_frame = true;
 static bool rx_error_reported;
-static bool acceleration_page = true;
+static bool acceleration_page;
 static bool acceleration_refresh = true;
 static uint32_t last_acceleration_ms;
 static Acceleration_Quality last_quality;
@@ -63,42 +64,41 @@ static bool Render(void)
 {
     pattern_mode = false;
     acceleration_page = false;
+    model = ProductBench_Model();
     return LcdUi_Render(&model);
 }
 
 static void Help(void)
 {
     Validation_Log("a 加速度 h 首页 +/- 增减或选项 e 确认 q 返回\r\n");
-    Validation_Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
+    Validation_Log("s RAM save r RAM reload b SIM test x/y/z +axis X/Y/Z -axis t pattern\r\n");
 }
 
-/* 只有台架拥有模拟业务值；未来由真实参数模块校验并回执。 */
-static bool ApplyRequest(const LcdUi_Request *request)
+bool LcdValidation_OnAction(LcdUi_Action action)
 {
-    switch (request->type)
+    LcdUi_Request request;
+
+    if (pattern_mode || acceleration_page)
     {
-        case LCD_UI_REQUEST_NONE:
-            break;
-        case LCD_UI_REQUEST_LEVEL:
-            model.level = request->value;
-            break;
-        case LCD_UI_REQUEST_WEIGHT:
-            model.weight_index = request->value;
-
-            if (model.status == LCD_UI_UNCONFIGURED)
-            {
-                model.status = LCD_UI_READY;
-            }
-
-            break;
-        case LCD_UI_REQUEST_DEFAULT_LEVEL:
-            model.level = 5U;
-            break;
-        default:
-            return false;
+        LcdUi_Reset();
+        return Render();
     }
 
-    return true;
+    model = ProductBench_Model();
+
+    if (!LcdUi_OnAction(action, &model, &request))
+    {
+        Validation_Log("[HMI] 操作不可用\r\n");
+        return true;
+    }
+
+    if (!ProductBench_Apply(&request))
+    {
+        Validation_Log("[HMI] REQUEST DENIED\r\n");
+        LcdUi_Reset();
+    }
+
+    return Render();
 }
 
 static bool HandleCommand(uint8_t command)
@@ -122,15 +122,26 @@ static bool HandleCommand(uint8_t command)
         case 'h':
             LcdUi_Reset();
             return Render();
-        case 'n':
-        case 'v':
-        case 'f':
-        case 'u':
-            model.status = (command == 'n') ? LCD_UI_READY :
-                           (command == 'v') ? LCD_UI_BRAKING :
-                           (command == 'f') ? LCD_UI_FAULT : LCD_UI_UNCONFIGURED;
+        case 's':
+            ProductBench_Save();
+            return true;
+        case 'r':
+            ProductBench_Reload();
             LcdUi_Reset();
             return Render();
+        case 'b':
+            ProductBench_TestScenario();
+            return true;
+        case 'x':
+        case 'y':
+        case 'z':
+            ProductBench_SelectAxis((uint8_t)(command - 'x'), 1);
+            return true;
+        case 'X':
+        case 'Y':
+        case 'Z':
+            ProductBench_SelectAxis((uint8_t)(command - 'X'), -1);
+            return true;
         case '+':
         case '-':
         case 'e':
@@ -139,21 +150,7 @@ static bool HandleCommand(uint8_t command)
             const LcdUi_Action action = (command == '+') ? LCD_UI_PLUS :
                                         (command == '-') ? LCD_UI_MINUS :
                                         (command == 'e') ? LCD_UI_CONFIRM : LCD_UI_BACK;
-            LcdUi_Request request;
-
-            if (pattern_mode || acceleration_page)
-            {
-                LcdUi_Reset();
-                return Render();
-            }
-
-            if (!LcdUi_OnAction(action, &model, &request))
-            {
-                Validation_Log("[HMI] 操作不可用\r\n");
-                return true;
-            }
-
-            return ApplyRequest(&request) && Render();
+            return LcdValidation_OnAction(action);
         }
         default:
             Validation_Log("[UART] 未知指令，? 查看帮助\r\n");
@@ -183,9 +180,8 @@ bool LcdValidation_Init(void)
     analog[13] = Board_LcdConfig.bias_1_7 ? '7' : '9';
     analog[18] = (char)('0' + Board_LcdConfig.resistor_ratio_code);
     Validation_Log(analog);
-    acceleration_page = true;
     acceleration_refresh = true;
-    return true;
+    return Render();
 }
 
 /* 对称四舍五入到0.01g；滞回只作用于显示，不修改 ASW 数据。 */
@@ -296,6 +292,18 @@ static void UpdateAcceleration(const Acceleration_State *acceleration)
 
 bool LcdValidation_Run(const Acceleration_State *acceleration)
 {
+    const LcdUi_Model next = ProductBench_Model();
+
+    if ((next.status != model.status) && (!acceleration_page || (next.status == LCD_UI_FAULT)))
+    {
+        LcdUi_Reset();
+
+        if (!Render())
+        {
+            return false;
+        }
+    }
+
     uint8_t command;
     const Uart_Result rx = Uart_TryReadByte(Board_UartConfig.instance, &command);
 

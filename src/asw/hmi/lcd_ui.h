@@ -13,7 +13,8 @@ typedef enum
     LCD_UI_READY,
     LCD_UI_BRAKING,
     LCD_UI_FAULT,
-    LCD_UI_UNCONFIGURED
+    LCD_UI_UNCONFIGURED,
+    LCD_UI_BENCH  /* 参数有效，但仅隔离台架，不表示车辆制动就绪。 */
 } LcdUi_Status;
 
 typedef enum
@@ -34,7 +35,7 @@ typedef enum
     LCD_UI_BACK
 } LcdUi_Action;
 
-/* 当前仅由 EVB 模拟模型供数；未来由统一参数/状态合同接入。 */
+/* HMI 只消费外部业务快照，不拥有参数或运行状态。 */
 typedef struct
 {
     uint8_t level;

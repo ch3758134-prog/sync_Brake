@@ -7,6 +7,7 @@
 #include "board_cfg.h"
 #include "bma510_validation.h"
 #include "lcd_validation.h"
+#include "product_bench.h"
 #include "timebase.h"
 #include "timer.h"
 #include "validation_log.h"
@@ -106,6 +107,11 @@ int main(void)
     }
 
     Validation_Log("[SYS] EVB V2 J18 LCD / J17 BMA510; BLE OFF\r\n");
+
+    if (!ProductBench_Init())
+    {
+        Stop();
+    }
     bool lcd_ready = true;
 
     if (Board_BacklightConfig.enabled)
@@ -150,6 +156,7 @@ int main(void)
         const Bma510Validation_State sensor = Bma510Validation_Run();
         const Acceleration_State acceleration = Acceleration_Get(Timebase_NowMs());
 
+        ProductBench_Run(&acceleration, sensor == BMA510_VALIDATION_FAULT, lcd_ready, Timebase_NowMs());
         const uint32_t lcd_start = Timebase_NowMs();
 
         if (lcd_ready && !LcdValidation_Run(&acceleration))
@@ -170,6 +177,7 @@ int main(void)
         {
             last_schedule = Timebase_NowMs();
             ReportSchedule(lcd_max_ms, log_max_ms, loop_max_ms);
+            ProductBench_Report();
             lcd_max_ms = 0U;
             log_max_ms = 0U;
             loop_max_ms = 0U;

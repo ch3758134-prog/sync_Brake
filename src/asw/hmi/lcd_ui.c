@@ -30,7 +30,7 @@ static bool confirm_default;
 static bool ValidModel(const LcdUi_Model *model)
 {
     return (model != NULL) && (model->level >= 1U) && (model->level <= 10U) &&
-           (model->weight_index < WEIGHT_COUNT) && ((unsigned)model->status <= LCD_UI_UNCONFIGURED);
+           (model->weight_index < WEIGHT_COUNT) && ((unsigned)model->status <= LCD_UI_BENCH);
 }
 
 static void Header(const char *title)
@@ -60,7 +60,9 @@ static void Home(const LcdUi_Model *model)
     Display_Text(6U, 24U, "等级", 1U, true);
     DrawLevel(model->level, (model->level == 10U) ? 63U : 79U, 21U);
     Display_Text(103U, 31U, "/10", 1U, true);
-    Display_Text(6U, 47U, (model->status == LCD_UI_BRAKING) ? "制动中" : "正常", 1U, true);
+    const char *label = (model->status == LCD_UI_BENCH) ? "TEST" :
+                        (model->status == LCD_UI_BRAKING) ? "制动中" : "正常";
+    Display_Text(6U, 47U, label, 1U, true);
 
     /* 底部左侧预留三字状态，右侧十格为用户设定等级而非实际制动力。 */
     for (uint8_t index = 0U; index < 10U; ++index)
@@ -113,6 +115,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
     {
         Header("未配置");
+        Display_Text(96U, 6U, "TEST", 1U, true);
         Display_Text(22U, 24U, "设置重量档", 1U, true);
         Display_Text(47U, 46U, "确认", 1U, true);
     }
@@ -140,7 +143,15 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if (current_page == LCD_UI_DIAGNOSTIC)
     {
         Header("工作状态");
-        Display_Text(30U, 32U, "工作正常", 1U, true);
+        if (model->status == LCD_UI_BENCH)
+        {
+            Display_Text(6U, 25U, "TEST  BRK/I/V NA", 1U, true);
+            Display_Text(6U, 41U, "RAM ONLY", 1U, true);
+        }
+        else
+        {
+            Display_Text(30U, 32U, "工作正常", 1U, true);
+        }
     }
     else
     {

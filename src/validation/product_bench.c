@@ -1,0 +1,322 @@
+/**
+ * @file product_bench.c
+ * @brief 复用业务模块的隔离台架集成；无实际制动功率接口。
+ */
+
+#include "product_bench.h"
+
+#include <stddef.h>
+#include <string.h>
+
+#include "brake_parameter.h"
+#include "brake_request.h"
+#include "parameter_store.h"
+#include "validation_log.h"
+
+#define BENCH_PROFILE_ID UINT32_C(0x45564231)
+#define BENCH_WEIGHT_COUNT (6U)
+#define BUSINESS_PERIOD_MS (10U)
+#define MOTION_MAX_AGE_MS (30U)
+
+static const BrakeParameter_Profile profile = {BENCH_PROFILE_ID, BENCH_WEIGHT_COUNT};
+static BrakeParameter_Value parameter;
+static BrakeInput_State brake_input;
+static System_Status status;
+static BrakeRequest_State request_state;
+static VehicleMotion_State projection;
+static VehicleMotion_Mount diagnostic_mount = {0U, 1, 0, true};
+static uint32_t last_run_ms;
+static uint32_t slots[2][PARAMETER_STORE_WORDS];
+static bool started;
+static bool storage_fault;
+
+/* 模拟已擦除字，只在 RAM 操作；MCU 复位后清空。 */
+static bool RamRead(void *context, uint8_t slot, uint32_t words[PARAMETER_STORE_WORDS])
+{
+    (void)context;
+
+    if (slot >= 2U)
+    {
+        return false;
+    }
+
+    memcpy(words, slots[slot], sizeof(slots[slot]));
+    return true;
+}
+
+static bool RamErase(void *context, uint8_t slot)
+{
+    (void)context;
+
+    if (slot >= 2U)
+    {
+        return false;
+    }
+
+    memset(slots[slot], 0xFF, sizeof(slots[slot]));
+    return true;
+}
+
+static bool RamProgram(void *context, uint8_t slot, uint8_t offset, const uint32_t *words, uint8_t count)
+{
+    (void)context;
+
+    if ((slot >= 2U) || (offset >= PARAMETER_STORE_WORDS) || (words == NULL) ||
+        (count == 0U) || (count > PARAMETER_STORE_WORDS - offset))
+    {
+        return false;
+    }
+
+    for (uint8_t index = 0U; index < count; ++index)
+    {
+        if (slots[slot][offset + index] != UINT32_MAX)
+        {
+            return false;
+        }
+
+        slots[slot][offset + index] = words[index];
+    }
+
+    return true;
+}
+
+static const ParameterStore_Backend backend = {NULL, RamRead, RamErase, RamProgram};
+
+bool ProductBench_Init(void)
+{
+    const BrakeInput_Config config = {10U, 25U};
+    parameter = BrakeParameter_Default();
+    memset(slots, 0xFF, sizeof(slots));
+    started = false;
+    storage_fault = false;
+    status = (System_Status){0};
+    request_state = (BrakeRequest_State){0};
+    projection = (VehicleMotion_State){0};
+    Validation_Log("[PRODUCT] BENCH RAM ONLY; BRAKE/I/V/MOUNT NOT CONNECTED; POWER OFF\r\n");
+    return BrakeInput_Init(&brake_input, &config);
+}
+
+void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms)
+{
+    const uint32_t dt_ms = now_ms - last_run_ms;
+
+    if (started && (dt_ms < BUSINESS_PERIOD_MS) && !sensor_fault)
+    {
+        return;
+    }
+
+    started = true;
+    last_run_ms = now_ms;
+    projection = VehicleMotion_Evaluate(acceleration, &diagnostic_mount, NULL, now_ms, MOTION_MAX_AGE_MS);
+
+    System_StatusInput input = {0};
+    input.initialization_complete = true;
+    input.parameters_valid = BrakeParameter_IsValid(&profile, &parameter);
+    input.brake = BrakeInput_Get(&brake_input, now_ms);
+
+    if (sensor_fault || (acceleration == NULL) ||
+        ((acceleration->quality != ACCELERATION_VALID) && (acceleration->quality != ACCELERATION_WAITING)))
+    {
+        input.faults |= SYSTEM_FAULT_ACCELERATION;
+    }
+
+    if (!lcd_ready)
+    {
+        input.faults |= SYSTEM_FAULT_DISPLAY;
+    }
+
+    if (storage_fault)
+    {
+        input.faults |= SYSTEM_FAULT_STORAGE;
+    }
+
+    /* 诊断轴选择不代表车辆安装已确认；无真实输入、坡度参考或量产曲线。 */
+    status = SystemStatus_Evaluate(&input);
+    request_state = BrakeRequest_Step(request_state, &profile, &parameter, &status, &projection, NULL, dt_ms);
+}
+
+LcdUi_Model ProductBench_Model(void)
+{
+    LcdUi_Model model = {parameter.level, 0U, LCD_UI_UNCONFIGURED};
+
+    if (BrakeParameter_IsValid(&profile, &parameter))
+    {
+        model.weight_index = (uint8_t)(parameter.weight_id - 1U);
+        model.status = LCD_UI_BENCH;
+    }
+
+    if ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) != 0U)
+    {
+        model.status = LCD_UI_FAULT;
+    }
+
+    return model;
+}
+
+bool ProductBench_Apply(const LcdUi_Request *request)
+{
+    if (request == NULL)
+    {
+        return false;
+    }
+
+    if (request->type == LCD_UI_REQUEST_NONE)
+    {
+        return true;
+    }
+
+    BrakeParameter_Value candidate = parameter;
+
+    switch (request->type)
+    {
+        case LCD_UI_REQUEST_WEIGHT:
+            if (request->value >= profile.weight_count)
+            {
+                return false;
+            }
+
+            candidate.weight_id = (uint8_t)(request->value + 1U);
+            break;
+        case LCD_UI_REQUEST_LEVEL:
+            candidate.level = request->value;
+            break;
+        case LCD_UI_REQUEST_DEFAULT_LEVEL:
+            candidate.level = BRAKE_LEVEL_DEFAULT;
+            break;
+        default:
+            return false;
+    }
+
+    /* 仅当前隔离功率验证允许调整；实际产品许可须另行接入。 */
+    return BrakeParameter_Apply(&profile, &parameter, &candidate,
+                                (status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) == 0U);
+}
+
+void ProductBench_Save(void)
+{
+    if (!BrakeParameter_IsValid(&profile, &parameter) || storage_fault)
+    {
+        Validation_Log("[STORE RAM] SAVE DENIED\r\n");
+        return;
+    }
+
+    const ParameterStore_Value value = {profile.profile_id, parameter.weight_id, parameter.level};
+    const ParameterStore_Result result = ParameterStore_Save(&backend, profile.profile_id, &value, true);
+    storage_fault = (result != PARAMETER_STORE_OK) && (result != PARAMETER_STORE_RECOVERED);
+    Validation_Log(storage_fault ? "[STORE RAM] SAVE ERROR\r\n" : "[STORE RAM] SAVE OK; NOT PERSISTENT\r\n");
+}
+
+void ProductBench_Reload(void)
+{
+    ParameterStore_Value value;
+    const ParameterStore_Result result = ParameterStore_Load(&backend, profile.profile_id, &value);
+    BrakeParameter_Value candidate = BrakeParameter_Default();
+    bool valid = result == PARAMETER_STORE_EMPTY;
+
+    if ((result == PARAMETER_STORE_OK) || (result == PARAMETER_STORE_RECOVERED))
+    {
+        candidate.weight_id = value.weight_id;
+        candidate.level = value.level;
+        valid = BrakeParameter_IsValid(&profile, &candidate);
+    }
+
+    if (valid)
+    {
+        parameter = candidate;
+    }
+
+    storage_fault = !valid;
+    Validation_Log(!valid ? "[STORE RAM] LOAD ERROR\r\n" :
+                   (result == PARAMETER_STORE_EMPTY) ? "[STORE RAM] EMPTY\r\n" : "[STORE RAM] LOAD OK\r\n");
+}
+
+void ProductBench_SelectAxis(uint8_t axis, int8_t sign)
+{
+    if ((axis < 3U) && ((sign == 1) || (sign == -1)))
+    {
+        diagnostic_mount.forward_axis = axis;
+        diagnostic_mount.forward_sign = sign;
+        projection = (VehicleMotion_State){0};
+    }
+}
+
+static void Decimal(char *field, uint32_t value, uint8_t width)
+{
+    while (width != 0U)
+    {
+        --width;
+        field[width] = (char)('0' + value % 10U);
+        value /= 10U;
+    }
+}
+
+void ProductBench_Report(void)
+{
+    char line[] = "[PRODUCT] W=0 L=00 STATE=0 F=00 REQ=00000 AX=+X PROJ=------ BRK/I/V=NA\r\n";
+    line[12] = (char)('0' + parameter.weight_id);
+    Decimal(&line[16], parameter.level, 2U);
+    line[25] = (char)('0' + (uint8_t)status.availability);
+    Decimal(&line[29], status.faults, 2U);
+    Decimal(&line[36], request_state.request, 5U);
+    line[45] = (diagnostic_mount.forward_sign == 1) ? '+' : '-';
+    line[46] = "XYZ"[diagnostic_mount.forward_axis];
+
+    if (projection.projection_valid)
+    {
+        const int32_t value = projection.specific_force_mg;
+        line[53] = (value < 0) ? '-' : '+';
+        Decimal(&line[54], (uint32_t)((value < 0) ? -value : value), 5U);
+    }
+
+    Validation_Log(line);
+}
+
+/* 固定数学用例只使用局部状态；不向真实产品路径注入 Brake 或传感器数据。 */
+void ProductBench_TestScenario(void)
+{
+    BrakeInput_State simulated;
+    const BrakeInput_Config input_config = {10U, 25U};
+    const BrakeParameter_Value simulated_parameter = {2U, 5U};
+    const VehicleMotion_Mount mount = {0U, 1, 0, true};
+    const VehicleMotion_Reference reference = {100, 20U, true, true};
+    static const BrakeCurve_Point points[] = {{0U, 100U}, {500U, 5100U}, {1000U, 8000U}};
+    const BrakeCurve curve = {BENCH_PROFILE_ID, {2U, 5U}, points, 3U, 100U, 50U, 20U};
+    Acceleration_State acceleration = {0};
+    acceleration.quality = ACCELERATION_VALID;
+    acceleration.filtered_mg[0] = -300;
+    acceleration.read_ms = 20U;
+
+    if (!BrakeInput_Init(&simulated, &input_config))
+    {
+        Validation_Log("[SIM ONLY] INIT FAIL\r\n");
+        return;
+    }
+
+    BrakeInput_Update(&simulated, true, true, 10U);
+    BrakeInput_Update(&simulated, true, true, 20U);
+    const VehicleMotion_State motion = VehicleMotion_Evaluate(&acceleration, &mount, &reference, 20U, 30U);
+    System_StatusInput input = {0};
+    input.initialization_complete = true;
+    input.parameters_valid = true;
+    input.mount_confirmed = true;
+    input.motion_trusted = motion.trusted;
+    input.brake = BrakeInput_Get(&simulated, 20U);
+    System_Status sim_status = SystemStatus_Evaluate(&input);
+    BrakeRequest_State sim = {0};
+    sim = BrakeRequest_Step(sim, &profile, &simulated_parameter, &sim_status, &motion, &curve, 10U);
+    const bool rising = sim.active && (sim.request == 1000U) && (motion.deceleration_mg == 400);
+
+    BrakeInput_Update(&simulated, false, true, 21U);
+    input.brake = BrakeInput_Get(&simulated, 21U);
+    sim_status = SystemStatus_Evaluate(&input);
+    sim = BrakeRequest_Step(sim, &profile, &simulated_parameter, &sim_status, &motion, &curve, 1U);
+    const bool released = !sim.active && (sim.request == 0U);
+
+    input.brake = BrakeInput_Get(&simulated, 50U);
+    sim_status = SystemStatus_Evaluate(&input);
+    const bool stale = (input.brake.quality == BRAKE_INPUT_STALE) &&
+                       (sim_status.availability == SYSTEM_INPUT_UNAVAILABLE);
+    Validation_Log((rising && released && stale) ?
+                   "[SIM ONLY] PASS DEC=400 REQ=1000 RELEASE=0 STALE=1\r\n" :
+                   "[SIM ONLY] FAIL; NO POWER\r\n");
+}
