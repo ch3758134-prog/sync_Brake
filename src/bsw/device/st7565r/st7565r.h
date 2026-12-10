@@ -22,6 +22,8 @@ typedef struct
     uint8_t scl;
     uint8_t sda;
     uint8_t contrast;
+    uint8_t resistor_ratio_code; /* V0 稳压器 3 位选择码；需按模组偏压验证。 */
+    bool bias_1_7;               /* false: 1/9；true: 1/7。 */
     uint8_t column_offset;
     uint8_t start_line;  /* RAM 起始行 0～63，独立于 SEG/COM 和列偏移。 */
     bool segment_reverse;

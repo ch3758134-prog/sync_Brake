@@ -160,6 +160,9 @@ const St7565r_Config Board_LcdConfig =
     .sda = BOARD_LCD_SDA,
     /* 负责人实测 EV=30 白光下可接受；最终偏压及温度验证待补。 */
     .contrast = 30U,
+    /* ST7565R Ver.1.7c p.33–34/50：保留已实测的 A2/25 命令，不提高偏压。 */
+    .resistor_ratio_code = 5U,
+    .bias_1_7 = false,
     /* SEG 反向时左边缘存在疑似缺列；4 为当前面板映射候选，须全屏边框确认。 */
     .column_offset = 4U,
     /* LINE=32 实板首页已无半屏循环错位；完整边界仍须复核。 */

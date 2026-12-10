@@ -50,17 +50,18 @@ static void Home(const LcdUi_Model *model)
 {
     Header("制动档");
     Display_Text(66U, 5U, weights[model->weight_index], 1U, true);
-    Display_Text(6U, 22U, "制动等级", 1U, true);
+    /* 等级为设定值；两字放大，避免原四字标签贴近两位数字。 */
+    Display_Text(6U, 18U, "等级", 2U, true);
     /* 两位等级 10 也保留独立区域，不覆盖单位和条形图。 */
     DrawLevel(model->level, (model->level == 10U) ? 62U : 71U, 18U, 3U);
     Display_Text(103U, 29U, "/10", 1U, true);
 
     for (uint8_t index = 0U; index < 10U; ++index)
     {
-        Display_Rect((uint8_t)(6U + index * 12U), 41U, 8U, 6U, index < model->level, true);
+        Display_Rect((uint8_t)(6U + index * 12U), 44U, 8U, 5U, index < model->level, true);
     }
 
-    Display_Text(6U, 49U, (model->status == LCD_UI_BRAKING) ? "制动中" : "工作正常", 1U, true);
+    Display_Text(6U, 51U, (model->status == LCD_UI_BRAKING) ? "制动中" : "正常", 1U, true);
 }
 
 static void Menu(void)
@@ -85,8 +86,10 @@ static void Menu(void)
 
 static void Fault(void)
 {
-    Header("故障");
-    Display_Text(6U, 42U, "请停车后检查", 1U, true);
+    /* 双倍点阵强调状态与动作，不使用低对比度彩色背景。 */
+    Display_Text(39U, 3U, "故障", 2U, true);
+    Display_Line(6U, 30U, 121U, 30U, true);
+    Display_Text(13U, 35U, "停车检查", 2U, true);
 }
 
 bool LcdUi_Render(const LcdUi_Model *model)
@@ -105,7 +108,8 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
     {
         Header("未配置");
-        Display_Text(6U, 28U, "选择重量档", 1U, true);
+        Display_Text(26U, 20U, "重量档", 2U, true);
+        Display_Text(38U, 49U, "确认设置", 1U, true);
     }
     else if ((model->status == LCD_UI_BRAKING) || (current_page == LCD_UI_HOME))
     {
@@ -131,7 +135,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
     else if (current_page == LCD_UI_DIAGNOSTIC)
     {
         Header("工作状态");
-        Display_Text(6U, 28U, "工作正常", 1U, true);
+        Display_Text(13U, 26U, "工作正常", 2U, true);
     }
     else
     {

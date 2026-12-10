@@ -18,7 +18,8 @@
 #define CMD_NORMAL_RAM    (0xA4U)
 #define CMD_NORMAL_PIXEL  (0xA6U)
 #define CMD_BIAS_1_9      (0xA2U)
-#define CMD_RESISTOR_5_5  (0x25U)
+#define CMD_BIAS_1_7      (0xA3U)
+#define CMD_RESISTOR_BASE (0x20U)
 #define CMD_VOLUME        (0x81U)
 #define CMD_BOOSTER       (0xF8U)
 #define CMD_POWER_ALL     (0x2FU)
@@ -152,7 +153,7 @@ bool St7565r_Init(const St7565r_Config *config)
 {
     if (ready || (config == NULL) || !Timebase_IsReady() || !Interrupt_CanWait() ||
         (config->contrast > ST7565R_MAX_CONTRAST) || (config->column_offset > ST7565R_MAX_OFFSET) ||
-        (config->start_line > ST7565R_MAX_START_LINE) ||
+        (config->start_line > ST7565R_MAX_START_LINE) || (config->resistor_ratio_code > 7U) ||
         ((config->transport_init == NULL) != (config->transport_write == NULL)))
     {
         return false;
@@ -190,10 +191,10 @@ bool St7565r_Init(const St7565r_Config *config)
     const uint8_t setup[] =
     {
         CMD_DISPLAY_OFF,
-        CMD_BIAS_1_9,
+        panel.bias_1_7 ? CMD_BIAS_1_7 : CMD_BIAS_1_9,
         panel.segment_reverse ? 0xA1U : 0xA0U,
         panel.common_reverse ? 0xC8U : 0xC0U,
-        CMD_RESISTOR_5_5,
+        (uint8_t)(CMD_RESISTOR_BASE | panel.resistor_ratio_code),
         CMD_VOLUME,
         panel.contrast,
         CMD_BOOSTER,

@@ -15,7 +15,6 @@ static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
 static bool pattern_mode;
 static bool first_frame = true;
 static bool rx_error_reported;
-static uint8_t active_backlight = BOARD_LCD_DEFAULT_BACKLIGHT;
 
 void LcdValidation_Log(const char *text)
 {
@@ -44,16 +43,17 @@ static void DrawPattern(void)
     /* 外框验证 128×64 的实际边界；内框用于辨认四周缺失的像素。 */
     Display_Rect(0U, 0U, 128U, 64U, false, true);
     Display_Rect(4U, 4U, 120U, 56U, false, true);
-    Display_Text(8U, 8U, "制动档", 1U, true);
-    Display_Text(80U, 8U, "制动档", 1U, true);
+    /* 同一字形 12×12 与 24×24 对照，保持外框及实心块。 */
+    Display_Text(8U, 10U, "等级", 1U, true);
+    Display_Text(66U, 6U, "等级", 2U, true);
 
-    for (uint8_t row = 0U; row < 2U; ++row)
+    for (uint8_t row = 0U; row < 1U; ++row)
     {
         for (uint8_t col = 0U; col < 14U; ++col)
         {
             if (((row + col) % 2U) == 0U)
             {
-                Display_Rect((uint8_t)(8U + col * 8U), (uint8_t)(24U + row * 8U), 8U, 8U, true, true);
+                Display_Rect((uint8_t)(8U + col * 8U), (uint8_t)(32U + row * 8U), 8U, 8U, true, true);
             }
         }
     }
@@ -78,31 +78,6 @@ static void Help(void)
     LcdValidation_Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
 }
 
-/* 台架候选色策略：正常/制动白，故障红，未配置黄；文字始终独立表达状态。 */
-static bool UpdateBacklight(void)
-{
-    if (!Board_BacklightConfig.enabled)
-    {
-        return true;
-    }
-
-    const uint8_t color = (model.status == LCD_UI_FAULT) ? BACKLIGHT_RED :
-                          (model.status == LCD_UI_UNCONFIGURED) ? (BACKLIGHT_RED | BACKLIGHT_GREEN) :
-                          BOARD_LCD_DEFAULT_BACKLIGHT;
-
-    if (color != active_backlight)
-    {
-        if (!Backlight_Set(color))
-        {
-            return false;
-        }
-
-        active_backlight = color;
-    }
-
-    return true;
-}
-
 /* 只有台架拥有模拟业务值；未来由真实参数模块校验并回执。 */
 static bool ApplyRequest(const LcdUi_Request *request)
 {
@@ -119,7 +94,6 @@ static bool ApplyRequest(const LcdUi_Request *request)
             if (model.status == LCD_UI_UNCONFIGURED)
             {
                 model.status = LCD_UI_READY;
-                return UpdateBacklight();
             }
 
             break;
@@ -157,7 +131,7 @@ static bool HandleCommand(uint8_t command)
                            (command == 'v') ? LCD_UI_BRAKING :
                            (command == 'f') ? LCD_UI_FAULT : LCD_UI_UNCONFIGURED;
             LcdUi_Reset();
-            return UpdateBacklight() && Render();
+            return Render();
         case '+':
         case '-':
         case 'e':
@@ -206,6 +180,7 @@ bool LcdValidation_Init(void)
     value[33] = (char)('0' + Board_LcdConfig.start_line % 10U);
     LcdValidation_Log("[LCD 参数] ");
     LcdValidation_Log(value);
+    LcdValidation_Log("[LCD] BIAS=1/9 RR=5 WHITE\r\n");
     return Render();
 }
 
