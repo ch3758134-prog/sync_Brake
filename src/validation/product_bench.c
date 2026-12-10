@@ -86,6 +86,9 @@ bool ProductBench_Init(void)
 {
     const BrakeInput_Config config = {10U, 25U};
     parameter = BrakeParameter_Default();
+    diagnostic_mount.forward_axis = 0U;
+    diagnostic_mount.forward_sign = 1;
+    last_run_ms = 0U;
     memset(slots, 0xFF, sizeof(slots));
     started = false;
     storage_fault = false;
