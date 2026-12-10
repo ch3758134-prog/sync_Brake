@@ -30,6 +30,9 @@ static PCTRL_Type *const pin_bases[] = PCTRL_BASE_PTRS;
 static i2c_master_state_t states[I2C_INSTANCE_COUNT];
 static bool ready[I2C_INSTANCE_COUNT];
 static I2c_Phase phases[I2C_INSTANCE_COUNT];
+static bool software[I2C_INSTANCE_COUNT];
+static I2c_Config soft_config[I2C_INSTANCE_COUNT];
+static uint32_t soft_delay[I2C_INSTANCE_COUNT];
 
 typedef struct
 {
@@ -45,12 +48,18 @@ static bool ValidPin(const I2c_Pin *pin)
            (pin->pin < PCTRL_PCR_COUNT) && (pin->mux >= 2U) && (pin->mux <= 7U);
 }
 
-static bool InitPin(const I2c_Pin *pin)
+static bool InitPin(const I2c_Pin *pin, bool gpio_mode)
 {
     GPIO_Type *const gpio = gpio_bases[pin->port];
     PCTRL_Type *const port = pin_bases[pin->port];
 
-    /* LE0 无通用 GPIO 开漏配置位；使用 I2C 外设复用及板上外部上拉。 */
+    /* LE0 无通用 GPIO 开漏位；模拟模式先释放方向，输出锁存始终为低。 */
+    if (gpio_mode)
+    {
+        PINS_DRV_SetPinDirection(gpio, pin->pin, GPIO_INPUT_DIRECTION);
+        (void)PINS_DRV_GetPortIntFlag(gpio);
+        PINS_DRV_ClearPins(gpio, UINT32_C(1) << pin->pin);
+    }
     const pin_settings_config_t config =
     {
         .base = port,
@@ -58,15 +67,15 @@ static bool InitPin(const I2c_Pin *pin)
         .pullConfig = PCTRL_INTERNAL_PULL_NOT_ENABLED,
         .rateSelect = PCTRL_SLOW_SLEW_RATE,
         .driveSelect = PCTRL_LOW_DRIVE_STRENGTH,
-        .mux = (port_mux_t)pin->mux,
+        .mux = gpio_mode ? PCTRL_MUX_AS_GPIO : (port_mux_t)pin->mux,
         .intConfig = PCTRL_DMA_INT_DISABLED,
         .clearIntFlag = true,
         .gpioBase = gpio,
-        .direction = GPIO_UNSPECIFIED_DIRECTION
+        .direction = gpio_mode ? GPIO_INPUT_DIRECTION : GPIO_UNSPECIFIED_DIRECTION
     };
 
     if ((PINS_DRV_Init(1U, &config) != STATUS_SUCCESS) ||
-        ((port->PCR[pin->pin] & PCTRL_PCR_MUX_MASK) != PCTRL_PCR_MUX(pin->mux)))
+        ((port->PCR[pin->pin] & PCTRL_PCR_MUX_MASK) != PCTRL_PCR_MUX(config.mux)))
     {
         return false;
     }
@@ -78,11 +87,67 @@ static bool InitPin(const I2c_Pin *pin)
     return (PINS_DRV_GetPortInputDisable(gpio) & mask) == 0U;
 }
 
+/* 低电平用 GPIO 输出0，高电平只切换为输入，由外部上拉产生。 */
+static void SoftLine(const I2c_Pin *pin, bool release)
+{
+    const uint32_t lock = Interrupt_Lock();
+    PINS_DRV_SetPinDirection(gpio_bases[pin->port], pin->pin,
+                             release ? GPIO_INPUT_DIRECTION : GPIO_OUTPUT_DIRECTION);
+    Interrupt_Unlock(lock);
+}
+
+static bool SoftHigh(const I2c_Pin *pin)
+{
+    return PINS_DRV_ReadPin(gpio_bases[pin->port], pin->pin) != 0U;
+}
+
+/* 每次 NOP 至少一个内核周期，循环开销只延长时间；实际速率须测量。 */
+static void SoftDelay(uint8_t instance)
+{
+    for (uint32_t count = 0U; count < soft_delay[instance]; ++count)
+    {
+        __NOP();
+    }
+}
+
+static bool SoftInit(const I2c_Config *config, uint32_t core_hz)
+{
+    const uint8_t instance = config->instance;
+
+    if (!InitPin(&config->scl, true) || !InitPin(&config->sda, true))
+    {
+        return false;
+    }
+
+    soft_config[instance] = *config;
+    /* 最小半周期5us，保守低速台架验证，不承诺精确100kHz。 */
+    soft_delay[instance] = (core_hz + 199999U) / 200000U;
+    SoftDelay(instance);
+
+    if (!SoftHigh(&config->scl) || !SoftHigh(&config->sda))
+    {
+        return false;
+    }
+
+    software[instance] = true;
+    ready[instance] = true;
+    return true;
+}
+
 /* SDK Deinit 清除内部状态指针并执行 IPC 模块复位。
  * 先屏蔽本实例 IRQ，确保返回后 ISR 不再访问调用方缓冲。
  */
 static void Release(uint8_t instance)
 {
+    if (software[instance])
+    {
+        SoftLine(&soft_config[instance].sda, true);
+        SoftLine(&soft_config[instance].scl, true);
+        ready[instance] = false;
+        software[instance] = false;
+        return;
+    }
+
     const uint32_t irq_state = Interrupt_Lock();
 
     INT_SYS_DisableIRQ(i2c_irqs[instance]);
@@ -111,8 +176,17 @@ bool I2c_Init(const I2c_Config *config)
 
     /* SDK 初始化的空闲检查要求 core/input 的整数比非零。 */
     if (ready[instance] || !Clock_Read(&frequencies) || (frequencies.core_hz < 12000000U) ||
-        !Clock_EnablePeripheral(CLOCK_PERIPHERAL_GPIO) || !Clock_EnablePeripheral(clock) ||
-        !InitPin(&config->scl) || !InitPin(&config->sda))
+        !Clock_EnablePeripheral(CLOCK_PERIPHERAL_GPIO))
+    {
+        return false;
+    }
+
+    if (config->software_mode)
+    {
+        return SoftInit(config, frequencies.core_hz);
+    }
+
+    if (!Clock_EnablePeripheral(clock) || !InitPin(&config->scl, false) || !InitPin(&config->sda, false))
     {
         return false;
     }
@@ -198,6 +272,233 @@ static bool Expired(TransferDeadline *deadline)
            (deadline->stagnant_polls >= I2C_MAX_STAGNANT_POLLS);
 }
 
+/* 释放 SCL 后等待实际高电平，支持从机时钟延展并共享整次传输期限。 */
+static I2c_Result SoftRaiseClock(uint8_t instance, TransferDeadline *deadline)
+{
+    const I2c_Pin *scl = &soft_config[instance].scl;
+    SoftLine(scl, true);
+
+    do
+    {
+        if (Expired(deadline))
+        {
+            return I2C_RESULT_TIMEOUT;
+        }
+
+        if (SoftHigh(scl))
+        {
+            return I2C_RESULT_OK;
+        }
+    } while (true);
+}
+
+static I2c_Result SoftStart(uint8_t instance, TransferDeadline *deadline)
+{
+    const I2c_Config *config = &soft_config[instance];
+    SoftLine(&config->sda, true);
+    SoftDelay(instance);
+    I2c_Result result = SoftRaiseClock(instance, deadline);
+
+    if (result != I2C_RESULT_OK)
+    {
+        return result;
+    }
+
+    SoftDelay(instance);
+
+    if (!SoftHigh(&config->sda))
+    {
+        return I2C_RESULT_ARBITRATION_LOST;
+    }
+
+    SoftLine(&config->sda, false);
+    SoftDelay(instance);
+    SoftLine(&config->scl, false);
+    return I2C_RESULT_OK;
+}
+
+static I2c_Result SoftStop(uint8_t instance, TransferDeadline *deadline)
+{
+    const I2c_Config *config = &soft_config[instance];
+    SoftLine(&config->scl, false);
+    SoftLine(&config->sda, false);
+    SoftDelay(instance);
+    I2c_Result result = SoftRaiseClock(instance, deadline);
+
+    if (result != I2C_RESULT_OK)
+    {
+        return result;
+    }
+
+    SoftDelay(instance);
+    SoftLine(&config->sda, true);
+    SoftDelay(instance);
+    return SoftHigh(&config->sda) ? I2C_RESULT_OK : I2C_RESULT_BUSY;
+}
+
+/* 输出位和 ACK/NACK 均保持开漏；发送1时校验 SDA 没有被外部拉低。 */
+static I2c_Result SoftWriteBit(uint8_t instance, bool high, TransferDeadline *deadline)
+{
+    const I2c_Config *config = &soft_config[instance];
+    SoftLine(&config->sda, high);
+    SoftDelay(instance);
+    I2c_Result result = SoftRaiseClock(instance, deadline);
+
+    if (result != I2C_RESULT_OK)
+    {
+        return result;
+    }
+
+    SoftDelay(instance);
+
+    if (high && !SoftHigh(&config->sda))
+    {
+        return I2C_RESULT_ARBITRATION_LOST;
+    }
+
+    SoftLine(&config->scl, false);
+    return I2C_RESULT_OK;
+}
+
+static I2c_Result SoftReadBit(uint8_t instance, bool *high, TransferDeadline *deadline)
+{
+    const I2c_Config *config = &soft_config[instance];
+    SoftLine(&config->sda, true);
+    SoftDelay(instance);
+    I2c_Result result = SoftRaiseClock(instance, deadline);
+
+    if (result != I2C_RESULT_OK)
+    {
+        return result;
+    }
+
+    SoftDelay(instance);
+    *high = SoftHigh(&config->sda);
+    SoftLine(&config->scl, false);
+    return I2C_RESULT_OK;
+}
+
+static I2c_Result SoftWriteByte(uint8_t instance, uint8_t value, TransferDeadline *deadline)
+{
+    for (uint8_t bit = 0U; bit < 8U; ++bit)
+    {
+        I2c_Result result = SoftWriteBit(instance, (value & 0x80U) != 0U, deadline);
+
+        if (result != I2C_RESULT_OK)
+        {
+            return result;
+        }
+
+        value = (uint8_t)(value << 1U);
+    }
+
+    bool nack;
+    I2c_Result result = SoftReadBit(instance, &nack, deadline);
+
+    if (result != I2C_RESULT_OK)
+    {
+        return result;
+    }
+
+    return nack ? I2C_RESULT_NACK : I2C_RESULT_OK;
+}
+
+static I2c_Result SoftReadByte(uint8_t instance, uint8_t *out, bool last, TransferDeadline *deadline)
+{
+    uint8_t value = 0U;
+
+    for (uint8_t bit = 0U; bit < 8U; ++bit)
+    {
+        bool high;
+        I2c_Result result = SoftReadBit(instance, &high, deadline);
+
+        if (result != I2C_RESULT_OK)
+        {
+            return result;
+        }
+
+        value = (uint8_t)((value << 1U) | (high ? 1U : 0U));
+    }
+
+    I2c_Result result = SoftWriteBit(instance, last, deadline);
+
+    if (result == I2C_RESULT_OK)
+    {
+        *out = value;
+    }
+
+    return result;
+}
+
+static I2c_Result SoftTransfer(uint8_t instance, uint8_t address,
+                               const uint8_t *tx, uint16_t tx_size,
+                               uint8_t *rx, uint16_t rx_size,
+                               TransferDeadline *deadline)
+{
+    const I2c_Config *config = &soft_config[instance];
+
+    if (!SoftHigh(&config->scl) || !SoftHigh(&config->sda))
+    {
+        return I2C_RESULT_BUSY;
+    }
+
+    I2c_Result result = I2C_RESULT_OK;
+
+    if (tx_size != 0U)
+    {
+        phases[instance] = I2C_PHASE_WRITE;
+        result = SoftStart(instance, deadline);
+
+        if (result == I2C_RESULT_OK)
+        {
+            result = SoftWriteByte(instance, (uint8_t)(address << 1U), deadline);
+        }
+
+        for (uint16_t index = 0U; (result == I2C_RESULT_OK) && (index < tx_size); ++index)
+        {
+            result = SoftWriteByte(instance, tx[index], deadline);
+        }
+    }
+
+    if ((result == I2C_RESULT_OK) && (rx_size != 0U))
+    {
+        phases[instance] = I2C_PHASE_READ;
+        result = SoftStart(instance, deadline);
+
+        if (result == I2C_RESULT_OK)
+        {
+            result = SoftWriteByte(instance, (uint8_t)((address << 1U) | 1U), deadline);
+        }
+
+        for (uint16_t index = 0U; (result == I2C_RESULT_OK) && (index < rx_size); ++index)
+        {
+            result = SoftReadByte(instance, &rx[index], (index + 1U) == rx_size, deadline);
+        }
+    }
+
+    /* NACK 仍正常结束事务；仲裁丢失或超时只释放线路，不抢占总线。 */
+    if ((result == I2C_RESULT_OK) || (result == I2C_RESULT_NACK))
+    {
+        const I2c_Result stop = SoftStop(instance, deadline);
+
+        if (stop != I2C_RESULT_OK)
+        {
+            result = stop;
+        }
+    }
+
+    if (result == I2C_RESULT_OK)
+    {
+        phases[instance] = I2C_PHASE_COMPLETE;
+    }
+    else
+    {
+        Release(instance);
+    }
+
+    return result;
+}
+
 /* SDK 在 TX FIFO 清空时可能先报告成功，末尾 ACK/STOP 仍在总线上。
  * 因此除了 SDK 状态，还检查实际错误标志和最后的 STOP。
  */
@@ -275,8 +576,16 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
         return I2C_RESULT_NOT_READY;
     }
 
-    I2C_Type *const base = i2c_bases[instance];
     phases[instance] = I2C_PHASE_BUS_IDLE;
+
+    if (software[instance])
+    {
+        const uint32_t now = Timebase_NowMs();
+        TransferDeadline deadline = {now, now, 0U, timeout_ms};
+        return SoftTransfer(instance, address, tx, tx_size, rx, rx_size, &deadline);
+    }
+
+    I2C_Type *const base = i2c_bases[instance];
 
     if (I2C_Get_MasterBusBusyEvent(base))
     {

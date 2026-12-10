@@ -23,3 +23,7 @@ bus：0 OK，1 INVALID，2 NOT_READY，3 BUSY，4 NACK，5 TIMEOUT，6 ARBITRATI
 ## 首轮故障定位补充
 
 实板启动 LCD TX OK、蓝灯闪烁、红灯常亮、绿灯灭；BMA510 INIT ERROR result=04 bus=06（仲裁丢失）。负责人测量 J17-7、1、2 相对 J17-10 均约3.3V。静态高电平不等于动态时序或接线已验证；J8状态、模块端供电/INT2及上拉仍待核实。此提交只增加失败时的阶段、最近访问寄存器、读写方向及 I2C 事务阶段诊断，不改变引脚、时序、重试策略或传感器参数。stage: 00 NONE,01 STARTUP,02 SELECT,03 RESET,04 RESELECT,05 HEALTH,06 INT2,07 CONFIG,08 FIRST_SAMPLE,09 READY,10 SAMPLE。phase: 0 NONE,1 BUS_IDLE,2 WRITE,3 READ,4 COMPLETE。op R 表示寄存器读（含写地址阶段），W 表示寄存器写。phase 表示最近已接纳事务所在阶段，不是逐字节波形；非总线故障时可能显示上次成功事务。无自动重试。根因未确认。
+
+## GPIO I2C 对照验证
+
+负责人实测 VDD/SCL/SDA 静态均约3.3V，要求先测试 GPIO 模拟 I2C。Board_I2cConfig.software_mode=true，仅将同一 PTD1/PTD0 设为 GPIO；SCL/SDA 输出锁存为0，通过方向切换模拟开漏，释放高电平由外部上拉提供。使用固定保守的最小5us半周期延时、实际 SCL 高电平检查、START/重复START/STOP、ACK/NACK、共享期限和仲裁检查，禁止主动推高或盲目恢复脉冲。实际 SCL 频率未测，不称100kHz。原硬件 I2C1 路径保留，设置 software_mode=false 可回退。BMA510 寄存器、ODR、量程、地址、LCD、LED、其他引脚不变。启动明确输出 GPIO I2C，错误保留 stage/reg/op/phase。正常时仍输出 XYZ。若模拟通过，仅说明该路径与当前硬件可通信，需继续分析硬件 I2C 时序；若失败，结合阶段、J8、模块端电压及波形排查。当前仅台架验证，不连接实际制动输出。

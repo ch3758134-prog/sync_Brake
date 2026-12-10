@@ -98,7 +98,14 @@ static void StopAcquisition(const char *stage, Bma510_Result result)
 
 void Bma510Validation_Init(void)
 {
-    Validation_Log("[BMA510] I2C1 100kHz ADDR=0x18\r\n");
+    if (Board_I2cConfig.software_mode)
+    {
+        Validation_Log("[BMA510] GPIO I2C PTD1/PTD0 ADDR=0x18\r\n");
+    }
+    else
+    {
+        Validation_Log("[BMA510] I2C1 100kHz ADDR=0x18\r\n");
+    }
 
     if (!I2c_Init(&Board_I2cConfig))
     {

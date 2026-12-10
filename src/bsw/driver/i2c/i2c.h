@@ -47,10 +47,11 @@ typedef struct
     I2c_Pin sda;
     uint32_t baud_rate_hz;    /* 当前支持 100 kHz 或 400 kHz。 */
     uint8_t irq_priority;
+    bool software_mode;       /* GPIO 开漏模拟；仅用于台架对照。 */
 } I2c_Config;
 
 /**
- * @brief 初始化 I2C 主机，使用 SDK 中断传输，不启用 DMA。
+ * @brief 初始化 I2C 主机，选择 SDK 中断或 GPIO 模拟传输，不启用 DMA。
  * @note Clock_Init 后、主循环上下文调用。失败可能已配置引脚。
  *       传输失败后须确认总线已恢复，再显式重新初始化。
  * @return true 表示配置检查通过，不代表从机在线。
