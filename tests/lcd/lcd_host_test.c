@@ -53,6 +53,71 @@ int main(void)
     assert(glyph.height == 16U);
     assert(glyph.rows[0] == 0x1040U);
 
+    /* 全量字库覆盖：实际登记的55个中文、46个ASCII及独立数字。 */
+    static const uint16_t chinese_codes[] =
+    {
+        0x4E2DU, 0x4F5CU, 0x4FDDU, 0x505CU, 0x51FAU, 0x521DU, 0x5236U, 0x524DU, 0x529BU,
+        0x52A8U, 0x5355U, 0x53D6U, 0x540EU, 0x56DEU, 0x590DU, 0x59CBU, 0x5B58U, 0x5DE5U,
+        0x5DF2U, 0x5E38U, 0x5F02U, 0x5F53U, 0x6001U, 0x6062U, 0x62E9U, 0x6545U, 0x672AU,
+        0x67E5U, 0x6863U, 0x68C0U, 0x6B63U, 0x6D88U, 0x6F14U, 0x72B6U, 0x786EU, 0x793AU,
+        0x7B49U, 0x7EA7U, 0x7F6EU, 0x83DCU, 0x8BA4U, 0x8BBEU, 0x8BF7U, 0x8DEFU, 0x8F66U,
+        0x8F93U, 0x8FD4U, 0x9009U, 0x914DU, 0x91CDU, 0x91CFU, 0x969CU, 0x9875U, 0x9996U,
+        0x9ED8U,
+    };
+
+    for (unsigned index = 0U; index < sizeof(chinese_codes) / sizeof(chinese_codes[0]); ++index)
+    {
+        Font_GetGlyph(chinese_codes[index], &glyph);
+        assert(glyph.width == 16U && glyph.height == 16U);
+        uint16_t ink = 0U;
+
+        for (uint8_t row = 0U; row < glyph.height; ++row)
+        {
+            /* 两侧留白与17像素字距共同隔离相邻汉字。 */
+            assert((glyph.rows[row] & 0x8001U) == 0U);
+            ink |= glyph.rows[row];
+        }
+
+        assert(ink != 0U);
+    }
+
+    static const char ascii_codes[] = "0123456789 !-./:+?><ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    for (unsigned index = 0U; ascii_codes[index] != '\0'; ++index)
+    {
+        Font_GetGlyph((uint32_t)ascii_codes[index], &glyph);
+        assert(glyph.width == 5U && glyph.height == 7U);
+        uint16_t ink = 0U;
+
+        for (uint8_t row = 0U; row < glyph.height; ++row)
+        {
+            assert((glyph.rows[row] & 0xFFE0U) == 0U);
+            ink |= glyph.rows[row];
+        }
+
+        assert((ink == 0U) == (ascii_codes[index] == ' '));
+    }
+
+    /* 检查修正的闭合部件末端与置字内部横画。 */
+    Font_GetGlyph(0x4E2DU, &glyph);
+    assert(glyph.rows[10] == 0x0180U);
+    Font_GetGlyph(0x540EU, &glyph);
+    assert(glyph.rows[14] == 0x2000U);
+    Font_GetGlyph(0x56DEU, &glyph);
+    assert(glyph.rows[13] == 0U);
+    Font_GetGlyph(0x5F53U, &glyph);
+    assert(glyph.rows[14] == 0U);
+    Font_GetGlyph(0x6863U, &glyph);
+    assert(glyph.rows[14] == 0x0800U);
+    Font_GetGlyph(0x7F6EU, &glyph);
+    assert(glyph.rows[9] == 0x0FF0U);
+    assert(glyph.rows[10] == 0x0810U);
+    assert(glyph.rows[11] == 0x0FF0U);
+    Font_GetGlyph(0x9996U, &glyph);
+    assert(glyph.rows[14] == 0U);
+    Font_GetGlyph(0x9ED8U, &glyph);
+    assert(glyph.rows[1] == 0x7F10U);
+
     /* 重、量的密集横画之间保留间隔，不改变字符宽度。 */
     Font_GetGlyph(0x91CDU, &glyph);
     assert(glyph.width == 16U && glyph.height == 16U);

@@ -100,3 +100,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 字模局部修订：重（U+91CD）、量（U+91CF）在原单色字格基础上手工重新安排密集横画及空白行，仍作为 BrakeSync LCD Bitmap 的 OFL-1.1 派生数据管理。
 
 查（U+67E5）同样进行手工字形修订，调整下半部横画间隔，沿用上述 OFL-1.1 管理。
+
+全量审查局部修订：中、后、回、当、档、置、首的点阵末端或内部横画手工调整；默使用相同 Regular TTC 的 SC face 2、16px 单色渲染，按实际墨迹边界居中放入16×16字格。仍采用 BrakeSync LCD Bitmap 名称及上述 OFL-1.1 许可。其他数据不变。
