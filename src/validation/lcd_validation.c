@@ -11,6 +11,10 @@
 #include "timebase.h"
 #include "validation_log.h"
 
+#define ACCELERATION_REFRESH_MS (200U)
+#define DISPLAY_STEP_MG        (10)
+#define DISPLAY_HYSTERESIS_MG  (8)
+
 static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
 static bool pattern_mode;
 static bool first_frame = true;
@@ -19,6 +23,8 @@ static bool acceleration_page = true;
 static bool acceleration_refresh = true;
 static uint32_t last_acceleration_ms;
 static Acceleration_Quality last_quality;
+static bool last_stable;
+static int32_t shown_centi_g[3];
 
 static void DrawPattern(void)
 {
@@ -182,8 +188,14 @@ bool LcdValidation_Init(void)
     return true;
 }
 
-/* 只用已验证的 ASCII 字形，三行数值为滤波后的传感器坐标系 mg。 */
-static void DrawAcceleration(const Acceleration_State *acceleration)
+/* 对称四舍五入到0.01g；滞回只作用于显示，不修改 ASW 数据。 */
+static int32_t Quantize(int32_t value_mg)
+{
+    return (value_mg >= 0) ? (value_mg + DISPLAY_STEP_MG / 2) / DISPLAY_STEP_MG :
+                            (value_mg - DISPLAY_STEP_MG / 2) / DISPLAY_STEP_MG;
+}
+
+static void DrawAccelerationStatus(const Acceleration_State *acceleration)
 {
     const char *status = "ACC WAIT";
 
@@ -205,31 +217,81 @@ static void DrawAcceleration(const Acceleration_State *acceleration)
             break;
     }
 
-    Display_Clear(false);
+    Display_Rect(0U, 0U, DISPLAY_WIDTH, 10U, true, false);
     Display_Text(4U, 1U, status, 1U, true);
-    Display_Text(110U, 1U, "MG", 1U, true);
+    Display_Text(116U, 1U, "G", 1U, true);
     Display_Line(4U, 10U, 123U, 10U, true);
+}
+
+static void DrawAccelerationAxis(uint8_t axis, bool valid, int32_t centi_g)
+{
+    char line[] = "X: -----";
+    line[0] = "XYZ"[axis];
+
+    if (valid)
+    {
+        const uint32_t magnitude = (uint32_t)((centi_g < 0) ? -centi_g : centi_g);
+        line[2] = (centi_g < 0) ? '-' : (centi_g > 0) ? '+' : ' ';
+        line[3] = (magnitude >= 1000U) ? (char)('0' + magnitude / 1000U) : ' ';
+        line[4] = (char)('0' + (magnitude / 100U) % 10U);
+        line[5] = '.';
+        line[6] = (char)('0' + (magnitude / 10U) % 10U);
+        line[7] = (char)('0' + magnitude % 10U);
+    }
+
+    const uint8_t y = (uint8_t)(13U + 16U * axis);
+    Display_Rect(6U, y, 96U, 14U, true, false);
+    Display_Text(6U, y, line, 2U, true);
+}
+
+/* 页面切换/质量变化立即更新；有效数值仅在跨越显示滞回阈值后重绘对应行。 */
+static void UpdateAcceleration(const Acceleration_State *acceleration)
+{
+    const bool full = acceleration_refresh;
+    const bool quality_changed = last_quality != acceleration->quality;
+    const bool valid = acceleration->quality == ACCELERATION_VALID;
+
+    if (full)
+    {
+        Display_Clear(false);
+    }
+
+    if (full || quality_changed || (last_stable != acceleration->stable))
+    {
+        DrawAccelerationStatus(acceleration);
+    }
 
     for (uint8_t axis = 0U; axis < 3U; ++axis)
     {
-        char line[] = "X:------";
-        line[0] = "XYZ"[axis];
+        bool redraw = full || quality_changed;
 
-        if (acceleration->quality == ACCELERATION_VALID)
+        if (valid)
         {
             const int32_t value = acceleration->filtered_mg[axis];
-            uint32_t magnitude = (uint32_t)((value < 0) ? -value : value);
-            line[2] = (value < 0) ? '-' : '+';
+            const int32_t delta = value - shown_centi_g[axis] * DISPLAY_STEP_MG;
+            const int32_t next = Quantize(value);
 
-            for (uint8_t digit = 0U; digit < 5U; ++digit)
+            if (redraw || (delta >= DISPLAY_HYSTERESIS_MG) || (delta <= -DISPLAY_HYSTERESIS_MG))
             {
-                line[7U - digit] = (char)('0' + magnitude % 10U);
-                magnitude /= 10U;
+                redraw = redraw || (next != shown_centi_g[axis]);
+                shown_centi_g[axis] = next;
             }
         }
+        else
+        {
+            shown_centi_g[axis] = 0;
+        }
 
-        Display_Text(6U, (uint8_t)(13U + 16U * axis), line, 2U, true);
+        if (redraw)
+        {
+            DrawAccelerationAxis(axis, valid, shown_centi_g[axis]);
+        }
     }
+
+    acceleration_refresh = false;
+    last_quality = acceleration->quality;
+    last_stable = acceleration->stable;
+    last_acceleration_ms = Timebase_NowMs();
 }
 
 bool LcdValidation_Run(const Acceleration_State *acceleration)
@@ -258,12 +320,9 @@ bool LcdValidation_Run(const Acceleration_State *acceleration)
 
     if (acceleration_page &&
         (acceleration_refresh || (last_quality != acceleration->quality) ||
-         (!Display_HasPending() && Timebase_Elapsed(last_acceleration_ms, 200U))))
+         (!Display_HasPending() && Timebase_Elapsed(last_acceleration_ms, ACCELERATION_REFRESH_MS))))
     {
-        DrawAcceleration(acceleration);
-        acceleration_refresh = false;
-        last_quality = acceleration->quality;
-        last_acceleration_ms = Timebase_NowMs();
+        UpdateAcceleration(acceleration);
     }
 
     if (Display_HasPending() && !Display_FlushNext())

@@ -27,6 +27,7 @@ static uint16_t observed;
 static bool seen_valid;
 static uint32_t max_read_ms;
 static uint32_t max_gap_ms;
+static uint32_t max_health_ms;
 static Bma510_Sample latest;
 static Bma510Validation_State state = BMA510_VALIDATION_WAITING;
 
@@ -70,12 +71,13 @@ static void Report(uint32_t elapsed_ms)
     FormatSigned(&line[51], ToMg(latest.y, latest.range_g));
     FormatSigned(&line[60], ToMg(latest.z, latest.range_g));
     FormatUnsigned(&line[69], observed, 4U);
-    char timing[] = "[ACC TIME] dt=00000ms Hz=0000 readMax=00000ms gapMax=00000ms\r\n";
+    char timing[] = "[ACC TIME] dt=00000ms Hz=0000 readMax=00000ms gapMax=00000ms healthMax=00000ms\r\n";
     const uint32_t rate = ((uint32_t)observed * 1000U + elapsed_ms / 2U) / elapsed_ms;
     FormatUnsigned(&timing[14], LimitField(elapsed_ms), 5U);
     FormatUnsigned(&timing[25], (rate > 9999U) ? 9999U : rate, 4U);
     FormatUnsigned(&timing[38], LimitField(max_read_ms), 5U);
     FormatUnsigned(&timing[53], LimitField(max_gap_ms), 5U);
+    FormatUnsigned(&timing[71], LimitField(max_health_ms), 5U);
 
     Validation_Log(line);
     Validation_Log(timing);
@@ -213,6 +215,12 @@ Bma510Validation_State Bma510Validation_Run(void)
     {
         last_health = Timebase_NowMs();
         const Bma510_Result result = Bma510_CheckHealth();
+        const uint32_t health_ms = Timebase_NowMs() - last_health;
+
+        if (health_ms > max_health_ms)
+        {
+            max_health_ms = health_ms;
+        }
 
         if (result != BMA510_RESULT_OK)
         {
@@ -317,6 +325,7 @@ Bma510Validation_State Bma510Validation_Run(void)
         observed = 0U;
         max_read_ms = 0U;
         max_gap_ms = 0U;
+        max_health_ms = 0U;
     }
 
     return state;
