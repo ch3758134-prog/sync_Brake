@@ -11,6 +11,7 @@
 #include "uart.h"
 #include "st7565r.h"
 #include "backlight.h"
+#include "bma510.h"
 
 /* GPIO 配置表的逻辑通道，供 Board 和 LED 模块使用。 */
 typedef enum
@@ -35,6 +36,7 @@ extern const Clock_Config Board_ClockConfig;
 extern const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT];
 extern const Uart_Config Board_UartConfig;
 extern const I2c_Config Board_I2cConfig;
+extern const Bma510_Config Board_Bma510Config;
 extern const St7565r_Config Board_LcdConfig;
 extern const Backlight_Config Board_BacklightConfig;
 
@@ -47,7 +49,7 @@ extern const Backlight_Config Board_BacklightConfig;
 #define BOARD_LCD_BLUE_ACTIVE_HIGH  (1U)
 #define BOARD_LCD_DEFAULT_BACKLIGHT (BACKLIGHT_RED | BACKLIGHT_GREEN | BACKLIGHT_BLUE)
 
-/* GCC 配置默认硬件 SPI；未指定的其他构建继续使用旧 GPIO 接线。 */
+/* GCC 默认硬件 SPI；GPIO SPI 回退共用 J18-12/13 物理引脚。 */
 #ifndef BOARD_LCD_HARDWARE_SPI
 #define BOARD_LCD_HARDWARE_SPI (0U)
 #endif
@@ -64,7 +66,6 @@ extern const Backlight_Config Board_BacklightConfig;
 #define BOARD_TIMER_PRIORITY    (1U)
 #define BOARD_GPIO_PRIORITY     (2U)
 
-/* EVB 蓝灯定时中断示例使用 CH1；CH2/3 暂未分配。 */
-#define BOARD_LED_TIMER_CHANNEL (1U)
+/* pTMR CH1/2/3 暂未分配；板载 LED 心跳使用主循环 Timebase。 */
 
 #endif /* BSW_BOARD_CFG_H */

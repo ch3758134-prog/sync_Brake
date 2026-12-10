@@ -22,6 +22,8 @@
 #define REG_ACC_CONF_0             (0x30U)
 #define REG_ACC_CONF_1             (0x31U)
 #define REG_ACC_CONF_2             (0x32U)
+#define REG_INT2_CONF              (0x35U)
+#define REG_INT_MAP_0              (0x36U)
 #define REG_CMD                    (0x7EU)
 
 #define HEALTH_MASK                (0x0FU)
@@ -33,6 +35,7 @@
 #define ACC_ENABLE                 (0x0FU)
 #define ACC_HPM_NORMAL_FILTER       (0xA0U)
 #define ACC_LOW_NOISE_ROLLOFF_60DB  (0x0CU)
+#define INT2_IDLE_HIGH_OUTPUT      (0x01U)
 #define CMD_SOFT_RESET             (0xB6U)
 #define ACC_INVALID_RAW            (0x8000U)
 
@@ -176,6 +179,46 @@ static Bma510_Result WriteConfig(uint8_t reg, uint8_t value)
     }
 
     return WaitTicks(REGISTER_WAIT_TICKS) ? BMA510_RESULT_OK : BMA510_RESULT_TIMEOUT;
+}
+
+/* Figure 1 / §5.2.1.1：I2C 模式需使 INT2 成为输出，避免误选 SPI。
+ * 本驱动不使用 INT2 中断；确认复位后的四个映射寄存器均无事件映射，
+ * 再设置低有效锁存输出（无映射时空闲高），与未用 INT2 接 VDD 相容。
+ */
+static Bma510_Result ConfigureInt2(void)
+{
+    uint8_t mapping[4];
+    Bma510_Result result = ReadRegisters(REG_INT_MAP_0, mapping, sizeof(mapping));
+
+    if (result != BMA510_RESULT_OK)
+    {
+        return result;
+    }
+
+    for (uint8_t index = 0U; index < sizeof(mapping); ++index)
+    {
+        if (mapping[index] != 0U)
+        {
+            return BMA510_RESULT_CONFIG_ERROR;
+        }
+    }
+
+    result = WriteConfig(REG_INT2_CONF, INT2_IDLE_HIGH_OUTPUT);
+
+    if (result != BMA510_RESULT_OK)
+    {
+        return result;
+    }
+
+    uint8_t value;
+    result = ReadRegisters(REG_INT2_CONF, &value, 1U);
+
+    if (result != BMA510_RESULT_OK)
+    {
+        return result;
+    }
+
+    return (value == INT2_IDLE_HIGH_OUTPUT) ? BMA510_RESULT_OK : BMA510_RESULT_CONFIG_ERROR;
 }
 
 static Bma510_Result CheckConfig(void)
@@ -382,6 +425,11 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
     if (result == BMA510_RESULT_OK)
     {
         result = CheckIdentityHealth();
+    }
+
+    if (result == BMA510_RESULT_OK)
+    {
+        result = ConfigureInt2();
     }
 
     if (result == BMA510_RESULT_OK)

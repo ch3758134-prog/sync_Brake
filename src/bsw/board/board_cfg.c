@@ -61,67 +61,67 @@ const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] =
         .pull = GPIO_PULL_UP,
         .initial_high = false
     },
-    /* EVB J17：CS 先置高，RESET 保持低，SCL/SDA/A0 空闲低。 */
+    /* EVB Rev.A J18-9～16：CS 先置高，RESET 保持低，SCL/SDA/A0 空闲低。 */
     [BOARD_LCD_CS] =
     {
-        .port = GPIO_PORT_E,
-        .pin = 5U,
+        .port = GPIO_PORT_C,
+        .pin = 1U,
         .direction = GPIO_OUTPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = true
     },
     [BOARD_LCD_RESET] =
     {
-        .port = GPIO_PORT_E,
-        .pin = 10U,
+        .port = GPIO_PORT_C,
+        .pin = 17U,
         .direction = GPIO_OUTPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = false
     },
     [BOARD_LCD_A0] =
     {
-        .port = GPIO_PORT_E,
-        .pin = 4U,
+        .port = GPIO_PORT_C,
+        .pin = 0U,
         .direction = GPIO_OUTPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = false
     },
     [BOARD_LCD_SCL] =
     {
-        .port = GPIO_PORT_B,
-        .pin = 7U,
+        .port = GPIO_PORT_C,
+        .pin = 16U,
         .direction = GPIO_OUTPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = false
     },
     [BOARD_LCD_SDA] =
     {
-        .port = GPIO_PORT_B,
-        .pin = 6U,
+        .port = GPIO_PORT_C,
+        .pin = 15U,
         .direction = GPIO_OUTPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = false
     },
     [BOARD_LCD_RED] =
     {
-        .port = GPIO_PORT_E,
-        .pin = 3U,
+        .port = GPIO_PORT_C,
+        .pin = 14U,
         .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = !BOARD_LCD_RED_ACTIVE_HIGH
     },
     [BOARD_LCD_GREEN] =
     {
-        .port = GPIO_PORT_D,
-        .pin = 16U,
+        .port = GPIO_PORT_B,
+        .pin = 3U,
         .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = !BOARD_LCD_GREEN_ACTIVE_HIGH
     },
     [BOARD_LCD_BLUE] =
     {
-        .port = GPIO_PORT_D,
-        .pin = 15U,
+        .port = GPIO_PORT_B,
+        .pin = 2U,
         .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = !BOARD_LCD_BLUE_ACTIVE_HIGH
@@ -140,17 +140,25 @@ const Uart_Config Board_UartConfig =
     .parity = UART_PARITY_NONE
 };
 
-/* Rev.A 手册 §9：板载 EEPROM 的 I2C0，PTD1 SCL / PTD0 SDA，J8。 */
+/* 芯片 Rev.2.0 表31：J17-1/2 PTD1/0 ALT5 为 I2C1；板卡手册实例名有误。 */
 const I2c_Config Board_I2cConfig =
 {
-    .instance = 0U,
+    .instance = 1U,
     .scl = {GPIO_PORT_D, 1U, 5U},
     .sda = {GPIO_PORT_D, 0U, 5U},
     .baud_rate_hz = 100000U,
     .irq_priority = 2U
 };
 
-/* HD26675T：首次采用候选方向、列偏移和较低的内部驱动电压。 */
+/* BMA510 首轮台架基线：Bosch Figure 6，100 Hz、±2g。 */
+const Bma510_Config Board_Bma510Config =
+{
+    .bus_config = &Board_I2cConfig,
+    .odr_hz = 100U,
+    .range_g = 2U
+};
+
+/* HD26675T：沿用 LCD 收敛参数；仅迁移 GPIO 接线。 */
 const St7565r_Config Board_LcdConfig =
 {
     .cs = BOARD_LCD_CS,

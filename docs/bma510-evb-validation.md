@@ -1,0 +1,21 @@
+# BMA510 + LCD EVB V2 首轮实测
+
+负责人已完成新接线，蓝牙暂不接。LCD J18-9 CS、10 A0、11 RESET、12 SCL、13 SDA、14 R、15 G、16 B；J19-9 VCC、8 GND。BMA510 J17-1 SCL、2 SDA、7 VDD、10 GND；INT1 暂不接，INT2/CSB 未用保持 VDD（转接板已有处理不重复接）。J2 2-3，J8 EEPROM SCL/SDA 如已隔离须确认传感器侧上拉仍存在。上电前确认 3.3V、真实极性、上拉及电流裕量。禁止连接功率输出。
+
+## 启动及输出
+
+UART1 115200 8N1，启动打印 EVB V2、LCD 参数、BMA510 I2C1 和初始化结果。成功即自动每约200ms输出最新有效 XYZ raw 与 mg，N 为自上次报告以来观察到的有效读取数（非传感器样本计数）。100Hz 是传感器设置值；2ms 为轮询最小间隔，LCD、同步 I2C 与 UART 日志均有开销，尚未实测最坏执行时间，不能承诺采样无遗漏。原 LCD 11 命令不变。板载蓝灯主循环约1Hz闪烁；绿灯表示 LCD 软件传输未报错且有新鲜有效加速度数据；红灯表示实际台架 LCD 或传感器故障。模拟 f 不触发红灯。故障时不发布旧样本，LCD 独立继续运行；硬故障排查后复位，不盲目自动重试。蓝牙、EEPROM 写入、制动输出均未启用。
+
+错误 result 枚举：0 OK，1 NO_DATA，2 INVALID_ARGUMENT，3 NOT_READY，4 BUS_ERROR，5 WRONG_ID，6 HEALTH_ERROR，7 CONFIG_ERROR，8 INVALID_DATA，9 TIMEOUT。
+bus：0 OK，1 INVALID，2 NOT_READY，3 BUSY，4 NACK，5 TIMEOUT，6 ARBITRATION_LOST，7 ERROR。bus 是最近事务结果；非总线类错误的 bus 可能为0。
+
+## 验收
+
+1. 匹配 V2 固件烧录、校验、复位；确认 LCD 正常显示，蓝灯闪烁。
+2. 提供完整启动串口日志。若失败，记录 stage/result/bus，检查 SCL/SDA 静态高电平、INT2 电平和传感器供电；不要随意调地址或实例。
+3. 静置观察 raw 和 mg；任意方向静止三轴合成约1g，轴向平放应有一轴约±1000mg，其他轴接近0（未校准）。
+4. 逐次缓慢翻转，观察正负方向和各轴响应；不定义产品纵向轴、不将读数当作制动需求。
+5. 同时发送 LCD n/e/t/h，确认串口仍有采样输出、页面仍刷新。
+6. 记录实际每200ms的 N、异常、LED状态；下一轮做连续性/六面静态/异常与恢复专项。
+
+此版为板级接入与首次实测候选，未宣称实板通过。GCC 为本次构建入口；Keil 工程源码清单尚未同步，不改其烧录调试配置。

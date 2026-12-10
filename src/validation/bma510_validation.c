@@ -1,0 +1,198 @@
+/**
+ * @file bma510_validation.c
+ * @brief 首轮三轴原始数据、采样新鲜度及通信诊断；不实现制动算法。
+ */
+
+#include "bma510_validation.h"
+
+#include "board_cfg.h"
+#include "timebase.h"
+#include "validation_log.h"
+
+#define POLL_MS        (2U)
+#define REPORT_MS      (200U)
+#define HEALTH_MS      (1000U)
+#define STALE_MS       (100U)
+
+static bool initialized;
+static bool have_sample;
+static bool fault_reported;
+static uint32_t last_poll;
+static uint32_t last_report;
+static uint32_t last_health;
+static uint32_t last_valid;
+static uint16_t observed;
+static Bma510_Sample latest;
+static Bma510Validation_State state = BMA510_VALIDATION_WAITING;
+
+/* 数字格式固定，不使用浮点 printf。 */
+static void FormatUnsigned(char *out, uint32_t value, uint8_t width)
+{
+    while (width > 0U)
+    {
+        --width;
+        out[width] = (char)('0' + value % 10U);
+        value /= 10U;
+    }
+}
+
+static void FormatSigned(char *out, int32_t value)
+{
+    out[0] = (value < 0) ? '-' : '+';
+    const uint32_t magnitude = (uint32_t)((value < 0) ? -value : value);
+    FormatUnsigned(&out[1], magnitude, 5U);
+}
+
+static int32_t ToMg(int16_t raw, uint8_t range_g)
+{
+    /* 16位补码，满量程 range_g 对应 32768 LSB；整数截断误差小于1 mg。 */
+    return (int32_t)raw * (int32_t)range_g * 1000 / 32768;
+}
+
+static void Report(void)
+{
+    char line[] = "[ACC] raw X=+00000 Y=+00000 Z=+00000 mg X=+00000 Y=+00000 Z=+00000 N=0000\r\n";
+    FormatSigned(&line[12], latest.x);
+    FormatSigned(&line[21], latest.y);
+    FormatSigned(&line[30], latest.z);
+    FormatSigned(&line[42], ToMg(latest.x, latest.range_g));
+    FormatSigned(&line[51], ToMg(latest.y, latest.range_g));
+    FormatSigned(&line[60], ToMg(latest.z, latest.range_g));
+    FormatUnsigned(&line[69], observed, 4U);
+    Validation_Log(line);
+    observed = 0U;
+}
+
+static void ReportError(const char *stage, Bma510_Result result)
+{
+    char code[] = " result=00 bus=00\r\n";
+    FormatUnsigned(&code[8], (uint32_t)result, 2U);
+    FormatUnsigned(&code[15], (uint32_t)Bma510_LastBusResult(), 2U);
+    Validation_Log(stage);
+    Validation_Log(code);
+}
+
+/* 传输或配置失败后驱动可能已释放 I2C；保留故障，等待排障后 MCU 复位。 */
+static void StopAcquisition(const char *stage, Bma510_Result result)
+{
+    initialized = false;
+    have_sample = false;
+    state = BMA510_VALIDATION_FAULT;
+    ReportError(stage, result);
+}
+
+void Bma510Validation_Init(void)
+{
+    Validation_Log("[BMA510] I2C1 100kHz ADDR=0x18\r\n");
+
+    if (!I2c_Init(&Board_I2cConfig))
+    {
+        state = BMA510_VALIDATION_FAULT;
+        Validation_Log("[BMA510] I2C INIT ERROR\r\n");
+        return;
+    }
+
+    const Bma510_Result result = Bma510_Init(&Board_Bma510Config);
+
+    if (result != BMA510_RESULT_OK)
+    {
+        StopAcquisition("[BMA510] INIT ERROR", result);
+        return;
+    }
+
+    initialized = true;
+    const uint32_t now = Timebase_NowMs();
+    last_poll = now;
+    last_report = now;
+    last_health = now;
+    last_valid = now;
+    Validation_Log("[BMA510] INIT OK ID=0xC0 HEALTH_MASK=0x0F ODR=100Hz RANGE=2g\r\n");
+}
+
+Bma510Validation_State Bma510Validation_Run(void)
+{
+    if (!initialized)
+    {
+        return state;
+    }
+
+    if (Timebase_Elapsed(last_health, HEALTH_MS))
+    {
+        last_health = Timebase_NowMs();
+        const Bma510_Result result = Bma510_CheckHealth();
+
+        if (result != BMA510_RESULT_OK)
+        {
+            StopAcquisition("[BMA510] HEALTH ERROR", result);
+            return state;
+        }
+    }
+
+    if (Timebase_Elapsed(last_poll, POLL_MS))
+    {
+        last_poll = Timebase_NowMs();
+        const Bma510_Result result = Bma510_ReadRaw(&latest);
+
+        if (result == BMA510_RESULT_OK)
+        {
+            last_valid = latest.read_ms;
+            have_sample = true;
+            state = BMA510_VALIDATION_VALID;
+
+            if (observed < 9999U)
+            {
+                ++observed;
+            }
+
+            if (fault_reported)
+            {
+                Validation_Log("[BMA510] DATA RECOVERED\r\n");
+                fault_reported = false;
+            }
+        }
+        else if (result == BMA510_RESULT_INVALID_DATA)
+        {
+            have_sample = false;
+            state = BMA510_VALIDATION_FAULT;
+
+            if (!fault_reported)
+            {
+                ReportError("[BMA510] INVALID DATA", result);
+                fault_reported = true;
+            }
+        }
+        else if (result != BMA510_RESULT_NO_DATA)
+        {
+            StopAcquisition("[BMA510] READ ERROR", result);
+            return state;
+        }
+    }
+
+    if (Timebase_Elapsed(last_valid, STALE_MS))
+    {
+        have_sample = false;
+        state = BMA510_VALIDATION_FAULT;
+
+        if (!fault_reported)
+        {
+            Validation_Log("[BMA510] DATA STALE\r\n");
+            fault_reported = true;
+        }
+    }
+
+    if (Timebase_Elapsed(last_report, REPORT_MS))
+    {
+        last_report = Timebase_NowMs();
+
+        if (have_sample && (observed != 0U))
+        {
+            Report();
+        }
+        else
+        {
+            observed = 0U;
+        }
+    }
+
+    return state;
+}

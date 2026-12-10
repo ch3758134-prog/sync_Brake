@@ -8,33 +8,12 @@
 #include "board_cfg.h"
 #include "display.h"
 #include "lcd_ui.h"
-
-#define TX_POLL_LIMIT (100000U)
+#include "validation_log.h"
 
 static LcdUi_Model model = {5U, 2U, LCD_UI_READY};
 static bool pattern_mode;
 static bool first_frame = true;
 static bool rx_error_reported;
-
-void LcdValidation_Log(const char *text)
-{
-    while (*text != '\0')
-    {
-        Uart_Result result = UART_RESULT_BUSY;
-
-        for (uint32_t poll = 0U; (poll < TX_POLL_LIMIT) && (result == UART_RESULT_BUSY); ++poll)
-        {
-            result = Uart_TryWriteByte(Board_UartConfig.instance, (uint8_t)*text);
-        }
-
-        if (result != UART_RESULT_OK)
-        {
-            return;
-        }
-
-        ++text;
-    }
-}
 
 static void DrawPattern(void)
 {
@@ -76,8 +55,8 @@ static bool Render(void)
 
 static void Help(void)
 {
-    LcdValidation_Log("+/- 增减或选项 e 确认 q 返回 h 首页\r\n");
-    LcdValidation_Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
+    Validation_Log("+/- 增减或选项 e 确认 q 返回 h 首页\r\n");
+    Validation_Log("n 正常 v 制动 f 故障 u 未配置 t 显示测试 ? 帮助\r\n");
 }
 
 /* 只有台架拥有模拟业务值；未来由真实参数模块校验并回执。 */
@@ -152,14 +131,14 @@ static bool HandleCommand(uint8_t command)
 
             if (!LcdUi_OnAction(action, &model, &request))
             {
-                LcdValidation_Log("[HMI] 操作不可用\r\n");
+                Validation_Log("[HMI] 操作不可用\r\n");
                 return true;
             }
 
             return ApplyRequest(&request) && Render();
         }
         default:
-            LcdValidation_Log("[UART] 未知指令，? 查看帮助\r\n");
+            Validation_Log("[UART] 未知指令，? 查看帮助\r\n");
             return true;
     }
 }
@@ -168,9 +147,9 @@ bool LcdValidation_Init(void)
 {
     LcdUi_Reset();
 #if BOARD_LCD_HARDWARE_SPI
-    LcdValidation_Log("[LCD] SPI2 1000kHz MODE0\r\n");
+    Validation_Log("[LCD] SPI2 1000kHz MODE0\r\n");
 #else
-    LcdValidation_Log("[LCD] GPIO SPI\r\n");
+    Validation_Log("[LCD] GPIO SPI\r\n");
 #endif
     char value[] = "EV=00 SEG=0 COM=0 OFFSET=0 LINE=00\r\n";
     value[3] = (char)('0' + Board_LcdConfig.contrast / 10U);
@@ -180,12 +159,12 @@ bool LcdValidation_Init(void)
     value[25] = (char)('0' + Board_LcdConfig.column_offset);
     value[32] = (char)('0' + Board_LcdConfig.start_line / 10U);
     value[33] = (char)('0' + Board_LcdConfig.start_line % 10U);
-    LcdValidation_Log("[LCD 参数] ");
-    LcdValidation_Log(value);
+    Validation_Log("[LCD 参数] ");
+    Validation_Log(value);
     char analog[] = "[LCD] BIAS=1/9 RR=0\r\n";
     analog[13] = Board_LcdConfig.bias_1_7 ? '7' : '9';
     analog[18] = (char)('0' + Board_LcdConfig.resistor_ratio_code);
-    LcdValidation_Log(analog);
+    Validation_Log(analog);
     return Render();
 }
 
@@ -196,7 +175,7 @@ bool LcdValidation_Run(void)
 
     if ((rx == UART_RESULT_OK) && !HandleCommand(command))
     {
-        LcdValidation_Log("[LCD] 状态更新失败\r\n");
+        Validation_Log("[LCD] 状态更新失败\r\n");
         return false;
     }
 
@@ -204,7 +183,7 @@ bool LcdValidation_Run(void)
     {
         if (!rx_error_reported)
         {
-            LcdValidation_Log("[UART] 接收异常\r\n");
+            Validation_Log("[UART] 接收异常\r\n");
             rx_error_reported = true;
         }
     }
@@ -215,14 +194,14 @@ bool LcdValidation_Run(void)
 
     if (Display_HasPending() && !Display_FlushNext())
     {
-        LcdValidation_Log("[LCD] TX ERROR\r\n");
+        Validation_Log("[LCD] TX ERROR\r\n");
         return false;
     }
 
     if (first_frame && !Display_HasPending())
     {
         first_frame = false;
-        LcdValidation_Log("[LCD] TX OK\r\n");
+        Validation_Log("[LCD] TX OK\r\n");
     }
 
     return true;

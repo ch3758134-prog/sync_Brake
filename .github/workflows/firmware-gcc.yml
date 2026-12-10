@@ -40,6 +40,10 @@ jobs:
         run: |
           cmake --preset gcc-debug
           cmake --build --preset gcc-debug
+      - name: Build GPIO SPI fallback with identical wiring
+        run: |
+          cmake --preset gcc-debug -B build/gcc-gpio-spi -DBRAKESYNC_LCD_HARDWARE_SPI=OFF
+          cmake --build build/gcc-gpio-spi
       - uses: actions/upload-artifact@v4
         with:
           name: BrakeSync-gcc-debug

@@ -3,6 +3,8 @@
 set(FIRMWARE_SOURCES
     "${ROOT}/src/main.c"
     "${ROOT}/src/validation/lcd_validation.c"
+    "${ROOT}/src/validation/bma510_validation.c"
+    "${ROOT}/src/validation/validation_log.c"
     "${ROOT}/src/bsw/board/board.c"
     "${ROOT}/src/bsw/board/board_cfg.c"
     "${SDK}/platform/devices/YTM32B1LE0/startup/gcc/YTM32B1LE0_startup_gcc.S"
