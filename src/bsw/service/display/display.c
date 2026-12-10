@@ -20,6 +20,19 @@ static uint8_t sent_frame[ST7565R_PAGE_COUNT][DISPLAY_WIDTH];
 static uint8_t valid_pages;
 static uint8_t dirty_pages = UINT8_MAX;
 
+/* ST7565R 每个字节对应一列的8个垂直像素，只更新实际变化的字节。 */
+static void ApplyMask(uint8_t page, uint16_t column, uint8_t mask, bool on)
+{
+    const uint8_t old = frame[page][column];
+    const uint8_t value = on ? (uint8_t)(old | mask) : (uint8_t)(old & ~mask);
+
+    if (value != old)
+    {
+        frame[page][column] = value;
+        dirty_pages |= (uint8_t)(1U << page);
+    }
+}
+
 void Display_Clear(bool on)
 {
     const uint8_t value = on ? UINT8_MAX : 0U;
@@ -46,14 +59,7 @@ void Display_Pixel(uint16_t x, uint16_t y, bool on)
 
     const uint8_t page = (uint8_t)(y / 8U);
     const uint8_t bit = (uint8_t)(1U << (y % 8U));
-    const uint8_t old = frame[page][x];
-    const uint8_t value = on ? (uint8_t)(old | bit) : (uint8_t)(old & ~bit);
-
-    if (value != old)
-    {
-        frame[page][x] = value;
-        dirty_pages |= (uint8_t)(1U << page);
-    }
+    ApplyMask(page, x, bit, on);
 }
 
 void Display_Line(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, bool on)
@@ -91,16 +97,49 @@ void Display_Line(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, bool on)
     }
 }
 
+/* 填充区域按页生成掩码；裁剪后仍保留首尾页区域外的像素。 */
+static void FillRect(uint8_t x, uint8_t y, uint16_t right, uint16_t bottom, bool on)
+{
+    right = (right > DISPLAY_WIDTH) ? DISPLAY_WIDTH : right;
+    bottom = (bottom > DISPLAY_HEIGHT) ? DISPLAY_HEIGHT : bottom;
+
+    if (((uint16_t)x >= right) || ((uint16_t)y >= bottom))
+    {
+        return;
+    }
+
+    const uint8_t first = (uint8_t)(y / 8U);
+    const uint8_t last = (uint8_t)((bottom - 1U) / 8U);
+
+    for (uint8_t page = first; page <= last; ++page)
+    {
+        const uint8_t low = (page == first) ? (uint8_t)(y % 8U) : 0U;
+        const uint8_t high = (page == last) ? (uint8_t)((bottom - 1U) % 8U) : 7U;
+        const uint8_t mask = (uint8_t)((UINT32_C(0xFF) << low) & (UINT32_C(0xFF) >> (7U - high)));
+
+        for (uint16_t col = x; col < right; ++col)
+        {
+            ApplyMask(page, col, mask, on);
+        }
+    }
+}
+
 void Display_Rect(uint8_t x, uint8_t y, uint8_t width, uint8_t height, bool filled, bool on)
 {
     const uint16_t right = (uint16_t)x + width;
     const uint16_t bottom = (uint16_t)y + height;
 
+    if (filled)
+    {
+        FillRect(x, y, right, bottom, on);
+        return;
+    }
+
     for (uint16_t row = y; (row < bottom) && (row < DISPLAY_HEIGHT); ++row)
     {
         for (uint16_t col = x; (col < right) && (col < DISPLAY_WIDTH); ++col)
         {
-            if (filled || (row == y) || (col == x) || (row + 1U == bottom) || (col + 1U == right))
+            if ((row == y) || (col == x) || (row + 1U == bottom) || (col + 1U == right))
             {
                 Display_Pixel(col, row, on);
             }
@@ -130,21 +169,57 @@ static uint32_t NextCodepoint(const char **text)
     return '?';
 }
 
-/* 统一绘制字形前景，数字和文字共用相同像素路径。 */
+/* 每个字形列先生成页掩码，再横向复制放大；前景/裁剪语义与原逐像素实现一致。 */
 static void DrawGlyph(uint16_t x, uint16_t y, const Font_Glyph *glyph, uint8_t scale, bool on)
 {
-    for (uint8_t row = 0U; row < glyph->height; ++row)
+    if ((x >= DISPLAY_WIDTH) || (y >= DISPLAY_HEIGHT))
     {
-        for (uint8_t col = 0U; col < glyph->width; ++col)
+        return;
+    }
+
+    const uint16_t bottom = y + (uint16_t)glyph->height * scale;
+    const uint16_t clipped_bottom = (bottom > DISPLAY_HEIGHT) ? DISPLAY_HEIGHT : bottom;
+    const uint8_t first = (uint8_t)(y / 8U);
+    const uint8_t last = (uint8_t)((clipped_bottom - 1U) / 8U);
+
+    for (uint8_t col = 0U; col < glyph->width; ++col)
+    {
+        const uint16_t left = x + (uint16_t)col * scale;
+
+        if (left >= DISPLAY_WIDTH)
         {
-            if ((glyph->rows[row] & (1U << (glyph->width - col - 1U))) != 0U)
+            break;
+        }
+
+        uint8_t masks[ST7565R_PAGE_COUNT] = {0};
+        const uint16_t bit = (uint16_t)(1U << (glyph->width - col - 1U));
+
+        for (uint8_t row = 0U; row < glyph->height; ++row)
+        {
+            const uint16_t top = y + (uint16_t)row * scale;
+
+            if (top >= clipped_bottom)
             {
-                for (uint8_t dy = 0U; dy < scale; ++dy)
+                break;
+            }
+
+            if ((glyph->rows[row] & bit) != 0U)
+            {
+                for (uint8_t dy = 0U; (dy < scale) && (top + dy < clipped_bottom); ++dy)
                 {
-                    for (uint8_t dx = 0U; dx < scale; ++dx)
-                    {
-                        Display_Pixel(x + col * scale + dx, y + row * scale + dy, on);
-                    }
+                    const uint16_t py = top + dy;
+                    masks[py / 8U] |= (uint8_t)(1U << (py % 8U));
+                }
+            }
+        }
+
+        for (uint8_t page = first; page <= last; ++page)
+        {
+            if (masks[page] != 0U)
+            {
+                for (uint8_t dx = 0U; (dx < scale) && (left + dx < DISPLAY_WIDTH); ++dx)
+                {
+                    ApplyMask(page, left + dx, masks[page], on);
                 }
             }
         }

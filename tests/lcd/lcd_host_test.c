@@ -45,6 +45,87 @@ static bool Pixel(uint8_t x, uint8_t y)
     return (pixels[y / 8U][x] & (1U << (y % 8U))) != 0U;
 }
 
+/* 逐像素参考与页式快路径比较，覆盖非对齐、裁剪、清除与不同放大比例。 */
+static void CheckFilledRect(uint8_t x, uint8_t y, uint8_t width, uint8_t height, bool on)
+{
+    Display_Clear(!on);
+    Display_Rect(x, y, width, height, true, on);
+    Flush();
+
+    for (uint8_t py = 0U; py < DISPLAY_HEIGHT; ++py)
+    {
+        for (uint8_t px = 0U; px < DISPLAY_WIDTH; ++px)
+        {
+            const bool inside = (px >= x) && (px < (uint16_t)x + width) &&
+                                (py >= y) && (py < (uint16_t)y + height);
+            assert(Pixel(px, py) == (inside ? on : !on));
+        }
+    }
+}
+
+static void CheckGlyph(uint8_t x, uint8_t y, uint8_t scale, const char *text,
+                       const Font_Glyph *glyph, bool on)
+{
+    Display_Clear(!on);
+
+    if (text == NULL)
+    {
+        Display_Digit(x, y, 5U, on);
+    }
+    else
+    {
+        Display_Text(x, y, text, scale, on);
+    }
+
+    Flush();
+
+    for (uint8_t py = 0U; py < DISPLAY_HEIGHT; ++py)
+    {
+        for (uint8_t px = 0U; px < DISPLAY_WIDTH; ++px)
+        {
+            bool ink = false;
+
+            if ((px >= x) && (py >= y))
+            {
+                const uint16_t col = (px - x) / scale;
+                const uint16_t row = (py - y) / scale;
+
+                if ((col < glyph->width) && (row < glyph->height))
+                {
+                    ink = (glyph->rows[row] & (1U << (glyph->width - col - 1U))) != 0U;
+                }
+            }
+
+            assert(Pixel(px, py) == (ink ? on : !on));
+        }
+    }
+}
+
+static void CheckPageDrawing(void)
+{
+    CheckFilledRect(6U, 13U, 96U, 14U, false);
+    CheckFilledRect(0U, 0U, 128U, 10U, true);
+    CheckFilledRect(124U, 61U, 20U, 20U, false);
+    CheckFilledRect(129U, 64U, 10U, 10U, true);
+    CheckFilledRect(8U, 7U, 0U, 8U, true);
+    CheckFilledRect(8U, 7U, 8U, 0U, false);
+    Font_Glyph glyph;
+    Font_GetGlyph('5', &glyph);
+
+    for (uint8_t scale = 1U; scale <= 4U; ++scale)
+    {
+        CheckGlyph(6U, 13U, scale, "5", &glyph, true);
+        CheckGlyph(124U, 60U, scale, "5", &glyph, false);
+    }
+
+    Font_GetGlyph(0x7B49U, &glyph);
+    CheckGlyph(7U, 5U, 1U, "等", &glyph, true);
+    CheckGlyph(112U, 52U, 4U, "等", &glyph, false);
+    Font_GetDigit(5U, &glyph);
+    CheckGlyph(6U, 9U, 1U, NULL, &glyph, true);
+    CheckGlyph(120U, 51U, 1U, NULL, &glyph, false);
+}
+
 int main(void)
 {
     Font_Glyph glyph;
@@ -210,5 +291,6 @@ int main(void)
     assert(Display_HasPending());
     fail = false;
     Flush();
+    CheckPageDrawing();
     return 0;
 }
