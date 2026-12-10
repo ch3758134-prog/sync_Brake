@@ -53,6 +53,20 @@ int main(void)
     assert(glyph.height == 16U);
     assert(glyph.rows[0] == 0x1040U);
 
+    /* 重、量的密集横画之间保留间隔，不改变字符宽度。 */
+    Font_GetGlyph(0x91CDU, &glyph);
+    assert(glyph.width == 16U && glyph.height == 16U);
+    assert(glyph.rows[5] == 0x1FF8U);
+    assert(glyph.rows[6] == 0x1108U);
+    assert(glyph.rows[7] == 0x1FF8U);
+    Font_GetGlyph(0x91CFU, &glyph);
+    assert(glyph.width == 16U && glyph.height == 16U);
+    assert(glyph.rows[1] == 0x1008U);
+    assert(glyph.rows[3] == 0x1008U);
+    assert(glyph.rows[5] == 0U);
+    assert(glyph.rows[7] == 0x1108U);
+    assert(glyph.rows[9] == 0x1108U);
+
     for (uint8_t digit = 0U; digit < 10U; ++digit)
     {
         Font_GetDigit(digit, &glyph);
