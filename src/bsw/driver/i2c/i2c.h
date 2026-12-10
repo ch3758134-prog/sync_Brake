@@ -22,6 +22,16 @@ typedef enum
     I2C_RESULT_ERROR
 } I2c_Result;
 
+/* 最近一次已接纳事务的阶段；失败后保留，供诊断使用。 */
+typedef enum
+{
+    I2C_PHASE_NONE,
+    I2C_PHASE_BUS_IDLE,
+    I2C_PHASE_WRITE,
+    I2C_PHASE_READ,
+    I2C_PHASE_COMPLETE
+} I2c_Phase;
+
 typedef struct
 {
     Gpio_Port port;
@@ -65,6 +75,9 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
                         const uint8_t *tx, uint16_t tx_size,
                         uint8_t *rx, uint16_t rx_size,
                         uint32_t timeout_ms);
+
+/** @brief 查询最近一次已接纳事务阶段；不访问硬件，释放实例后仍可查询。 */
+I2c_Phase I2c_LastPhase(uint8_t instance);
 
 /** @brief 主循环上下文释放已初始化的实例；不改变板级引脚分配。 */
 bool I2c_Deinit(uint8_t instance);

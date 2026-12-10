@@ -29,6 +29,7 @@ static PCTRL_Type *const pin_bases[] = PCTRL_BASE_PTRS;
 /* SDK 持有状态对象地址，只有本模块可初始化或释放实例。 */
 static i2c_master_state_t states[I2C_INSTANCE_COUNT];
 static bool ready[I2C_INSTANCE_COUNT];
+static I2c_Phase phases[I2C_INSTANCE_COUNT];
 
 typedef struct
 {
@@ -275,6 +276,7 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
     }
 
     I2C_Type *const base = i2c_bases[instance];
+    phases[instance] = I2C_PHASE_BUS_IDLE;
 
     if (I2C_Get_MasterBusBusyEvent(base))
     {
@@ -291,6 +293,7 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
 
     if (tx_size != 0U)
     {
+        phases[instance] = I2C_PHASE_WRITE;
         result = MapStatus(I2C_DRV_MasterSendData(instance, tx, tx_size, rx_size == 0U));
 
         if (result == I2C_RESULT_OK)
@@ -311,6 +314,7 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
 
         if (result == I2C_RESULT_OK)
         {
+            phases[instance] = I2C_PHASE_READ;
             result = MapStatus(I2C_DRV_MasterReceiveData(instance, rx, rx_size, true));
         }
 
@@ -330,7 +334,17 @@ I2c_Result I2c_Transfer(uint8_t instance, uint8_t address,
         Release(instance);
     }
 
+    if (result == I2C_RESULT_OK)
+    {
+        phases[instance] = I2C_PHASE_COMPLETE;
+    }
+
     return result;
+}
+
+I2c_Phase I2c_LastPhase(uint8_t instance)
+{
+    return (instance < I2C_INSTANCE_COUNT) ? phases[instance] : I2C_PHASE_NONE;
 }
 
 bool I2c_Deinit(uint8_t instance)

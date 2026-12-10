@@ -52,21 +52,30 @@ static uint8_t acc_conf_1;
 static uint8_t acc_conf_2;
 static bool ready;
 static I2c_Result last_bus_result = I2C_RESULT_NOT_READY;
+static Bma510_Diagnostic diagnostic;
 
 static Bma510_Result ReadRegisters(uint8_t reg, uint8_t *data, uint16_t size)
 {
+    diagnostic.reg = reg;
+    diagnostic.write = false;
     last_bus_result = I2c_Transfer(bus_instance, BMA510_ADDRESS, &reg, 1U,
                                   data, size, BUS_TIMEOUT_MS);
+
+    diagnostic.phase = I2c_LastPhase(bus_instance);
 
     return (last_bus_result == I2C_RESULT_OK) ? BMA510_RESULT_OK : BMA510_RESULT_BUS_ERROR;
 }
 
 static Bma510_Result WriteRegister(uint8_t reg, uint8_t value)
 {
+    diagnostic.reg = reg;
+    diagnostic.write = true;
     const uint8_t data[2] = {reg, value};
 
     last_bus_result = I2c_Transfer(bus_instance, BMA510_ADDRESS, data, sizeof(data),
                                   NULL, 0U, BUS_TIMEOUT_MS);
+
+    diagnostic.phase = I2c_LastPhase(bus_instance);
 
     return (last_bus_result == I2C_RESULT_OK) ? BMA510_RESULT_OK : BMA510_RESULT_BUS_ERROR;
 }
@@ -392,6 +401,8 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
     }
 
     ready = false;
+    diagnostic = (Bma510_Diagnostic){0};
+    diagnostic.stage = BMA510_STAGE_STARTUP;
     bus_instance = config->bus_config->instance;
     range_g = config->range_g;
     const uint8_t odr = (config->odr_hz == 50U) ? 5U : ((config->odr_hz == 100U) ? 6U : 7U);
@@ -404,6 +415,7 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
         return BMA510_RESULT_TIMEOUT;
     }
 
+    diagnostic.stage = BMA510_STAGE_SELECT;
     Bma510_Result result = SelectI2c(config->bus_config);
 
     if (result != BMA510_RESULT_OK)
@@ -414,35 +426,46 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
     /* 识别成功后才发软复位；兼容 MCU 单独复位而传感器仍供电的情况。
      * §6.1.2 CMD：I2C 写 0xB6 不返回 ACK，随后必须重新选择协议。
      */
+    diagnostic.stage = BMA510_STAGE_RESET;
     (void)WriteRegister(REG_CMD, CMD_SOFT_RESET);
     result = ExpectedNack(config->bus_config, STARTUP_WAIT_TICKS);
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_RESELECT;
         result = SelectI2c(config->bus_config);
     }
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_HEALTH;
         result = CheckIdentityHealth();
     }
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_INT2;
         result = ConfigureInt2();
     }
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_CONFIG;
         result = ApplyConfig();
     }
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_FIRST_SAMPLE;
         result = WaitFirstSample();
     }
 
     ready = (result == BMA510_RESULT_OK);
+
+    if (ready)
+    {
+        diagnostic.stage = BMA510_STAGE_READY;
+    }
 
     return result;
 }
@@ -459,6 +482,7 @@ Bma510_Result Bma510_ReadRaw(Bma510_Sample *sample)
         return BMA510_RESULT_NOT_READY;
     }
 
+    diagnostic.stage = BMA510_STAGE_SAMPLE;
     const Bma510_Result result = ReadSample(sample);
 
     if ((result != BMA510_RESULT_OK) && (result != BMA510_RESULT_NO_DATA) &&
@@ -477,10 +501,12 @@ Bma510_Result Bma510_CheckHealth(void)
         return BMA510_RESULT_NOT_READY;
     }
 
+    diagnostic.stage = BMA510_STAGE_HEALTH;
     Bma510_Result result = CheckIdentityHealth();
 
     if (result == BMA510_RESULT_OK)
     {
+        diagnostic.stage = BMA510_STAGE_CONFIG;
         result = CheckConfig();
     }
 
@@ -495,4 +521,9 @@ Bma510_Result Bma510_CheckHealth(void)
 I2c_Result Bma510_LastBusResult(void)
 {
     return last_bus_result;
+}
+
+Bma510_Diagnostic Bma510_GetDiagnostic(void)
+{
+    return diagnostic;
 }

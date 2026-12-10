@@ -19,3 +19,7 @@ bus：0 OK，1 INVALID，2 NOT_READY，3 BUSY，4 NACK，5 TIMEOUT，6 ARBITRATI
 6. 记录实际每200ms的 N、异常、LED状态；下一轮做连续性/六面静态/异常与恢复专项。
 
 此版为板级接入与首次实测候选，未宣称实板通过。GCC 为本次构建入口；Keil 工程源码清单尚未同步，不改其烧录调试配置。
+
+## 首轮故障定位补充
+
+实板启动 LCD TX OK、蓝灯闪烁、红灯常亮、绿灯灭；BMA510 INIT ERROR result=04 bus=06（仲裁丢失）。负责人测量 J17-7、1、2 相对 J17-10 均约3.3V。静态高电平不等于动态时序或接线已验证；J8状态、模块端供电/INT2及上拉仍待核实。此提交只增加失败时的阶段、最近访问寄存器、读写方向及 I2C 事务阶段诊断，不改变引脚、时序、重试策略或传感器参数。stage: 00 NONE,01 STARTUP,02 SELECT,03 RESET,04 RESELECT,05 HEALTH,06 INT2,07 CONFIG,08 FIRST_SAMPLE,09 READY,10 SAMPLE。phase: 0 NONE,1 BUS_IDLE,2 WRITE,3 READ,4 COMPLETE。op R 表示寄存器读（含写地址阶段），W 表示寄存器写。phase 表示最近已接纳事务所在阶段，不是逐字节波形；非总线故障时可能显示上次成功事务。无自动重试。根因未确认。

@@ -23,6 +23,29 @@ typedef enum
     BMA510_RESULT_TIMEOUT
 } Bma510_Result;
 
+typedef enum
+{
+    BMA510_STAGE_NONE,
+    BMA510_STAGE_STARTUP,
+    BMA510_STAGE_SELECT,
+    BMA510_STAGE_RESET,
+    BMA510_STAGE_RESELECT,
+    BMA510_STAGE_HEALTH,
+    BMA510_STAGE_INT2,
+    BMA510_STAGE_CONFIG,
+    BMA510_STAGE_FIRST_SAMPLE,
+    BMA510_STAGE_READY,
+    BMA510_STAGE_SAMPLE
+} Bma510_Stage;
+
+typedef struct
+{
+    Bma510_Stage stage;
+    uint8_t reg;
+    bool write;
+    I2c_Phase phase;
+} Bma510_Diagnostic;
+
 typedef struct
 {
     const I2c_Config *bus_config;  /* 已初始化的板级 I2C 配置，仅初始化时使用。 */
@@ -60,5 +83,8 @@ Bma510_Result Bma510_CheckHealth(void);
 
 /** @brief 返回最近一次 I2C 事务结果，供调用方区分通信故障。 */
 I2c_Result Bma510_LastBusResult(void);
+
+/** @brief 最近寄存器访问及所在阶段，失败后保留；不发起总线事务。 */
+Bma510_Diagnostic Bma510_GetDiagnostic(void);
 
 #endif /* BSW_DEVICE_BMA510_H */

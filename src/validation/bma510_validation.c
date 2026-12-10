@@ -63,6 +63,20 @@ static void Report(void)
     observed = 0U;
 }
 
+/* 失败后只打印保存的诊断信息，不重新访问故障总线。 */
+static void ReportDiagnostic(void)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    const Bma510_Diagnostic diagnostic = Bma510_GetDiagnostic();
+    char line[] = "[BMA510] stage=00 reg=0x00 op=R phase=0\r\n";
+    FormatUnsigned(&line[15], (uint32_t)diagnostic.stage, 2U);
+    line[24] = hex[diagnostic.reg >> 4U];
+    line[25] = hex[diagnostic.reg & 0x0FU];
+    line[30] = diagnostic.write ? 'W' : 'R';
+    FormatUnsigned(&line[38], (uint32_t)diagnostic.phase, 1U);
+    Validation_Log(line);
+}
+
 static void ReportError(const char *stage, Bma510_Result result)
 {
     char code[] = " result=00 bus=00\r\n";
@@ -70,6 +84,7 @@ static void ReportError(const char *stage, Bma510_Result result)
     FormatUnsigned(&code[15], (uint32_t)Bma510_LastBusResult(), 2U);
     Validation_Log(stage);
     Validation_Log(code);
+    ReportDiagnostic();
 }
 
 /* 传输或配置失败后驱动可能已释放 I2C；保留故障，等待排障后 MCU 复位。 */
