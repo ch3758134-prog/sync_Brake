@@ -423,17 +423,21 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
         return result;
     }
 
-    /* 识别成功后才发软复位；兼容 MCU 单独复位而传感器仍供电的情况。
-     * §6.1.2 CMD：I2C 写 0xB6 不返回 ACK，随后必须重新选择协议。
+    /* 默认保留软复位以消除 MCU 单独复位后的设备残留配置。
+     * 台架冷启动对照按 Figure 1 使用实际 POR，独立验证普通 I2C 读写。
+     * 不在任何通信错误后自动跳过复位，也不将仲裁丢失视为预期 NACK。
      */
-    diagnostic.stage = BMA510_STAGE_RESET;
-    (void)WriteRegister(REG_CMD, CMD_SOFT_RESET);
-    result = ExpectedNack(config->bus_config, STARTUP_WAIT_TICKS);
-
-    if (result == BMA510_RESULT_OK)
+    if (!config->power_on_only)
     {
-        diagnostic.stage = BMA510_STAGE_RESELECT;
-        result = SelectI2c(config->bus_config);
+        diagnostic.stage = BMA510_STAGE_RESET;
+        (void)WriteRegister(REG_CMD, CMD_SOFT_RESET);
+        result = ExpectedNack(config->bus_config, STARTUP_WAIT_TICKS);
+
+        if (result == BMA510_RESULT_OK)
+        {
+            diagnostic.stage = BMA510_STAGE_RESELECT;
+            result = SelectI2c(config->bus_config);
+        }
     }
 
     if (result == BMA510_RESULT_OK)

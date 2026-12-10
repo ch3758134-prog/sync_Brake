@@ -51,6 +51,7 @@ typedef struct
     const I2c_Config *bus_config;  /* 已初始化的板级 I2C 配置，仅初始化时使用。 */
     uint16_t odr_hz;               /* 50、100 或 200 Hz，HPM。 */
     uint8_t range_g;               /* 2、4、8 或 16 g。 */
+    bool power_on_only;            /* 台架冷启动对照；true 要求传感器已实际断电重启。 */
 } Bma510_Config;
 
 typedef struct
@@ -63,7 +64,8 @@ typedef struct
 } Bma510_Sample;
 
 /**
- * @brief 识别并复位设备，完成 I2C 选择、健康检查、配置及首样本检查。
+ * @brief 识别设备，按配置选择复位策略，完成健康检查、配置及首样本检查。
+ * @note power_on_only 仅用于已确认 POR 的台架对照，不适用于 MCU 单独复位。
  * @note 单传感器、单主循环调用方。外部供电须稳定，Timebase 和 I2C 已初始化。
  *       初始化期间独占该总线；预期 NACK 后允许按原板级配置重新初始化 I2C。
  *       失败不发布就绪状态；调用方排除故障并恢复 I2C 后可重新初始化。

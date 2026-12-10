@@ -160,6 +160,15 @@ void Bma510Validation_Init(void)
         return;
     }
 
+    if (Board_Bma510Config.power_on_only)
+    {
+        Validation_Log("[BMA510] BENCH POR ONLY; FULL POWER CYCLE REQUIRED\r\n");
+    }
+    else
+    {
+        Validation_Log("[BMA510] INIT WITH SOFT RESET\r\n");
+    }
+
     const Bma510_Result result = Bma510_Init(&Board_Bma510Config);
 
     if (result != BMA510_RESULT_OK)
