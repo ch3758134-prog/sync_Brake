@@ -403,6 +403,8 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
     ready = false;
     diagnostic = (Bma510_Diagnostic){0};
     diagnostic.stage = BMA510_STAGE_STARTUP;
+    diagnostic.reset_bus_result = I2C_RESULT_NOT_READY;
+    last_bus_result = I2C_RESULT_NOT_READY;
     bus_instance = config->bus_config->instance;
     range_g = config->range_g;
     const uint8_t odr = (config->odr_hz == 50U) ? 5U : ((config->odr_hz == 100U) ? 6U : 7U);
@@ -415,28 +417,86 @@ Bma510_Result Bma510_Init(const Bma510_Config *config)
         return BMA510_RESULT_TIMEOUT;
     }
 
+    I2c_Config startup_bus = *config->bus_config;
+
+    if (config->reset_via_gpio)
+    {
+        startup_bus.software_mode = true;
+    }
+
+    if (!I2c_Init(&startup_bus))
+    {
+        return BMA510_RESULT_BUS_ERROR;
+    }
+
     diagnostic.stage = BMA510_STAGE_SELECT;
-    Bma510_Result result = SelectI2c(config->bus_config);
+    Bma510_Result result = SelectI2c(&startup_bus);
 
     if (result != BMA510_RESULT_OK)
     {
         return result;
     }
 
-    /* 默认保留软复位以消除 MCU 单独复位后的设备残留配置。
-     * 台架冷启动对照按 Figure 1 使用实际 POR，独立验证普通 I2C 读写。
-     * 不在任何通信错误后自动跳过复位，也不将仲裁丢失视为预期 NACK。
+    /* ACC_CONF_0 复位值为0x0F。先禁用并回读，建立复位发生的独立证据。
+     * 仅靠CMD的NACK无法区分地址NACK与复位命令执行。
      */
-    if (!config->power_on_only)
-    {
-        diagnostic.stage = BMA510_STAGE_RESET;
-        (void)WriteRegister(REG_CMD, CMD_SOFT_RESET);
-        result = ExpectedNack(config->bus_config, STARTUP_WAIT_TICKS);
+    diagnostic.stage = BMA510_STAGE_RESET_PREPARE;
+    result = WriteConfig(REG_ACC_CONF_0, ACC_DISABLE);
+    uint8_t marker;
 
-        if (result == BMA510_RESULT_OK)
+    if (result == BMA510_RESULT_OK)
+    {
+        result = ReadRegisters(REG_ACC_CONF_0, &marker, 1U);
+    }
+
+    if (result != BMA510_RESULT_OK)
+    {
+        return result;
+    }
+
+    if ((marker & 0x0FU) != ACC_DISABLE)
+    {
+        return BMA510_RESULT_CONFIG_ERROR;
+    }
+
+    diagnostic.stage = BMA510_STAGE_RESET;
+    (void)WriteRegister(REG_CMD, CMD_SOFT_RESET);
+    diagnostic.reset_bus_result = last_bus_result;
+
+    if ((last_bus_result != I2C_RESULT_OK) && (last_bus_result != I2C_RESULT_NACK))
+    {
+        return BMA510_RESULT_BUS_ERROR;
+    }
+
+    /* NACK时传输层已释放实例；OK时显式释放，等待复位后再切回运行期总线。 */
+    if ((last_bus_result == I2C_RESULT_OK) && !I2c_Deinit(bus_instance))
+    {
+        return BMA510_RESULT_BUS_ERROR;
+    }
+
+    if (!WaitTicks(STARTUP_WAIT_TICKS))
+    {
+        return BMA510_RESULT_TIMEOUT;
+    }
+
+    diagnostic.stage = BMA510_STAGE_RESELECT;
+
+    if (!I2c_Init(config->bus_config))
+    {
+        last_bus_result = I2C_RESULT_NOT_READY;
+        return BMA510_RESULT_BUS_ERROR;
+    }
+
+    result = SelectI2c(config->bus_config);
+
+    if (result == BMA510_RESULT_OK)
+    {
+        diagnostic.stage = BMA510_STAGE_RESET_VERIFY;
+        result = ReadRegisters(REG_ACC_CONF_0, &marker, 1U);
+
+        if ((result == BMA510_RESULT_OK) && ((marker & 0x0FU) != ACC_ENABLE))
         {
-            diagnostic.stage = BMA510_STAGE_RESELECT;
-            result = SelectI2c(config->bus_config);
+            result = BMA510_RESULT_CONFIG_ERROR;
         }
     }
 

@@ -157,7 +157,7 @@ const Bma510_Config Board_Bma510Config =
     .bus_config = &Board_I2cConfig,
     .odr_hz = 100U,
     .range_g = 2U,
-    .power_on_only = true  /* 仅本轮硬件 I2C 冷启动对照；必须整板断电重启。 */
+    .reset_via_gpio = true  /* 启动软复位事务采用已验证的GPIO路径，采样使用硬件I2C1。 */
 };
 
 /* HD26675T：沿用 LCD 收敛参数；仅迁移 GPIO 接线。 */

@@ -59,6 +59,14 @@ typedef struct
 bool I2c_Init(const I2c_Config *config);
 
 /**
+ * @brief 启动前检查总线，SDA 被拉低时最多发送9个恢复时钟，成功后释放两线。
+ * @note 仅限独占单主机、尚未初始化的实例及已就绪时基；不适用于正在写 EEPROM 的总线。
+ *       GPIO 开漏模拟，不主动推高；SCL持续低或恢复失败立即拒绝启动。
+ *       pulses 返回已尝试恢复的时钟数，不含 STOP；返回后须显式 I2c_Init。
+ */
+I2c_Result I2c_RecoverBus(const I2c_Config *config, uint8_t *pulses);
+
+/**
  * @brief 完成一次 7 位地址传输，支持写、读以及写后重复 START 读。
  * @param[in] instance I2C 实例编号。
  * @param[in] address 7 位地址 0x08～0x77，不左移。

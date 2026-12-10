@@ -489,6 +489,99 @@ static I2c_Result SoftStop(uint8_t instance, TransferDeadline *deadline)
     return SoftHigh(&config->sda) ? I2C_RESULT_OK : I2C_RESULT_BUSY;
 }
 
+/* UM10204 §3.1.16：启动时单主机总线清除。禁止在正常传输中抢占总线。 */
+I2c_Result I2c_RecoverBus(const I2c_Config *config, uint8_t *pulses)
+{
+    if (pulses == NULL)
+    {
+        return I2C_RESULT_INVALID;
+    }
+
+    *pulses = 0U;
+
+    if ((config == NULL) || (config->instance >= I2C_INSTANCE_COUNT) ||
+        !ValidPin(&config->scl) || !ValidPin(&config->sda) ||
+        ((config->scl.port == config->sda.port) && (config->scl.pin == config->sda.pin)))
+    {
+        return I2C_RESULT_INVALID;
+    }
+
+    const uint8_t instance = config->instance;
+    Clock_Frequencies frequencies;
+
+    if (ready[instance] || !Timebase_IsReady() || !Interrupt_CanWait() ||
+        !Clock_Read(&frequencies) || (frequencies.core_hz < 12000000U) ||
+        !Clock_EnablePeripheral(CLOCK_PERIPHERAL_GPIO))
+    {
+        return I2C_RESULT_NOT_READY;
+    }
+
+    if (!InitPin(&config->scl, true) || !InitPin(&config->sda, true))
+    {
+        return I2C_RESULT_ERROR;
+    }
+
+    soft_config[instance] = *config;
+    soft_delay[instance] = (frequencies.core_hz + 199999U) / 200000U;
+
+    if (!SoftSettle())
+    {
+        return I2C_RESULT_TIMEOUT;
+    }
+
+    const uint32_t now = Timebase_NowMs();
+    TransferDeadline deadline = {now, now, 0U, 20U};
+    I2c_Result result = SoftRaiseClock(instance, &deadline);
+
+    if (result == I2C_RESULT_OK)
+    {
+        /* SDA 保持释放；只在 SDA 低时发时钟，不超过9次。 */
+        while (!SoftHigh(&config->sda) && (*pulses < 9U))
+        {
+            SoftLine(&config->scl, false);
+            SoftDelay(instance);
+            ++(*pulses);
+            result = SoftRaiseClock(instance, &deadline);
+
+            if (result != I2C_RESULT_OK)
+            {
+                break;
+            }
+
+            SoftDelay(instance);
+        }
+
+        if (result == I2C_RESULT_OK)
+        {
+            if (!SoftHigh(&config->sda))
+            {
+                result = I2C_RESULT_BUSY;
+            }
+            else if (*pulses != 0U)
+            {
+                result = SoftStop(instance, &deadline);
+            }
+        }
+    }
+
+    SoftLine(&config->sda, true);
+    SoftLine(&config->scl, true);
+
+    if (result == I2C_RESULT_OK)
+    {
+        if (!SoftSettle())
+        {
+            result = I2C_RESULT_TIMEOUT;
+        }
+        else if (SoftLevels(config) != 3U)
+        {
+            result = I2C_RESULT_BUSY;
+        }
+    }
+
+    return result;
+}
+
 /* 输出位和 ACK/NACK 均保持开漏；发送1时校验 SDA 没有被外部拉低。 */
 static I2c_Result SoftWriteBit(uint8_t instance, bool high, TransferDeadline *deadline)
 {

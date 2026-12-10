@@ -185,29 +185,24 @@ void Bma510Validation_Init(void)
         Validation_Log("[BMA510] I2C1 100kHz ADDR=0x18\r\n");
     }
 
-    const bool bus_ready = I2c_Init(&Board_I2cConfig);
+    uint8_t pulses;
+    const I2c_Result recovery = I2c_RecoverBus(&Board_I2cConfig, &pulses);
+    char recovery_line[] = "[I2C RECOVER] result=00 pulses=00\r\n";
+    FormatUnsigned(&recovery_line[21], (uint32_t)recovery, 2U);
+    FormatUnsigned(&recovery_line[31], pulses, 2U);
+    Validation_Log(recovery_line);
 
-    if (Board_I2cConfig.software_mode || !bus_ready)
-    {
-        ReportI2cInit();
-    }
-
-    if (!bus_ready)
+    if (recovery != I2C_RESULT_OK)
     {
         Acceleration_Invalidate(ACCELERATION_FAULT);
         state = BMA510_VALIDATION_FAULT;
-        Validation_Log("[BMA510] I2C INIT ERROR\r\n");
+        Validation_Log("[BMA510] BUS RECOVERY ERROR\r\n");
         return;
     }
 
-    if (Board_Bma510Config.power_on_only)
-    {
-        Validation_Log("[BMA510] BENCH POR ONLY; FULL POWER CYCLE REQUIRED\r\n");
-    }
-    else
-    {
-        Validation_Log("[BMA510] INIT WITH SOFT RESET\r\n");
-    }
+    Validation_Log(Board_Bma510Config.reset_via_gpio ?
+                   "[BMA510] STARTUP GPIO SOFT RESET; THEN RUN BUS\r\n" :
+                   "[BMA510] STARTUP SOFT RESET\r\n");
 
     const Bma510_Result result = Bma510_Init(&Board_Bma510Config);
 
@@ -218,6 +213,10 @@ void Bma510Validation_Init(void)
         return;
     }
 
+    const Bma510_Diagnostic reset = Bma510_GetDiagnostic();
+    char reset_line[] = "[BMA510] RESET VERIFIED bus=00\r\n";
+    FormatUnsigned(&reset_line[28], (uint32_t)reset.reset_bus_result, 2U);
+    Validation_Log(reset_line);
     initialized = true;
     const uint32_t now = Timebase_NowMs();
     last_poll = now;
