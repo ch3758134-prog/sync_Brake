@@ -78,6 +78,13 @@ jobs:
         run: python3 simulation/test_lab.py
       - name: Offline calibration and proportional sensitivity study
         run: python3 simulation/r02_study.py --output build/simulation/r02
+      - name: R05 profile contract and R07 candidate behavior regression
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined \
+            -Isrc/asw/brake -Isrc/asw/input -Isrc/asw/motion -Isrc/asw/parameter \
+            simulation/r05_profile_test.c src/asw/brake/proportional_candidate.c \
+            src/asw/input/brake_input.c src/asw/parameter/brake_parameter.c -o /tmp/r05_profile_test
+          /tmp/r05_profile_test
       - name: Configure and build
         run: |
           cmake --preset gcc-debug

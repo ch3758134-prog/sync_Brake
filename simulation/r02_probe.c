@@ -6,6 +6,8 @@
 #include "proportional_candidate.h"
 #endif
 
+#include <stddef.h>
+
 static BrakeInput_State brake_state;
 static Proportional_State control;
 static Proportional_Config settings;
