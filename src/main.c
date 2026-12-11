@@ -19,6 +19,16 @@
 #define SCHEDULE_REPORT_MS (1000U)
 
 static bool backlight_ready;
+static uint32_t counter_per_us;
+static bool counter_ready;
+
+typedef struct
+{
+    uint32_t lcd_us;
+    uint32_t storage_us;
+    uint32_t loop_us;
+    uint32_t tick_loss_us;
+} RuntimeTiming;
 static ParameterFlash_Context flash_context = {{0U, 512U}};
 static ParameterStore_Backend flash_backend;
 
@@ -93,6 +103,72 @@ static void ReportSchedule(uint32_t lcd_ms, uint32_t log_ms, uint32_t loop_ms)
     Validation_Log(line);
 }
 
+/* CH1与CH0共享慢速总线，但不依赖1ms ISR累加；非独立振荡器。 */
+static void InitTimingCounter(void)
+{
+    Clock_Frequencies frequencies;
+    uint32_t before;
+    uint32_t after;
+
+    counter_ready = Clock_Read(&frequencies) && (frequencies.slow_hz >= 1000000U) &&
+                    ((frequencies.slow_hz % 1000000U) == 0U) &&
+                    Timer_StartCounter(BOARD_TIMING_COUNTER_CHANNEL) &&
+                    Timer_ReadCounter(BOARD_TIMING_COUNTER_CHANNEL, &before);
+    if (counter_ready)
+    {
+        counter_per_us = frequencies.slow_hz / 1000000U;
+        const uint32_t start = Timebase_NowMs();
+
+        /* 启动自检有界，不依赖时基必须前进；失败只撤销统计。 */
+        for (uint32_t poll = 0U; poll < 100000U; ++poll)
+        {
+            if (Timebase_Elapsed(start, 2U))
+            {
+                break;
+            }
+        }
+
+        counter_ready = Timer_ReadCounter(BOARD_TIMING_COUNTER_CHANNEL, &after) &&
+                        ((before - after) >= counter_per_us * 500U) &&
+                        ((before - after) <= counter_per_us * 10000U);
+    }
+
+    Validation_Log(counter_ready ? "[HW TIME] COUNTER READY; CH1\r\n" : "[HW TIME] COUNTER UNAVAILABLE\r\n");
+}
+
+static uint32_t Stamp(void)
+{
+    uint32_t count = 0U;
+
+    if (counter_ready && !Timer_ReadCounter(BOARD_TIMING_COUNTER_CHANNEL, &count))
+    {
+        counter_ready = false;
+        Validation_Log("[HW TIME] COUNTER READ ERROR\r\n");
+    }
+
+    return count;
+}
+
+static uint32_t ElapsedUs(uint32_t start, uint32_t end)
+{
+    return counter_ready ? (start - end) / counter_per_us : 0U;
+}
+
+static void ReportHardware(const RuntimeTiming *timing)
+{
+    if (!counter_ready)
+    {
+        return;
+    }
+
+    char line[] = "[HW TIME] lcd=000000000us store=000000000us loop=000000000us tickDiff=000000000us\r\n";
+    FormatMetric(&line[14], timing->lcd_us, 9U);
+    FormatMetric(&line[32], timing->storage_us, 9U);
+    FormatMetric(&line[49], timing->loop_us, 9U);
+    FormatMetric(&line[70], timing->tick_loss_us, 9U);
+    Validation_Log(line);
+}
+
 int main(void)
 {
     if (!Clock_Init(&Board_ClockConfig) || !Gpio_Init(Board_GpioConfig, BOARD_GPIO_COUNT))
@@ -111,6 +187,7 @@ int main(void)
         Stop();
     }
 
+    InitTimingCounter();
     Validation_Log("[SYS] EVB V2 J18 LCD / J17 BMA510; BLE OFF\r\n");
 
     if (!ProductBench_Init())
@@ -163,14 +240,17 @@ int main(void)
     uint32_t lcd_max_ms = 0U;
     uint32_t log_max_ms = 0U;
     uint32_t loop_max_ms = 0U;
+    RuntimeTiming hardware = {0};
 
     for (;;)
     {
+        const uint32_t loop_hw = Stamp();
         const uint32_t loop_start = Timebase_NowMs();
         const Bma510Validation_State sensor = Bma510Validation_Run();
         const Acceleration_State acceleration = Acceleration_Get(Timebase_NowMs());
 
         ProductBench_Run(&acceleration, sensor == BMA510_VALIDATION_FAULT, lcd_ready, Timebase_NowMs());
+        const uint32_t lcd_hw = Stamp();
         const uint32_t lcd_start = Timebase_NowMs();
 
         if (lcd_ready && !LcdValidation_Run(&acceleration))
@@ -180,20 +260,30 @@ int main(void)
         }
 
         RecordMaximum(&lcd_max_ms, Timebase_NowMs() - lcd_start);
+        RecordMaximum(&hardware.lcd_us, ElapsedUs(lcd_hw, Stamp()));
+        const uint32_t storage_hw = Stamp();
+        const uint32_t storage_tick = Timebase_NowMs();
         /* 仅本固件的隔离功率台架许可；禁止移植为车辆运行许可。 */
-        ProductBench_RunStorage(Timebase_NowMs(), true);
+        ProductBench_RunStorage(storage_tick, true);
+        const uint32_t storage_us = ElapsedUs(storage_hw, Stamp());
+        RecordMaximum(&hardware.storage_us, storage_us);
+        const uint32_t tick_us = (Timebase_NowMs() - storage_tick) * 1000U;
+        RecordMaximum(&hardware.tick_loss_us, (storage_us > tick_us) ? storage_us - tick_us : 0U);
         UpdateIndicators(lcd_ready, sensor);
 
         const uint32_t log_start = Timebase_NowMs();
         Validation_LogRun();
         RecordMaximum(&log_max_ms, Timebase_NowMs() - log_start);
         RecordMaximum(&loop_max_ms, Timebase_NowMs() - loop_start);
+        RecordMaximum(&hardware.loop_us, ElapsedUs(loop_hw, Stamp()));
 
         if (Timebase_Elapsed(last_schedule, SCHEDULE_REPORT_MS))
         {
             last_schedule = Timebase_NowMs();
             ReportSchedule(lcd_max_ms, log_max_ms, loop_max_ms);
             ProductBench_Report();
+            ReportHardware(&hardware);
+            hardware = (RuntimeTiming){0};
             lcd_max_ms = 0U;
             log_max_ms = 0U;
             loop_max_ms = 0U;

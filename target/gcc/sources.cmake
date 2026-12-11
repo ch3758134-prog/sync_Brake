@@ -63,6 +63,7 @@ set(FIRMWARE_SOURCES
     "${ROOT}/src/asw/brake/brake_cycle.c"
     "${ROOT}/src/bsw/service/parameter_store/parameter_flash.c"
     "${ROOT}/src/asw/motion/acceleration.c"
+    "${ROOT}/src/asw/motion/sensor_calibration.c"
     "${ROOT}/src/asw/parameter/brake_parameter.c"
     "${ROOT}/src/bsw/service/parameter_store/parameter_store.c"
     "${ROOT}/src/bsw/service/parameter_store/parameter_autosave.c"

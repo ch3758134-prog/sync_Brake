@@ -71,6 +71,7 @@ extern const Flash_Config Board_ParameterFlashConfig;
 #define BOARD_TIMER_PRIORITY    (1U)
 #define BOARD_GPIO_PRIORITY     (2U)
 
-/* pTMR CH1/2/3 暂未分配；板载 LED 心跳使用主循环 Timebase。 */
+/* CH1独占耗时测量；CH2/3未分配。板载LED心跳仍使用主循环Timebase。 */
+#define BOARD_TIMING_COUNTER_CHANNEL (1U)
 
 #endif /* BSW_BOARD_CFG_H */

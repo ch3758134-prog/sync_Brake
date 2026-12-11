@@ -32,6 +32,12 @@ bool Timer_Configure(uint8_t channel, uint32_t period_us, Timer_Callback callbac
 /** @brief 启动已配置的停止通道；true 表示已启动，false 表示状态或参数无效。 */
 bool Timer_Start(uint8_t channel);
 
+/** @brief 启动独占32位自由倒计数通道，不使能通道IRQ；与周期回调互斥。 */
+bool Timer_StartCounter(uint8_t channel);
+
+/** @brief 读取自由倒计数值；两次读取间隔须小于完整回绕周期。 */
+bool Timer_ReadCounter(uint8_t channel, uint32_t *count);
+
 /** @brief 停止运行中的通道并清除事件；true 表示成功，false 表示状态或参数无效。 */
 bool Timer_Stop(uint8_t channel);
 

@@ -117,6 +117,48 @@ bool Timer_Start(uint8_t channel)
     return true;
 }
 
+bool Timer_StartCounter(uint8_t channel)
+{
+    if (!initialized || (channel >= pTMR_CH_COUNT) || running[channel] || (callbacks[channel] != NULL))
+    {
+        return false;
+    }
+
+    const ptmr_user_channel_config_t config =
+    {
+        .periodUnits = pTMR_PERIOD_UNITS_COUNTS,
+        .period = UINT32_MAX,
+        .chainChannel = false,
+        .isInterruptEnabled = false
+    };
+    const uint32_t interrupt_state = Interrupt_Lock();
+    const bool configured = (pTMR_DRV_InitChannel(TIMER_INSTANCE, channel, &config) == STATUS_SUCCESS) &&
+                            (pTMR_DRV_GetTimerPeriodByCount(TIMER_INSTANCE, channel) == UINT32_MAX);
+
+    if (configured)
+    {
+        pTMR_DRV_DisableTimerChannelInterrupt(TIMER_INSTANCE, channel);
+        pTMR_DRV_ClearInterruptFlagTimerChannels(TIMER_INSTANCE, channel);
+        running[channel] = true;
+        pTMR_DRV_StartTimerChannels(TIMER_INSTANCE, channel);
+    }
+
+    Interrupt_Unlock(interrupt_state);
+    return configured;
+}
+
+bool Timer_ReadCounter(uint8_t channel, uint32_t *count)
+{
+    if (!initialized || (channel >= pTMR_CH_COUNT) || !running[channel] ||
+        (callbacks[channel] != NULL) || (count == NULL))
+    {
+        return false;
+    }
+
+    *count = pTMR_DRV_GetCurrentTimerCount(TIMER_INSTANCE, channel);
+    return true;
+}
+
 bool Timer_Stop(uint8_t channel)
 {
     if (!initialized || (channel >= pTMR_CH_COUNT) || !running[channel])

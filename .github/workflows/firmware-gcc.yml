@@ -40,6 +40,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -Isrc/asw/motion tests/motion/acceleration_host_test.c \
             src/asw/motion/acceleration.c -o /tmp/acceleration_host_test
           /tmp/acceleration_host_test
+          cc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Isrc/asw/motion \
+            tests/motion/sensor_calibration_host_test.c src/asw/motion/sensor_calibration.c -o /tmp/sensor_calibration
+          /tmp/sensor_calibration
           cc -std=c11 -Wall -Wextra -Werror -Isrc/asw/motion \
             -Isrc/asw/parameter -Isrc/bsw/service/parameter_store -Isrc/asw/input -Isrc/asw/system -Isrc/asw/brake \
             tests/product/product_host_test.c \
