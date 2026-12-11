@@ -45,7 +45,13 @@ typedef struct
     bool storage_fault;
 } LcdUi_Model;
 
-/** @brief 显示固定模型；非法数据拒绝，故障状态优先于其他页面。 */
+/** @brief 建立或替换绘图快照；不传输LCD。 */
+bool LcdUi_BeginRender(const LcdUi_Model *model);
+bool LcdUi_RenderPending(void);
+/** @brief 每次最多绘制一个布局分片；完成前不得刷新帧缓冲。 */
+void LcdUi_RenderNext(void);
+
+/** @brief 同步完成绘图，仅供Host对照；运行时使用分片接口。 */
 bool LcdUi_Render(const LcdUi_Model *model);
 
 typedef enum

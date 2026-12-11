@@ -24,6 +24,11 @@ static bool first_frame = true;
 static bool rx_error_reported;
 static bool acceleration_page;
 static bool acceleration_refresh = true;
+static uint8_t acceleration_part;
+static uint8_t acceleration_rows;
+static bool acceleration_header;
+static bool acceleration_clear;
+static Acceleration_State acceleration_snapshot;
 static uint32_t last_acceleration_ms;
 static Acceleration_Quality last_quality;
 static bool last_stable;
@@ -36,6 +41,7 @@ static bool panel_release_seen;
 static void DrawPattern(void)
 {
     acceleration_page = false;
+    acceleration_part = 0U;
     Display_Clear(false);
 
     /* 外框验证 128×64 的实际边界；内框用于辨认四周缺失的像素。 */
@@ -71,7 +77,8 @@ static bool Render(void)
     pattern_mode = false;
     acceleration_page = false;
     model = ProductBench_Model();
-    return LcdUi_Render(&model);
+    acceleration_part = 0U;
+    return LcdUi_BeginRender(&model);
 }
 
 static void Help(void)
@@ -121,6 +128,7 @@ static bool HandleCommand(uint8_t command)
         case 'a':
             acceleration_page = true;
             acceleration_refresh = true;
+            acceleration_part = 0U;
             pattern_mode = false;
             return true;
         case 't':
@@ -265,19 +273,14 @@ static void DrawAccelerationAxis(uint8_t axis, bool valid, int32_t centi_g)
 /* 页面切换/质量变化立即更新；有效数值仅在跨越显示滞回阈值后重绘对应行。 */
 static void UpdateAcceleration(const Acceleration_State *acceleration)
 {
-    const bool full = acceleration_refresh;
+    const bool full = acceleration_refresh || (acceleration_part != 0U);
     const bool quality_changed = last_quality != acceleration->quality;
     const bool valid = acceleration->quality == ACCELERATION_VALID;
 
-    if (full)
-    {
-        Display_Clear(false);
-    }
-
-    if (full || quality_changed || (last_stable != acceleration->stable))
-    {
-        DrawAccelerationStatus(acceleration);
-    }
+    acceleration_snapshot = *acceleration;
+    acceleration_clear = full;
+    acceleration_header = full || quality_changed || (last_stable != acceleration->stable);
+    acceleration_rows = 0U;
 
     for (uint8_t axis = 0U; axis < 3U; ++axis)
     {
@@ -302,14 +305,51 @@ static void UpdateAcceleration(const Acceleration_State *acceleration)
 
         if (redraw)
         {
-            DrawAccelerationAxis(axis, valid, shown_centi_g[axis]);
+            acceleration_rows |= (uint8_t)(1U << axis);
         }
     }
 
     acceleration_refresh = false;
     last_quality = acceleration->quality;
     last_stable = acceleration->stable;
-    last_acceleration_ms = Timebase_NowMs();
+    acceleration_part = 1U;
+}
+
+static void DrawAccelerationNext(void)
+{
+    if (acceleration_part == 1U)
+    {
+        if (acceleration_clear)
+        {
+            Display_Clear(false);
+        }
+    }
+    else if (acceleration_part == 2U)
+    {
+        if (acceleration_header)
+        {
+            DrawAccelerationStatus(&acceleration_snapshot);
+        }
+    }
+    else
+    {
+        const uint8_t axis = (uint8_t)(acceleration_part - 3U);
+
+        if ((acceleration_rows & (1U << axis)) != 0U)
+        {
+            DrawAccelerationAxis(axis, acceleration_snapshot.quality == ACCELERATION_VALID, shown_centi_g[axis]);
+        }
+    }
+
+    if (acceleration_part == 5U)
+    {
+        acceleration_part = 0U;
+        last_acceleration_ms = Timebase_NowMs();
+    }
+    else
+    {
+        ++acceleration_part;
+    }
 }
 
 /* 三键低有效，冲突时抑制全部事件，稳定释放30ms后重建状态。 */
@@ -446,9 +486,23 @@ bool LcdValidation_Run(const Acceleration_State *acceleration)
 
     if (acceleration_page &&
         (acceleration_refresh || (last_quality != acceleration->quality) ||
-         (!Display_HasPending() && Timebase_Elapsed(last_acceleration_ms, ACCELERATION_REFRESH_MS))))
+         ((acceleration_part == 0U) && !Display_HasPending() &&
+          Timebase_Elapsed(last_acceleration_ms, ACCELERATION_REFRESH_MS))))
     {
         UpdateAcceleration(acceleration);
+    }
+
+    /* 完整快照画完才允许逐页刷新；单次任务只画一片或传一页。 */
+    if (acceleration_page && (acceleration_part != 0U))
+    {
+        DrawAccelerationNext();
+        return true;
+    }
+
+    if (!pattern_mode && !acceleration_page && LcdUi_RenderPending())
+    {
+        LcdUi_RenderNext();
+        return true;
     }
 
     if (Display_HasPending() && !Display_FlushNext())

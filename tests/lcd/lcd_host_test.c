@@ -249,6 +249,20 @@ int main(void)
     assert(LcdUi_Render(&model));
     Flush();
     assert(writes == 8U);
+    uint8_t baseline[ST7565R_PAGE_COUNT][ST7565R_WIDTH];
+    memcpy(baseline, pixels, sizeof(baseline));
+    assert(LcdUi_BeginRender(&model));
+    for (unsigned part = 0U; part < 8U; ++part)
+    {
+        assert(LcdUi_RenderPending());
+        LcdUi_RenderNext();
+        assert(writes == 8U);
+    }
+
+    assert(!LcdUi_RenderPending());
+    Flush();
+    assert(memcmp(baseline, pixels, sizeof(baseline)) == 0);
+    assert(writes == 8U);
     assert(LcdUi_OnAction(LCD_UI_PLUS, &model, &request));
     assert(request.type == LCD_UI_REQUEST_LEVEL);
     assert(request.value == 6U);
@@ -292,5 +306,13 @@ int main(void)
     fail = false;
     Flush();
     CheckPageDrawing();
+    Display_Clear(false);
+    Display_Rect(125U, 61U, 10U, 10U, false, true);
+    Flush();
+    assert(Pixel(125U, 63U) && Pixel(127U, 61U) && !Pixel(127U, 63U));
+    Display_Clear(false);
+    Display_Rect(2U, 3U, 1U, 1U, false, true);
+    Flush();
+    assert(Pixel(2U, 3U) && !Pixel(3U, 3U));
     return 0;
 }

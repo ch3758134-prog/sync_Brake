@@ -135,15 +135,23 @@ void Display_Rect(uint8_t x, uint8_t y, uint8_t width, uint8_t height, bool fill
         return;
     }
 
-    for (uint16_t row = y; (row < bottom) && (row < DISPLAY_HEIGHT); ++row)
+    if ((width == 0U) || (height == 0U))
     {
-        for (uint16_t col = x; (col < right) && (col < DISPLAY_WIDTH); ++col)
-        {
-            if ((row == y) || (col == x) || (row + 1U == bottom) || (col + 1U == right))
-            {
-                Display_Pixel(col, row, on);
-            }
-        }
+        return;
+    }
+
+    /* 仅绘制四边，裁剪保持原始边界位置，不在裁剪处额外造边。 */
+    FillRect(x, y, right, (uint16_t)y + 1U, on);
+    FillRect(x, y, (uint16_t)x + 1U, bottom, on);
+
+    if ((bottom - 1U) < DISPLAY_HEIGHT)
+    {
+        FillRect(x, (uint8_t)(bottom - 1U), right, bottom, on);
+    }
+
+    if ((right - 1U) < DISPLAY_WIDTH)
+    {
+        FillRect((uint8_t)(right - 1U), y, right, bottom, on);
     }
 }
 

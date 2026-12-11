@@ -53,119 +53,247 @@ static void DrawLevel(uint8_t level, uint8_t x, uint8_t y)
     }
 }
 
-static void Home(const LcdUi_Model *model)
+/* 绘图快照与导航状态隔离；新请求可以替换未完成的画面。 */
+static LcdUi_Model render_model;
+static LcdUi_Page render_page;
+static uint8_t render_focus;
+static uint8_t render_draft;
+static bool render_confirm;
+static uint8_t render_part;
+static bool render_pending;
+
+static void DrawHome(uint8_t part, const LcdUi_Model *model)
 {
-    Header("制动档");
-    Display_Text(72U, 6U, weights[model->weight_index], 1U, true);
-    Display_Text(6U, 24U, "等级", 1U, true);
-    DrawLevel(model->level, (model->level == 10U) ? 63U : 79U, 21U);
-    Display_Text(103U, 31U, "/10", 1U, true);
-    const char *label = (model->status == LCD_UI_BENCH) ? "TEST" :
-                        (model->status == LCD_UI_BRAKING) ? "制动中" : "正常";
-    Display_Text(6U, 47U, model->parameter_pending ? "保存中" : label, 1U, true);
-
-    /* 底部左侧预留三字状态，右侧十格为用户设定等级而非实际制动力。 */
-    for (uint8_t index = 0U; index < 10U; ++index)
+    switch (part)
     {
-        Display_Rect((uint8_t)(62U + index * 6U), 52U, 5U, 8U, index < model->level, true);
-    }
-}
-
-static void Menu(void)
-{
-    Header("设置菜单");
-
-    /* 16 像素字格采用两行滚动窗口，保留全部五个菜单项。 */
-    const uint8_t first = (focus > 0U) ? (uint8_t)(focus - 1U) : 0U;
-
-    for (uint8_t row = 0U; row < 2U; ++row)
-    {
-        const uint8_t item = (uint8_t)(first + row);
-        const uint8_t y = (uint8_t)(23U + row * 20U);
-
-        if (item == focus)
+        case 1U:
+            Header("制动档");
+            break;
+        case 2U:
+            Display_Text(72U, 6U, weights[model->weight_index], 1U, true);
+            break;
+        case 3U:
+            Display_Text(6U, 24U, "等级", 1U, true);
+            Display_Text(103U, 31U, "/10", 1U, true);
+            break;
+        case 4U:
+            DrawLevel(model->level, (model->level == 10U) ? 63U : 79U, 21U);
+            break;
+        case 5U:
         {
-            Display_Rect(6U, y, 3U, 16U, true, true);
+            const char *label = (model->status == LCD_UI_BENCH) ? "TEST" :
+                                (model->status == LCD_UI_BRAKING) ? "制动中" : "正常";
+            Display_Text(6U, 47U, model->parameter_pending ? "保存中" : label, 1U, true);
+            break;
         }
-
-        Display_Text(14U, y, menu_items[item], 1U, true);
+        case 6U:
+            /* 十格为用户等级，不是实际制动力。 */
+            for (uint8_t index = 0U; index < 10U; ++index)
+            {
+                Display_Rect((uint8_t)(62U + index * 6U), 52U, 5U, 8U, index < model->level, true);
+            }
+            break;
+        default:
+            break;
     }
 }
 
-static void Fault(bool storage_fault)
+static void DrawMenuRow(uint8_t row)
 {
-    Display_Text(storage_fault ? 31U : 47U, 6U, storage_fault ? "保存故障" : "故障", 1U, true);
-    Display_Line(6U, 30U, 121U, 30U, true);
-    Display_Text(13U, 37U, "请停车后检查", 1U, true);
+    const uint8_t first = (render_focus > 0U) ? (uint8_t)(render_focus - 1U) : 0U;
+    const uint8_t item = (uint8_t)(first + row);
+    const uint8_t y = (uint8_t)(23U + row * 20U);
+
+    if (item == render_focus)
+    {
+        Display_Rect(6U, y, 3U, 16U, true, true);
+    }
+
+    Display_Text(14U, y, menu_items[item], 1U, true);
 }
 
-bool LcdUi_Render(const LcdUi_Model *model)
+static void DrawPage(uint8_t part, const LcdUi_Model *model)
+{
+    if (model->status == LCD_UI_FAULT)
+    {
+        if (part == 1U)
+        {
+            Display_Text(model->storage_fault ? 31U : 47U, 6U,
+                         model->storage_fault ? "保存故障" : "故障", 1U, true);
+        }
+        else if (part == 2U)
+        {
+            Display_Line(6U, 30U, 121U, 30U, true);
+        }
+        else if (part == 3U)
+        {
+            Display_Text(13U, 37U, "请停车后检查", 1U, true);
+        }
+    }
+    else if ((model->status == LCD_UI_UNCONFIGURED) && (render_page != LCD_UI_WEIGHT))
+    {
+        if (part == 1U)
+        {
+            Header("未配置");
+            Display_Text(96U, 6U, "TEST", 1U, true);
+        }
+        else if (part == 2U)
+        {
+            Display_Text(22U, 24U, "设置重量档", 1U, true);
+        }
+        else if (part == 3U)
+        {
+            Display_Text(47U, 46U, "确认", 1U, true);
+        }
+    }
+    else if ((model->status == LCD_UI_BRAKING) || (render_page == LCD_UI_HOME))
+    {
+        DrawHome(part, model);
+    }
+    else if (render_page == LCD_UI_MENU)
+    {
+        if (part == 1U)
+        {
+            Header("设置菜单");
+        }
+        else if ((part == 2U) || (part == 3U))
+        {
+            DrawMenuRow((uint8_t)(part - 2U));
+        }
+    }
+    else if (render_page == LCD_UI_WEIGHT)
+    {
+        if (part == 1U)
+        {
+            Header("重量制动档");
+        }
+        else if (part == 2U)
+        {
+            Display_Text(17U, 25U, weights[render_draft], 2U, true);
+        }
+        else if (part == 3U)
+        {
+            Display_Text(10U, 46U, "确认", 1U, true);
+            Display_Text(84U, 46U, "返回", 1U, true);
+        }
+    }
+    else if (render_page == LCD_UI_LEVEL)
+    {
+        if (part == 1U)
+        {
+            Header("制动等级");
+        }
+        else if (part == 2U)
+        {
+            DrawLevel(model->level, (model->level == 10U) ? 43U : 59U, 26U);
+            Display_Text(94U, 36U, "/10", 1U, true);
+        }
+    }
+    else if (render_page == LCD_UI_DIAGNOSTIC)
+    {
+        if (part == 1U)
+        {
+            Header("工作状态");
+        }
+        else if (part == 2U)
+        {
+            if (model->status == LCD_UI_BENCH)
+            {
+                Display_Text(6U, 25U, "TEST  BRK/I/V NA", 1U, true);
+            }
+            else
+            {
+                Display_Text(30U, 32U, "工作正常", 1U, true);
+            }
+        }
+        else if ((part == 3U) && (model->status == LCD_UI_BENCH))
+        {
+            Display_Text(6U, 41U, "POWER OFF", 1U, true);
+        }
+    }
+    else
+    {
+        if (part == 1U)
+        {
+            Header("等级默认");
+        }
+        else if (part == 2U)
+        {
+            Display_Text(14U, 24U, "等级", 1U, true);
+            Display_Digit(65U, 21U, 5U, true);
+        }
+        else if (part == 3U)
+        {
+            Display_Rect(render_confirm ? 65U : 6U, 44U, 57U, 18U, false, true);
+        }
+        else if (part == 4U)
+        {
+            Display_Text(18U, 45U, "取消", 1U, true);
+            Display_Text(77U, 45U, "确认", 1U, true);
+        }
+    }
+}
+
+bool LcdUi_BeginRender(const LcdUi_Model *model)
 {
     if (!ValidModel(model))
     {
         return false;
     }
 
-    Display_Clear(false);
+    render_model = *model;
+    render_page = current_page;
+    render_focus = focus;
+    render_draft = draft;
+    render_confirm = confirm_default;
+    render_part = 0U;
+    render_pending = true;
+    return true;
+}
 
-    if (model->status == LCD_UI_FAULT)
+bool LcdUi_RenderPending(void)
+{
+    return render_pending;
+}
+
+void LcdUi_RenderNext(void)
+{
+    if (!render_pending)
     {
-        Fault(model->storage_fault);
+        return;
     }
-    else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
+
+    if (render_part == 0U)
     {
-        Header("未配置");
-        Display_Text(96U, 6U, "TEST", 1U, true);
-        Display_Text(22U, 24U, "设置重量档", 1U, true);
-        Display_Text(47U, 46U, "确认", 1U, true);
+        Display_Clear(false);
     }
-    else if ((model->status == LCD_UI_BRAKING) || (current_page == LCD_UI_HOME))
+    else if (render_part < 7U)
     {
-        Home(model);
-    }
-    else if (current_page == LCD_UI_MENU)
-    {
-        Menu();
-    }
-    else if (current_page == LCD_UI_WEIGHT)
-    {
-        Header("重量制动档");
-        Display_Text(17U, 25U, weights[draft], 2U, true);
-        Display_Text(10U, 46U, "确认", 1U, true);
-        Display_Text(84U, 46U, "返回", 1U, true);
-    }
-    else if (current_page == LCD_UI_LEVEL)
-    {
-        Header("制动等级");
-        DrawLevel(model->level, (model->level == 10U) ? 43U : 59U, 26U);
-        Display_Text(94U, 36U, "/10", 1U, true);
-    }
-    else if (current_page == LCD_UI_DIAGNOSTIC)
-    {
-        Header("工作状态");
-        if (model->status == LCD_UI_BENCH)
-        {
-            Display_Text(6U, 25U, "TEST  BRK/I/V NA", 1U, true);
-            Display_Text(6U, 41U, "POWER OFF", 1U, true);
-        }
-        else
-        {
-            Display_Text(30U, 32U, "工作正常", 1U, true);
-        }
+        DrawPage(render_part, &render_model);
     }
     else
     {
-        Header("等级默认");
-        Display_Text(14U, 24U, "等级", 1U, true);
-        Display_Digit(65U, 21U, 5U, true);
-        Display_Rect(confirm_default ? 65U : 6U, 44U, 57U, 18U, false, true);
-        Display_Text(18U, 45U, "取消", 1U, true);
-        Display_Text(77U, 45U, "确认", 1U, true);
+        if (render_model.parameter_pending && (render_model.status != LCD_UI_FAULT) && (render_page != LCD_UI_HOME))
+        {
+            Display_Text(108U, 6U, "...", 1U, true);
+        }
+
+        render_pending = false;
     }
 
-    if (model->parameter_pending && (model->status != LCD_UI_FAULT) && (current_page != LCD_UI_HOME))
+    ++render_part;
+}
+
+bool LcdUi_Render(const LcdUi_Model *model)
+{
+    if (!LcdUi_BeginRender(model))
     {
-        Display_Text(108U, 6U, "...", 1U, true);
+        return false;
+    }
+
+    while (LcdUi_RenderPending())
+    {
+        LcdUi_RenderNext();
     }
 
     return true;
