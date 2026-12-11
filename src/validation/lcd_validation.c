@@ -10,6 +10,7 @@
 #include "lcd_ui.h"
 #include "key_input.h"
 #include "product_bench.h"
+#include "motion_replay.h"
 #include "timebase.h"
 #include "validation_log.h"
 
@@ -76,7 +77,7 @@ static bool Render(void)
 static void Help(void)
 {
     Validation_Log("a 加速度 h 首页 +/- 增减或选项 e 确认 q 返回\r\n");
-    Validation_Log("AUTO SAVE; b SIM c CAL g CURVES x/y/z +axis X/Y/Z -axis t pattern\r\n");
+    Validation_Log("AUTO SAVE; b SIM c CAL g CURVES m REPLAY x/y/z +axis X/Y/Z -axis t pattern\r\n");
 }
 
 bool LcdValidation_OnAction(LcdUi_Action action)
@@ -133,6 +134,15 @@ static bool HandleCommand(uint8_t command)
         case 'g':
             ProductBench_TestCurves();
             return true;
+        case 'm':
+        {
+            const uint32_t failures = MotionReplay_Run();
+            char line[] = "[MOTION REPLAY] FAILMASK=00; SIM ONLY\r\n";
+            line[25] = (char)('0' + failures / 10U);
+            line[26] = (char)('0' + failures % 10U);
+            Validation_Log(line);
+            return true;
+        }
         case 'b':
             ProductBench_TestScenario();
             return true;

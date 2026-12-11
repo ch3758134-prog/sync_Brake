@@ -12,6 +12,8 @@
 #include "brake_request.h"
 #include "brake_curve_bench.h"
 #include "mount_calibration.h"
+#include "motion_observer.h"
+#include "brake_session.h"
 #include "parameter_store.h"
 #include "parameter_autosave.h"
 #include "validation_log.h"
@@ -25,8 +27,8 @@ static const BrakeParameter_Profile profile = {BENCH_PROFILE_ID, BENCH_WEIGHT_CO
 static BrakeParameter_Value parameter;
 static BrakeInput_State brake_input;
 static System_Status status;
-static BrakeRequest_State request_state;
-static VehicleMotion_State projection;
+static BrakeSession_State session;
+static Motion_Observation projection;
 static VehicleMotion_Mount diagnostic_mount = {0U, 1, 0, true};
 static uint32_t last_run_ms;
 static uint32_t slots[2][PARAMETER_STORE_WORDS];
@@ -108,8 +110,8 @@ bool ProductBench_Init(void)
     calibration = (MountCalibration_State){0};
     relative_valid = false;
     status = (System_Status){0};
-    request_state = (BrakeRequest_State){0};
-    projection = (VehicleMotion_State){0};
+    BrakeSession_Init(&session);
+    projection = (Motion_Observation){0};
     Validation_Log("[PRODUCT] BENCH; BRAKE/I/V NOT CONNECTED; POWER DISABLED\r\n");
     return BrakeInput_Init(&brake_input, &config);
 }
@@ -158,7 +160,10 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
     started = true;
     last_run_ms = now_ms;
-    projection = VehicleMotion_Evaluate(acceleration, &diagnostic_mount, NULL, now_ms, MOTION_MAX_AGE_MS);
+    Motion_Mount mount = {0};
+    mount.confirmed = true; /* 仅诊断轴映射，不代表车辆安装确认。 */
+    mount.forward_q14[diagnostic_mount.forward_axis] = (int16_t)(diagnostic_mount.forward_sign * MOTION_VECTOR_ONE);
+    projection = MotionObserver_Evaluate(acceleration, &mount, NULL, now_ms, MOTION_MAX_AGE_MS, 0U);
 
     System_StatusInput input = {0};
     input.initialization_complete = true;
@@ -183,7 +188,10 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
     /* 诊断轴选择不代表车辆安装已确认；无真实输入、坡度参考或量产曲线。 */
     status = SystemStatus_Evaluate(&input);
-    request_state = BrakeRequest_Step(request_state, &profile, &parameter, &status, &projection, NULL, dt_ms);
+    /* 无真实 Brake、独立参考及批准曲线，维护候选状态但不生成真实请求。 */
+    const BrakeSession_Config session_config = {MOTION_MAX_AGE_MS, 50U};
+    BrakeSession_Update(&session, &session_config, &profile, &parameter, &status, &input.brake,
+                        &projection, NULL, now_ms);
 }
 
 LcdUi_Model ProductBench_Model(void)
@@ -328,7 +336,7 @@ void ProductBench_SelectAxis(uint8_t axis, int8_t sign)
     {
         diagnostic_mount.forward_axis = axis;
         diagnostic_mount.forward_sign = sign;
-        projection = (VehicleMotion_State){0};
+        projection = (Motion_Observation){0};
         calibration = (MountCalibration_State){0};
         relative_valid = false;
     }
@@ -351,13 +359,13 @@ void ProductBench_Report(void)
     Decimal(&line[16], parameter.level, 2U);
     line[25] = (char)('0' + (uint8_t)status.availability);
     Decimal(&line[29], status.faults, 2U);
-    Decimal(&line[36], request_state.request, 5U);
+    Decimal(&line[36], session.request.request, 5U);
     line[45] = (diagnostic_mount.forward_sign == 1) ? '+' : '-';
     line[46] = "XYZ"[diagnostic_mount.forward_axis];
 
     if (projection.projection_valid)
     {
-        const int32_t value = projection.specific_force_mg;
+        const int32_t value = projection.force_mg;
         line[53] = (value < 0) ? '-' : '+';
         Decimal(&line[54], (uint32_t)((value < 0) ? -value : value), 5U);
     }
@@ -379,6 +387,7 @@ void ProductBench_Report(void)
     }
 
     Validation_Log(cal);
+    Validation_Log("[MOTION] DIR=UNKNOWN REF=NONE; NO VERIFIED DECEL\r\n");
     Validation_Log(storage_fault ? "[NVM] FAULT\r\n" : autosave.pending ? "[NVM] PENDING\r\n" : "[NVM] IDLE\r\n");
     Validation_Log(line);
 }

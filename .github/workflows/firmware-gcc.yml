@@ -51,6 +51,7 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -Isrc/validation -Isrc/asw/hmi -Isrc/asw/motion \
             -Isrc/asw/parameter -Isrc/bsw/service/parameter_store -Isrc/asw/input -Isrc/asw/system -Isrc/asw/brake \
             tests/product/product_bench_host_test.c src/validation/product_bench.c \
+            src/asw/motion/motion_observer.c src/asw/brake/brake_session.c \
             src/bsw/service/parameter_store/parameter_autosave.c \
             src/asw/motion/mount_calibration.c src/asw/brake/brake_curve_bench.c \
             src/asw/parameter/brake_parameter.c src/bsw/service/parameter_store/parameter_store.c src/asw/input/brake_input.c \
@@ -66,6 +67,11 @@ jobs:
             src/asw/motion/mount_calibration.c src/asw/brake/brake_curve_bench.c \
             src/asw/parameter/brake_parameter.c src/asw/brake/brake_request.c -o /tmp/calibration_curve_host_test
           /tmp/calibration_curve_host_test
+          cc -std=c11 -Wall -Wextra -Werror -Isrc/validation -Isrc/asw/motion -Isrc/asw/brake \
+            -Isrc/asw/input -Isrc/asw/system -Isrc/asw/parameter tests/product/motion_replay_host_test.c \
+            src/validation/motion_replay.c src/asw/motion/motion_observer.c src/asw/brake/brake_session.c \
+            src/asw/brake/brake_request.c src/asw/parameter/brake_parameter.c -o /tmp/motion_replay_host_test
+          /tmp/motion_replay_host_test
       - name: Configure and build
         run: |
           cmake --preset gcc-debug
