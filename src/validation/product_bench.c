@@ -13,7 +13,7 @@
 #include "brake_curve_bench.h"
 #include "mount_calibration.h"
 #include "motion_observer.h"
-#include "brake_session.h"
+#include "brake_cycle.h"
 #include "parameter_store.h"
 #include "parameter_autosave.h"
 #include "validation_log.h"
@@ -21,17 +21,19 @@
 
 #define BENCH_PROFILE_ID UINT32_C(0x45564231)
 #define BENCH_WEIGHT_COUNT (6U)
-#define BUSINESS_PERIOD_MS (10U)
 #define MOTION_MAX_AGE_MS (30U)
 
 static const BrakeParameter_Profile profile = {BENCH_PROFILE_ID, BENCH_WEIGHT_COUNT};
 static BrakeParameter_Value parameter;
-static BrakeInput_State brake_input;
 static System_Status status;
-static BrakeSession_State session;
+static BrakeCycle_State real_cycle;
 static Motion_Observation projection;
 static VehicleMotion_Mount diagnostic_mount = {0U, 1, 0, true};
 static uint32_t last_run_ms;
+static uint32_t business_gap_max;
+static uint32_t business_late;
+static uint32_t business_overrun;
+static void ReportCandidate(void);
 static uint32_t slots[2][PARAMETER_STORE_WORDS];
 static bool started;
 static bool storage_fault;
@@ -98,11 +100,13 @@ static const ParameterStore_Backend backend = {NULL, RamRead, RamErase, RamProgr
 
 bool ProductBench_Init(void)
 {
-    const BrakeInput_Config config = {10U, 25U};
     parameter = BrakeParameter_Default();
     diagnostic_mount.forward_axis = 0U;
     diagnostic_mount.forward_sign = 1;
     last_run_ms = 0U;
+    business_gap_max = 0U;
+    business_late = 0U;
+    business_overrun = 0U;
     memset(slots, 0xFF, sizeof(slots));
     started = false;
     storage_fault = false;
@@ -113,10 +117,9 @@ bool ProductBench_Init(void)
     relative_valid = false;
     status = (System_Status){0};
     candidate_bench = (CandidateBench_State){0};
-    BrakeSession_Init(&session);
     projection = (Motion_Observation){0};
     Validation_Log("[PRODUCT] BENCH; BRAKE/I/V NOT CONNECTED; POWER DISABLED\r\n");
-    return BrakeInput_Init(&brake_input, &config);
+    return BrakeCycle_Init(&real_cycle);
 }
 
 void ProductBench_UseStorage(const ParameterStore_Backend *storage)
@@ -152,6 +155,7 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
         Validation_Log((candidate_bench.status == CANDIDATE_BENCH_DONE) ?
                        (candidate_bench.failures == 0U ? "[R08 SIM] DONE PASS; NO POWER\r\n" :
                         "[R08 SIM] DONE FAIL; NO POWER\r\n") : "[R08 SIM] ABORT TIMING; NO POWER\r\n");
+        ReportCandidate();
     }
 
     const MountCalibration_Status previous_cal = calibration.status;
@@ -166,9 +170,20 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
     const uint32_t dt_ms = now_ms - last_run_ms;
 
-    if (started && (dt_ms < BUSINESS_PERIOD_MS) && !sensor_fault)
+    if (started && (dt_ms < BRAKE_CYCLE_PERIOD_MS))
     {
         return;
+    }
+
+    if (started)
+    {
+        if (dt_ms > business_gap_max)
+        {
+            business_gap_max = dt_ms;
+        }
+
+        business_late += (dt_ms > BRAKE_CYCLE_PERIOD_MS) ? 1U : 0U;
+        business_overrun += (dt_ms >= BRAKE_CYCLE_MAX_GAP_MS) ? 1U : 0U;
     }
 
     started = true;
@@ -181,7 +196,9 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
     System_StatusInput input = {0};
     input.initialization_complete = true;
     input.parameters_valid = BrakeParameter_IsValid(&profile, &parameter);
-    input.brake = BrakeInput_Get(&brake_input, now_ms);
+    /* 当前没有真实Brake、确认安装投影或批准标定；不借用诊断轴和试验表。 */
+    BrakeCycle_Run(&real_cycle, NULL, NULL, NULL, true, now_ms);
+    input.brake = real_cycle.event;
 
     if (sensor_fault || (acceleration == NULL) ||
         ((acceleration->quality != ACCELERATION_VALID) && (acceleration->quality != ACCELERATION_WAITING)))
@@ -201,10 +218,7 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
     /* 诊断轴选择不代表车辆安装已确认；无真实输入、坡度参考或量产曲线。 */
     status = SystemStatus_Evaluate(&input);
-    /* 无真实 Brake、独立参考及批准曲线，维护候选状态但不生成真实请求。 */
-    const BrakeSession_Config session_config = {MOTION_MAX_AGE_MS, 50U};
-    BrakeSession_Update(&session, &session_config, &profile, &parameter, &status, &input.brake,
-                        &projection, NULL, now_ms);
+    /* 实际功率接口仍未接入；此状态只供诊断。 */
 }
 
 LcdUi_Model ProductBench_Model(void)
@@ -367,9 +381,21 @@ static void Decimal(char *field, uint32_t value, uint8_t width)
 
 void ProductBench_StartCandidate(bool fault, uint32_t now_ms)
 {
-    if (storage_fault || !CandidateBench_Start(&candidate_bench, parameter, fault, now_ms))
+    if (candidate_bench.status == CANDIDATE_BENCH_RUNNING)
     {
-        Validation_Log("[R08 SIM] START DENIED; CONFIGURE WEIGHT / CHECK STATUS\r\n");
+        Validation_Log("[R08 SIM] START DENIED; BUSY\r\n");
+        return;
+    }
+
+    if (storage_fault)
+    {
+        Validation_Log("[R08 SIM] START DENIED; STORAGE FAULT\r\n");
+        return;
+    }
+
+    if (!CandidateBench_Start(&candidate_bench, parameter, fault, now_ms))
+    {
+        Validation_Log("[R08 SIM] START DENIED; CONFIGURE WEIGHT\r\n");
         return;
     }
 
@@ -379,8 +405,15 @@ void ProductBench_StartCandidate(bool fault, uint32_t now_ms)
 
 void ProductBench_CancelCandidate(void)
 {
+    if (candidate_bench.status != CANDIDATE_BENCH_RUNNING)
+    {
+        Validation_Log("[R08 SIM] CANCEL IGNORED; NOT RUNNING\r\n");
+        return;
+    }
+
     CandidateBench_Cancel(&candidate_bench);
-    Validation_Log("[R08 SIM] CANCEL COMMAND; NO POWER\r\n");
+    Validation_Log("[R08 SIM] CANCELLED; NO POWER\r\n");
+    ReportCandidate();
 }
 
 static void ReportCandidate(void)
@@ -395,7 +428,7 @@ static void ReportCandidate(void)
     line[16] = (char)('0' + candidate_bench.parameter.weight_id);
     Decimal(&line[20], candidate_bench.parameter.level, 2U);
     Decimal(&line[28], candidate_bench.step, 3U);
-    Decimal(&line[36], candidate_bench.control.request, 5U);
+    Decimal(&line[36], candidate_bench.cycle.control.request, 5U);
     Decimal(&line[47], candidate_bench.peak, 5U);
     Decimal(&line[56], candidate_bench.active_steps, 3U);
     Decimal(&line[66], candidate_bench.fault_steps, 3U);
@@ -405,13 +438,17 @@ static void ReportCandidate(void)
 
 void ProductBench_Report(void)
 {
-    ReportCandidate();
+    if (candidate_bench.status == CANDIDATE_BENCH_RUNNING)
+    {
+        ReportCandidate();
+    }
+
     char line[] = "[PRODUCT] W=0 L=00 STATE=0 F=00 REQ=00000 AX=+X PROJ=------ BRK/I/V=NA\r\n";
     line[12] = (char)('0' + parameter.weight_id);
     Decimal(&line[16], parameter.level, 2U);
     line[25] = (char)('0' + (uint8_t)status.availability);
     Decimal(&line[29], status.faults, 2U);
-    Decimal(&line[36], session.request.request, 5U);
+    Decimal(&line[36], real_cycle.control.request, 5U);
     line[45] = (diagnostic_mount.forward_sign == 1) ? '+' : '-';
     line[46] = "XYZ"[diagnostic_mount.forward_axis];
 
@@ -438,6 +475,14 @@ void ProductBench_Report(void)
         Decimal(&cal[31], (uint32_t)((relative_mg < 0) ? -relative_mg : relative_mg), 5U);
     }
 
+    char timing[] = "[R09 TIME] gapMax=00000ms late=00000 overrun=00000\r\n";
+    Decimal(&timing[18], (business_gap_max > 99999U) ? 99999U : business_gap_max, 5U);
+    Decimal(&timing[31], (business_late > 99999U) ? 99999U : business_late, 5U);
+    Decimal(&timing[45], (business_overrun > 99999U) ? 99999U : business_overrun, 5U);
+    Validation_Log(timing);
+    business_gap_max = 0U;
+    business_late = 0U;
+    business_overrun = 0U;
     Validation_Log(cal);
     Validation_Log("[MOTION] DIR=UNKNOWN REF=NONE; NO VERIFIED DECEL\r\n");
     Validation_Log(storage_fault ? "[NVM] FAULT\r\n" : autosave.pending ? "[NVM] PENDING\r\n" : "[NVM] IDLE\r\n");

@@ -60,6 +60,7 @@ set(FIRMWARE_SOURCES
     "${ROOT}/src/validation/candidate_bench.c"
     "${ROOT}/src/validation/study_profile.c"
     "${ROOT}/src/asw/brake/proportional_candidate.c"
+    "${ROOT}/src/asw/brake/brake_cycle.c"
     "${ROOT}/src/bsw/service/parameter_store/parameter_flash.c"
     "${ROOT}/src/asw/motion/acceleration.c"
     "${ROOT}/src/asw/parameter/brake_parameter.c"

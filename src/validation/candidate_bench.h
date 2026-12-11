@@ -6,6 +6,7 @@
 #define VALIDATION_CANDIDATE_BENCH_H
 
 #include "study_profile.h"
+#include "brake_cycle.h"
 
 typedef enum
 {
@@ -19,9 +20,8 @@ typedef struct
 {
     CandidateBench_Status status;
     BrakeParameter_Value parameter;
-    BrakeInput_State input;
+    BrakeCycle_State cycle;
     Proportional_Config config;
-    Proportional_State control;
     uint32_t last_ms;
     uint16_t step;
     uint16_t peak;

@@ -14,7 +14,6 @@ bool CandidateBench_Start(CandidateBench_State *state, BrakeParameter_Value para
                           bool inject_fault, uint32_t now_ms)
 {
     Proportional_Config config;
-    const BrakeInput_Config timing = {10U, 25U};
 
     if ((state == NULL) || (state->status == CANDIDATE_BENCH_RUNNING) ||
         !StudyProfile_Resolve(STUDY_PROFILE_ID, parameter, &config))
@@ -27,7 +26,7 @@ bool CandidateBench_Start(CandidateBench_State *state, BrakeParameter_Value para
     state->config = config;
     state->inject_fault = inject_fault;
     state->last_ms = now_ms;
-    (void)BrakeInput_Init(&state->input, &timing);
+    (void)BrakeCycle_Init(&state->cycle);
     state->status = CANDIDATE_BENCH_RUNNING;
     return true;
 }
@@ -36,7 +35,7 @@ void CandidateBench_Cancel(CandidateBench_State *state)
 {
     if ((state != NULL) && (state->status == CANDIDATE_BENCH_RUNNING))
     {
-        state->control = (Proportional_State){0};
+        (void)BrakeCycle_Init(&state->cycle);
         state->status = CANDIDATE_BENCH_ABORTED;
     }
 }
@@ -76,10 +75,9 @@ void CandidateBench_Run(CandidateBench_State *state, uint32_t now_ms)
     sample.filtered_mg[2] = 1000;
     const Motion_Mount mount = {{MOTION_VECTOR_ONE, 0, 0}, {0, 0, 0}, true};
     const Motion_Observation motion = MotionObserver_Evaluate(&sample, &mount, NULL, tick, 30U, 0U);
-    BrakeInput_Update(&state->input, active, true, tick);
-    const BrakeInput_Event brake = BrakeInput_Get(&state->input, tick);
-    Proportional_Step(&state->control, &state->config, &brake, active, motion.projection_valid, -motion.force_mg);
-    const uint16_t request = state->control.request;
+    const BrakeCycle_Input raw = {active, true, tick};
+    BrakeCycle_Run(&state->cycle, &raw, &motion, &state->config, false, tick);
+    const uint16_t request = state->cycle.control.request;
 
     if (request > state->peak)
     {
@@ -98,7 +96,7 @@ void CandidateBench_Run(CandidateBench_State *state, uint32_t now_ms)
 
     if (state->step == STEP_COUNT)
     {
-        state->control = (Proportional_State){0};
+        (void)BrakeCycle_Init(&state->cycle);
         state->status = CANDIDATE_BENCH_DONE;
     }
 }

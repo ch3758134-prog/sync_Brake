@@ -53,6 +53,7 @@ jobs:
             -Isrc/asw/parameter -Isrc/bsw/service/parameter_store -Isrc/asw/input -Isrc/asw/system -Isrc/asw/brake \
             tests/product/product_bench_host_test.c src/validation/product_bench.c \
             src/validation/candidate_bench.c src/validation/study_profile.c src/asw/brake/proportional_candidate.c \
+            src/asw/brake/brake_cycle.c \
             src/asw/motion/motion_observer.c src/asw/brake/brake_session.c \
             src/bsw/service/parameter_store/parameter_autosave.c \
             src/asw/motion/mount_calibration.c src/asw/brake/brake_curve_bench.c \
@@ -75,6 +76,14 @@ jobs:
             src/asw/motion/event_relative.c \
             src/asw/brake/brake_request.c src/asw/parameter/brake_parameter.c -o /tmp/motion_replay_host_test
           /tmp/motion_replay_host_test
+      - name: R09 shared cycle contract
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined \
+            -Isrc/asw/brake -Isrc/asw/input -Isrc/asw/motion -Isrc/asw/parameter \
+            tests/product/brake_cycle_host_test.c src/asw/brake/brake_cycle.c \
+            src/asw/brake/proportional_candidate.c src/asw/input/brake_input.c \
+            src/asw/parameter/brake_parameter.c -o /tmp/brake_cycle_test
+          /tmp/brake_cycle_test
       - name: SIL protocol and closed-loop regression
         run: python3 simulation/test_lab.py
       - name: Offline calibration and proportional sensitivity study

@@ -38,7 +38,7 @@ int main(void)
             }
 
             assert(candidate.status == CANDIDATE_BENCH_DONE && candidate.failures == 0U);
-            assert(candidate.control.request == 0U && candidate.active_steps == 399U);
+            assert(candidate.cycle.control.request == 0U && candidate.active_steps == 399U);
             assert(candidate.peak >= previous);
             previous = candidate.peak;
         }
@@ -56,10 +56,10 @@ int main(void)
     assert(candidate.active_steps == 149U && candidate.fault_steps == 50U);
     assert(CandidateBench_Start(&candidate, v, false, 0U));
     CandidateBench_Run(&candidate, 50U);
-    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.control.request == 0U);
+    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.cycle.control.request == 0U);
     assert(CandidateBench_Start(&candidate, v, false, 0U));
     CandidateBench_Cancel(&candidate);
-    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.control.request == 0U);
+    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.cycle.control.request == 0U);
 
     assert(ProductBench_Init());
     Acceleration_State acceleration = {0};
@@ -97,12 +97,17 @@ int main(void)
 
     ProductBench_StartCandidate(false, 521U);
     assert(strstr(last_log, "[R08 SIM] START NORMAL") != NULL);
+    ProductBench_StartCandidate(false, 521U);
+    assert(strstr(last_log, "BUSY") != NULL);
     acceleration.read_ms = 531U;
     ProductBench_Run(&acceleration, false, true, 531U);
     assert(ProductBench_Model().level == 8U);
     ProductBench_Report();
     assert(strstr(last_log, "REQ=00000") != NULL);
     ProductBench_CancelCandidate();
+    assert(strstr(last_log, "S=3") != NULL && strstr(last_log, "REQ=00000") != NULL);
+    ProductBench_CancelCandidate();
+    assert(strstr(last_log, "NOT RUNNING") != NULL);
     ProductBench_TestScenario();
     assert(strstr(last_log, "[SIM ONLY] PASS") != NULL);
     assert(ProductBench_Model().weight_index == 2U);
