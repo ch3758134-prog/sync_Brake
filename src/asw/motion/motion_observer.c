@@ -80,6 +80,7 @@ Motion_Observation MotionObserver_Evaluate(const Acceleration_State *sample, con
     }
 
     result.direction = reference->direction;
+    result.reference_ms = reference->sample_ms;
 
     if (result.direction == MOTION_DIRECTION_STOPPED)
     {

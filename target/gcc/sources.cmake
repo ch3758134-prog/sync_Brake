@@ -65,6 +65,7 @@ set(FIRMWARE_SOURCES
     "${ROOT}/src/asw/input/brake_input.c"
     "${ROOT}/src/asw/motion/vehicle_motion.c"
     "${ROOT}/src/asw/motion/motion_observer.c"
+    "${ROOT}/src/asw/motion/event_relative.c"
     "${ROOT}/src/asw/brake/brake_session.c"
     "${ROOT}/src/validation/motion_replay.c"
     "${ROOT}/src/asw/motion/mount_calibration.c"

@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "brake_session.h"
+#include "event_relative.h"
 
 static Motion_Observation Observe(int32_t force, int32_t gravity, Motion_Direction direction, uint32_t now)
 {
@@ -133,6 +134,50 @@ static bool GateCases(void)
     return ok && (session.request.request == 0U);
 }
 
+static bool RelativeCases(void)
+{
+    EventRelative_State state;
+    EventRelative_Init(&state);
+    Motion_Observation motion = Observe(100, 100, MOTION_DIRECTION_FORWARD, 0U);
+    BrakeInput_Event brake = {BRAKE_INPUT_VALID, false, 0U};
+
+    for (uint32_t now = 0U; now < 200U; now += 10U)
+    {
+        motion.sample_ms = now;
+        brake.sample_ms = now;
+        EventRelative_Update(&state, &motion, true, false, true, &brake, now);
+    }
+
+    bool ok = (state.phase == EVENT_RELATIVE_BASELINE) && (state.baseline_mg == 100);
+    motion = Observe(-100, 100, MOTION_DIRECTION_FORWARD, 200U);
+    brake = (BrakeInput_Event)
+    {
+        BRAKE_INPUT_WAITING, false, 200U
+    };
+    EventRelative_Update(&state, &motion, false, true, true, &brake, 200U);
+    ok = ok && (state.phase == EVENT_RELATIVE_FROZEN) && !state.relative_valid;
+    motion = Observe(-200, 100, MOTION_DIRECTION_FORWARD, 210U);
+    brake.quality = BRAKE_INPUT_VALID;
+    brake.active = true;
+    brake.sample_ms = 210U;
+    EventRelative_Update(&state, &motion, false, true, true, &brake, 210U);
+    ok = ok && state.relative_valid && (state.relative_mg == 300);
+
+    /* 真减速度仍300mg，但重力分量增加100mg，冻结基线候选误差-100mg。 */
+    motion = Observe(-100, 200, MOTION_DIRECTION_FORWARD, 220U);
+    brake.sample_ms = 220U;
+    EventRelative_Update(&state, &motion, false, true, true, &brake, 220U);
+    ok = ok && state.relative_valid && (state.relative_mg == 200) && (motion.deceleration_mg == 300);
+    motion.sample_ms = 250U;
+    brake.sample_ms = 250U;
+    EventRelative_Update(&state, &motion, false, true, true, &brake, 250U);
+    ok = ok && !state.relative_valid && (state.phase == EVENT_RELATIVE_REJECTED);
+    motion.sample_ms = 260U;
+    brake.sample_ms = 260U;
+    EventRelative_Update(&state, &motion, false, true, true, &brake, 260U);
+    return ok && !state.relative_valid;
+}
+
 uint32_t MotionReplay_Run(void)
 {
     uint32_t failures = 0U;
@@ -140,5 +185,6 @@ uint32_t MotionReplay_Run(void)
     failures |= GradeCases() ? 0U : 2U;
     failures |= SessionCases() ? 0U : 4U;
     failures |= GateCases() ? 0U : 8U;
+    failures |= RelativeCases() ? 0U : 16U;
     return failures;
 }

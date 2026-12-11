@@ -31,6 +31,7 @@ static bool Eligible(const BrakeSession_Config *config, const BrakeParameter_Pro
            ((system->faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) == 0U) &&
            (motion != NULL) && motion->projection_valid && motion->estimate_valid &&
            (motion->direction == MOTION_DIRECTION_FORWARD) && ((now_ms - motion->sample_ms) < config->max_age_ms) &&
+           ((now_ms - motion->reference_ms) < config->max_age_ms) &&
            (motion->deceleration_mg >= -16000) && (motion->deceleration_mg <= 16000) &&
            (motion->lower_mg >= motion->deceleration_mg - config->max_uncertainty_mg) &&
            (motion->upper_mg <= motion->deceleration_mg + config->max_uncertainty_mg) &&

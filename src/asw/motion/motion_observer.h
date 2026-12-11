@@ -36,6 +36,7 @@ typedef struct
 typedef struct
 {
     uint32_t sample_ms;
+    uint32_t reference_ms; /* estimate_valid 时的独立参考时间戳。 */
     int32_t force_mg;
     int32_t deceleration_mg;
     int32_t lower_mg;

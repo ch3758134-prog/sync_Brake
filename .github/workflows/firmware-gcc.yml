@@ -70,6 +70,7 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -Isrc/validation -Isrc/asw/motion -Isrc/asw/brake \
             -Isrc/asw/input -Isrc/asw/system -Isrc/asw/parameter tests/product/motion_replay_host_test.c \
             src/validation/motion_replay.c src/asw/motion/motion_observer.c src/asw/brake/brake_session.c \
+            src/asw/motion/event_relative.c \
             src/asw/brake/brake_request.c src/asw/parameter/brake_parameter.c -o /tmp/motion_replay_host_test
           /tmp/motion_replay_host_test
       - name: Configure and build
