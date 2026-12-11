@@ -8,6 +8,7 @@
 #include "board_cfg.h"
 #include "display.h"
 #include "lcd_ui.h"
+#include "key_input.h"
 #include "product_bench.h"
 #include "timebase.h"
 #include "validation_log.h"
@@ -26,6 +27,10 @@ static uint32_t last_acceleration_ms;
 static Acceleration_Quality last_quality;
 static bool last_stable;
 static int32_t shown_centi_g[3];
+static KeyInput_State panel[3];
+static bool panel_blocked = true;
+static uint32_t panel_released_ms;
+static bool panel_release_seen;
 
 static void DrawPattern(void)
 {
@@ -71,7 +76,7 @@ static bool Render(void)
 static void Help(void)
 {
     Validation_Log("a 加速度 h 首页 +/- 增减或选项 e 确认 q 返回\r\n");
-    Validation_Log("s RAM save r RAM reload b SIM test x/y/z +axis X/Y/Z -axis t pattern\r\n");
+    Validation_Log("s FLASH save r reload b SIM c CAL g CURVES x/y/z +axis X/Y/Z -axis t pattern\r\n");
 }
 
 bool LcdValidation_OnAction(LcdUi_Action action)
@@ -129,6 +134,12 @@ static bool HandleCommand(uint8_t command)
             ProductBench_Reload();
             LcdUi_Reset();
             return Render();
+        case 'c':
+            ProductBench_Calibrate();
+            return true;
+        case 'g':
+            ProductBench_TestCurves();
+            return true;
         case 'b':
             ProductBench_TestScenario();
             return true;
@@ -290,6 +301,94 @@ static void UpdateAcceleration(const Acceleration_State *acceleration)
     last_acceleration_ms = Timebase_NowMs();
 }
 
+/* 三键低有效，冲突时抑制全部事件，稳定释放30ms后重建状态。 */
+static bool RunPanel(void)
+{
+    static const uint8_t channels[3] = {BOARD_PANEL_MINUS, BOARD_PANEL_CONFIRM, BOARD_PANEL_PLUS};
+    static const LcdUi_Action actions[3] = {LCD_UI_MINUS, LCD_UI_CONFIRM, LCD_UI_PLUS};
+    const uint32_t now = Timebase_NowMs();
+    bool pressed[3] = {false, false, false};
+    bool valid = true;
+    uint8_t count = 0U;
+
+    for (uint8_t index = 0U; index < 3U; ++index)
+    {
+        bool high = true;
+        valid = Gpio_Read(channels[index], &high) && valid;
+        pressed[index] = !high;
+        count += pressed[index] ? 1U : 0U;
+    }
+
+    if (!valid || (count > 1U))
+    {
+        panel_blocked = true;
+        panel_release_seen = false;
+    }
+
+    if (panel_blocked)
+    {
+        if (valid && (count == 0U))
+        {
+            if (!panel_release_seen)
+            {
+                panel_release_seen = true;
+                panel_released_ms = now;
+            }
+
+            if ((now - panel_released_ms) >= 30U)
+            {
+                for (uint8_t index = 0U; index < 3U; ++index)
+                {
+                    KeyInput_Init(&panel[index]);
+                }
+
+                panel_blocked = false;
+            }
+        }
+        else
+        {
+            panel_release_seen = false;
+        }
+
+        return true;
+    }
+
+    KeyInput_Event event[3];
+
+    for (uint8_t index = 0U; index < 3U; ++index)
+    {
+        event[index] = KeyInput_Update(&panel[index], pressed[index], valid, now);
+
+        if (event[index] == KEY_EVENT_FAULT)
+        {
+            panel_blocked = true;
+            panel_release_seen = false;
+            return true;
+        }
+    }
+
+    for (uint8_t index = 0U; index < 3U; ++index)
+    {
+        if (event[index] == KEY_EVENT_SHORT)
+        {
+            return LcdValidation_OnAction(actions[index]);
+        }
+
+        if (event[index] == KEY_EVENT_LONG)
+        {
+            if (index == 2U)
+            {
+                ProductBench_Save();
+                return true;
+            }
+
+            return LcdValidation_OnAction(LCD_UI_BACK);
+        }
+    }
+
+    return true;
+}
+
 bool LcdValidation_Run(const Acceleration_State *acceleration)
 {
     const LcdUi_Model next = ProductBench_Model();
@@ -302,6 +401,11 @@ bool LcdValidation_Run(const Acceleration_State *acceleration)
         {
             return false;
         }
+    }
+
+    if (!RunPanel())
+    {
+        return false;
     }
 
     uint8_t command;

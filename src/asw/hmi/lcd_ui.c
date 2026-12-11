@@ -146,7 +146,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
         if (model->status == LCD_UI_BENCH)
         {
             Display_Text(6U, 25U, "TEST  BRK/I/V NA", 1U, true);
-            Display_Text(6U, 41U, "RAM ONLY", 1U, true);
+            Display_Text(6U, 41U, "POWER OFF", 1U, true);
         }
         else
         {

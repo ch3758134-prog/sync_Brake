@@ -125,7 +125,37 @@ const Gpio_Config Board_GpioConfig[BOARD_GPIO_COUNT] =
         .direction = BOARD_LCD_BACKLIGHT_ENABLED ? GPIO_OUTPUT : GPIO_INPUT,
         .pull = GPIO_PULL_NONE,
         .initial_high = !BOARD_LCD_BLUE_ACTIVE_HIGH
+    },
+    /* Rev.A p9: J18-1/2/3 均为独立空闲 GPIO，外接常开无源按键。 */
+    [BOARD_PANEL_MINUS] =
+    {
+        .port = GPIO_PORT_E,
+        .pin = 8U,
+        .direction = GPIO_INPUT,
+        .pull = GPIO_PULL_UP
+    },
+    [BOARD_PANEL_CONFIRM] =
+    {
+        .port = GPIO_PORT_B,
+        .pin = 5U,
+        .direction = GPIO_INPUT,
+        .pull = GPIO_PULL_UP
+    },
+    [BOARD_PANEL_PLUS] =
+    {
+        .port = GPIO_PORT_B,
+        .pin = 4U,
+        .direction = GPIO_INPUT,
+        .pull = GPIO_PULL_UP
     }
+};
+
+/* LE0 SDK features: 2KB DFlash，末两512B扇区专用于隔离台架参数。 */
+const Flash_Config Board_ParameterFlashConfig =
+{
+    .base_address = UINT32_C(0x10000400),
+    .size_bytes = 1024U,
+    .allow_write = true
 };
 
 /* Rev.A 手册 §4：板载 USB 转串口连接 UART1，PTC9 TX / PTC8 RX。 */

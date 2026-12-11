@@ -4,10 +4,13 @@
  */
 
 #include "acceleration.h"
+
+#include <stddef.h>
 #include "board_cfg.h"
 #include "bma510_validation.h"
 #include "lcd_validation.h"
 #include "product_bench.h"
+#include "parameter_flash.h"
 #include "timebase.h"
 #include "timer.h"
 #include "validation_log.h"
@@ -16,6 +19,8 @@
 #define SCHEDULE_REPORT_MS (1000U)
 
 static bool backlight_ready;
+static ParameterFlash_Context flash_context = {{0U, 512U}};
+static ParameterStore_Backend flash_backend;
 
 static void DisableBacklight(void)
 {
@@ -112,6 +117,15 @@ int main(void)
     {
         Stop();
     }
+    if (Flash_Init(&Board_ParameterFlashConfig) && ParameterFlash_Bind(&flash_context, &flash_backend))
+    {
+        ProductBench_UseStorage(&flash_backend);
+    }
+    else
+    {
+        ProductBench_UseStorage(NULL);
+    }
+
     bool lcd_ready = true;
 
     if (Board_BacklightConfig.enabled)

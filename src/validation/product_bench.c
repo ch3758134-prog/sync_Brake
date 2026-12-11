@@ -10,6 +10,8 @@
 
 #include "brake_parameter.h"
 #include "brake_request.h"
+#include "brake_curve_bench.h"
+#include "mount_calibration.h"
 #include "parameter_store.h"
 #include "validation_log.h"
 
@@ -29,6 +31,11 @@ static uint32_t last_run_ms;
 static uint32_t slots[2][PARAMETER_STORE_WORDS];
 static bool started;
 static bool storage_fault;
+static bool persistent;
+static const ParameterStore_Backend *active_backend;
+static MountCalibration_State calibration;
+static int32_t relative_mg;
+static bool relative_valid;
 
 /* 模拟已擦除字，只在 RAM 操作；MCU 复位后清空。 */
 static bool RamRead(void *context, uint8_t slot, uint32_t words[PARAMETER_STORE_WORDS])
@@ -92,15 +99,52 @@ bool ProductBench_Init(void)
     memset(slots, 0xFF, sizeof(slots));
     started = false;
     storage_fault = false;
+    persistent = false;
+    active_backend = &backend;
+    calibration = (MountCalibration_State){0};
+    relative_valid = false;
     status = (System_Status){0};
     request_state = (BrakeRequest_State){0};
     projection = (VehicleMotion_State){0};
-    Validation_Log("[PRODUCT] BENCH RAM ONLY; BRAKE/I/V/MOUNT NOT CONNECTED; POWER OFF\r\n");
+    Validation_Log("[PRODUCT] BENCH; BRAKE/I/V NOT CONNECTED; POWER DISABLED\r\n");
     return BrakeInput_Init(&brake_input, &config);
+}
+
+void ProductBench_UseStorage(const ParameterStore_Backend *storage)
+{
+    persistent = true;
+    active_backend = storage;
+
+    if (storage == NULL)
+    {
+        storage_fault = true;
+        Validation_Log("[STORE FLASH] INIT ERROR\r\n");
+    }
+    else
+    {
+        ProductBench_Reload();
+    }
+}
+
+void ProductBench_Calibrate(void)
+{
+    (void)MountCalibration_Start(&calibration, diagnostic_mount.forward_axis, diagnostic_mount.forward_sign);
+    relative_valid = false;
+    Validation_Log("[CAL] COLLECT 2S; HOLD STILL; BENCH ONLY\r\n");
 }
 
 void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms)
 {
+    const MountCalibration_Status previous_cal = calibration.status;
+    MountCalibration_Update(&calibration, acceleration, now_ms);
+    relative_valid = MountCalibration_Relative(&calibration, acceleration, now_ms, &relative_mg);
+
+    if (calibration.status != previous_cal)
+    {
+        Validation_Log((calibration.status == MOUNT_BASELINE) ? "[CAL] BASELINE OK; RELATIVE ONLY\r\n" :
+                       "[CAL] REJECTED; RETRY STATIONARY\r\n");
+    }
+
     const uint32_t dt_ms = now_ms - last_run_ms;
 
     if (started && (dt_ms < BUSINESS_PERIOD_MS) && !sensor_fault)
@@ -148,7 +192,7 @@ LcdUi_Model ProductBench_Model(void)
         model.status = LCD_UI_BENCH;
     }
 
-    if ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) != 0U)
+    if (storage_fault || ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) != 0U))
     {
         model.status = LCD_UI_FAULT;
     }
@@ -192,27 +236,34 @@ bool ProductBench_Apply(const LcdUi_Request *request)
 
     /* 仅当前隔离功率验证允许调整；实际产品许可须另行接入。 */
     return BrakeParameter_Apply(&profile, &parameter, &candidate,
-                                (status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) == 0U);
+                                !storage_fault && ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) == 0U));
 }
 
 void ProductBench_Save(void)
 {
-    if (!BrakeParameter_IsValid(&profile, &parameter) || storage_fault)
+    if (!BrakeParameter_IsValid(&profile, &parameter) || storage_fault || (active_backend == NULL))
     {
-        Validation_Log("[STORE RAM] SAVE DENIED\r\n");
+        Validation_Log("[STORE] SAVE DENIED\r\n");
         return;
     }
 
     const ParameterStore_Value value = {profile.profile_id, parameter.weight_id, parameter.level};
-    const ParameterStore_Result result = ParameterStore_Save(&backend, profile.profile_id, &value, true);
+    const ParameterStore_Result result = ParameterStore_Save(active_backend, profile.profile_id, &value, true);
     storage_fault = (result != PARAMETER_STORE_OK) && (result != PARAMETER_STORE_RECOVERED);
-    Validation_Log(storage_fault ? "[STORE RAM] SAVE ERROR\r\n" : "[STORE RAM] SAVE OK; NOT PERSISTENT\r\n");
+    if (persistent)
+    {
+        Validation_Log(storage_fault ? "[STORE FLASH] SAVE ERROR\r\n" : "[STORE FLASH] SAVE OK\r\n");
+    }
+    else
+    {
+        Validation_Log(storage_fault ? "[STORE RAM] SAVE ERROR\r\n" : "[STORE RAM] SAVE OK; NOT PERSISTENT\r\n");
+    }
 }
 
 void ProductBench_Reload(void)
 {
     ParameterStore_Value value;
-    const ParameterStore_Result result = ParameterStore_Load(&backend, profile.profile_id, &value);
+    const ParameterStore_Result result = ParameterStore_Load(active_backend, profile.profile_id, &value);
     BrakeParameter_Value candidate = BrakeParameter_Default();
     bool valid = result == PARAMETER_STORE_EMPTY;
 
@@ -229,8 +280,18 @@ void ProductBench_Reload(void)
     }
 
     storage_fault = !valid;
-    Validation_Log(!valid ? "[STORE RAM] LOAD ERROR\r\n" :
-                   (result == PARAMETER_STORE_EMPTY) ? "[STORE RAM] EMPTY\r\n" : "[STORE RAM] LOAD OK\r\n");
+    if (persistent)
+    {
+        Validation_Log(!valid ? "[STORE FLASH] LOAD ERROR\r\n" :
+                       (result == PARAMETER_STORE_EMPTY) ? "[STORE FLASH] EMPTY\r\n" :
+                       (result == PARAMETER_STORE_RECOVERED) ? "[STORE FLASH] RECOVERED\r\n" :
+                       "[STORE FLASH] LOAD OK\r\n");
+    }
+    else
+    {
+        Validation_Log(!valid ? "[STORE RAM] LOAD ERROR\r\n" :
+                       (result == PARAMETER_STORE_EMPTY) ? "[STORE RAM] EMPTY\r\n" : "[STORE RAM] LOAD OK\r\n");
+    }
 }
 
 void ProductBench_SelectAxis(uint8_t axis, int8_t sign)
@@ -240,6 +301,8 @@ void ProductBench_SelectAxis(uint8_t axis, int8_t sign)
         diagnostic_mount.forward_axis = axis;
         diagnostic_mount.forward_sign = sign;
         projection = (VehicleMotion_State){0};
+        calibration = (MountCalibration_State){0};
+        relative_valid = false;
     }
 }
 
@@ -272,6 +335,52 @@ void ProductBench_Report(void)
     }
 
     Validation_Log(line);
+    char cal[] = "[CAL] STATE=0 BASE=------ REL=------ UNTRUSTED\r\n";
+    cal[12] = (char)('0' + (uint8_t)calibration.status);
+
+    if (calibration.status == MOUNT_BASELINE)
+    {
+        const int32_t base = calibration.baseline_mg;
+        cal[19] = (base < 0) ? '-' : '+';
+        Decimal(&cal[20], (uint32_t)((base < 0) ? -base : base), 5U);
+    }
+
+    if (relative_valid)
+    {
+        cal[30] = (relative_mg < 0) ? '-' : '+';
+        Decimal(&cal[31], (uint32_t)((relative_mg < 0) ? -relative_mg : relative_mg), 5U);
+    }
+
+    Validation_Log(cal);
+}
+
+void ProductBench_TestCurves(void)
+{
+    bool valid = true;
+    BrakeCurve_Point points[BENCH_CURVE_POINTS];
+    BrakeCurve curve;
+
+    for (uint8_t weight = 1U; weight <= profile.weight_count; ++weight)
+    {
+        for (uint8_t level = 1U; level <= 10U; ++level)
+        {
+            const BrakeParameter_Value value = {weight, level};
+            valid = valid && BrakeCurveBench_Build(&profile, &value, points, &curve);
+        }
+    }
+
+    Validation_Log(valid ? "[SIM CURVES] 60 VALID; SYNTHETIC ONLY\r\n" : "[SIM CURVES] FAIL\r\n");
+
+    if (valid && BrakeCurveBench_Build(&profile, &parameter, points, &curve))
+    {
+        char line[] = "[SIM CURVE] W=0 L=00 R250=00000 R500=00000 R1000=00000\r\n";
+        line[14] = (char)('0' + parameter.weight_id);
+        Decimal(&line[18], parameter.level, 2U);
+        Decimal(&line[26], points[1].request, 5U);
+        Decimal(&line[37], points[2].request, 5U);
+        Decimal(&line[49], points[3].request, 5U);
+        Validation_Log(line);
+    }
 }
 
 /* 固定数学用例只使用局部状态；不向真实产品路径注入 Brake 或传感器数据。 */

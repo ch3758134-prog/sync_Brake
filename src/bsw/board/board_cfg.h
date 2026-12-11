@@ -12,6 +12,7 @@
 #include "st7565r.h"
 #include "backlight.h"
 #include "bma510.h"
+#include "flash.h"
 
 /* GPIO 配置表的逻辑通道，供 Board 和 LED 模块使用。 */
 typedef enum
@@ -29,6 +30,9 @@ typedef enum
     BOARD_LCD_RED,
     BOARD_LCD_GREEN,
     BOARD_LCD_BLUE,
+    BOARD_PANEL_MINUS,
+    BOARD_PANEL_CONFIRM,
+    BOARD_PANEL_PLUS,
     BOARD_GPIO_COUNT
 } Board_Gpio;
 
@@ -39,6 +43,7 @@ extern const I2c_Config Board_I2cConfig;
 extern const Bma510_Config Board_Bma510Config;
 extern const St7565r_Config Board_LcdConfig;
 extern const Backlight_Config Board_BacklightConfig;
+extern const Flash_Config Board_ParameterFlashConfig;
 
 /* EVB 点屏候选：控制端暂按高有效。接线前须确认外部限流、开关、电源和极性。 */
 #define BOARD_LCD_BACKLIGHT_ENABLED (1U)

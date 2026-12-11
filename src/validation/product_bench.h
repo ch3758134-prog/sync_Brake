@@ -7,9 +7,19 @@
 
 #include "acceleration.h"
 #include "lcd_ui.h"
+#include "parameter_store.h"
 
 /** @brief 启动 RAM 参数、空白模拟存储及未接入制动输入。 */
 bool ProductBench_Init(void);
+
+/** @brief 启动期绑定持久化后端并加载；失败显式报故障，不回退RAM冒充持久化。 */
+void ProductBench_UseStorage(const ParameterStore_Backend *backend);
+
+/** @brief 静置后显式开始诊断基线采集。 */
+void ProductBench_Calibrate(void);
+
+/** @brief 仅合成曲线族检查及当前配置虚拟请求计算。 */
+void ProductBench_TestCurves(void);
 
 /** @brief 以真实加速度及设备健康更新候选状态，每10ms检查一次。
  * @note 未确认安装、无真实制动输入和标定曲线，真实路径不发布非零请求。
