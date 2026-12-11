@@ -4,6 +4,14 @@ set(LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/YTM32B1LE05_flash.ld")
 set(OUTPUT_DIR "${CMAKE_BINARY_DIR}/output")
 set(IMAGE "${OUTPUT_DIR}/BrakeSync_Base")
 include(sources.cmake)
+option(BRAKESYNC_PIL "Build isolated serial processor-in-loop firmware" OFF)
+if(BRAKESYNC_PIL)
+    list(REMOVE_ITEM FIRMWARE_SOURCES "${ROOT}/src/main.c")
+    list(APPEND FIRMWARE_SOURCES
+        "${ROOT}/src/validation/pil_main.c"
+        "${ROOT}/src/validation/sim_link.c"
+        "${ROOT}/src/asw/brake/proportional_candidate.c")
+endif()
 option(BRAKESYNC_LCD_HARDWARE_SPI "Use EVB LCD SPI2 on J18" ON)
 if(BRAKESYNC_LCD_HARDWARE_SPI)
     list(APPEND FIRMWARE_SOURCES
@@ -15,10 +23,16 @@ foreach(path IN LISTS FIRMWARE_SOURCES FIRMWARE_INCLUDES)
         message(FATAL_ERROR "Missing firmware input: ${path}")
     endif()
 endforeach()
+if(BRAKESYNC_PIL)
+    set(IMAGE "${OUTPUT_DIR}/BrakeSync_PIL")
+    set(IMAGE_NAME BrakeSync_PIL)
+else()
+    set(IMAGE_NAME BrakeSync_Base)
+endif()
 file(MAKE_DIRECTORY "${OUTPUT_DIR}")
 add_executable(BrakeSync ${FIRMWARE_SOURCES})
 set_target_properties(BrakeSync PROPERTIES
-    OUTPUT_NAME BrakeSync_Base SUFFIX ".elf"
+    OUTPUT_NAME ${IMAGE_NAME} SUFFIX ".elf"
     RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}"
     LINK_DEPENDS "${LINKER_SCRIPT}"
 )
