@@ -45,7 +45,7 @@ void OSIF_TimeDelay(const uint32_t delay)
 
     while (!Timebase_Elapsed(start_ms, delay))
     {
-        /* 依赖 pTMR 中断持续推进时间基准，不是空循环校准延时。 */
+        /* 依赖已配置的 pTMR 时间基准持续推进，不是空循环校准延时。 */
     }
 }
 

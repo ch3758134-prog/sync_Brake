@@ -16,13 +16,22 @@
  */
 bool Timebase_Init(uint8_t timer_channel);
 
-/** @brief 返回时间基准是否完成启动配置；不表示计数仍在前进。 */
+/** @brief 启动期切换至已启动且自检通过的独占自由倒计数器。
+ * @note 频率固定且可整除1000；读取间隔须小于硬件完整回绕，不允许动态换源。
+ *       仅启动主循环调用；原周期IRQ保留为诊断对照。
+ */
+bool Timebase_UseCounter(uint8_t channel, uint32_t frequency_hz);
+
+/** @brief 原周期IRQ累计值，仅作对照，不用于业务。 */
+uint32_t Timebase_IrqNowMs(void);
+
+/** @brief 返回时间基准配置及读取状态；不表示计数仍在前进。 */
 bool Timebase_IsReady(void);
 
 /**
  * @brief 获取当前毫秒计数，允许 uint32_t 自然回绕。
  * @return 启动后累计 tick 数；未初始化时不能作为有效时间使用。
- * @note 对齐 32 位计数由 ISR 单独写入；主循环和 ISR 可读取。
+ * @note 主循环及可屏蔽ISR可读；自由计数模式使用短临界区，禁止NMI调用。
  */
 uint32_t Timebase_NowMs(void);
 

@@ -28,6 +28,7 @@ typedef struct
     uint32_t storage_us;
     uint32_t loop_us;
     uint32_t tick_loss_us;
+    uint32_t mono_diff_us;
 } RuntimeTiming;
 static ParameterFlash_Context flash_context = {{0U, 512U}};
 static ParameterStore_Backend flash_backend;
@@ -167,6 +168,9 @@ static void ReportHardware(const RuntimeTiming *timing)
     FormatMetric(&line[49], timing->loop_us, 9U);
     FormatMetric(&line[70], timing->tick_loss_us, 9U);
     Validation_Log(line);
+    char compare[] = "[TIMEBASE] storeMonoDiff=000000000us\r\n";
+    FormatMetric(&compare[25], timing->mono_diff_us, 9U);
+    Validation_Log(compare);
 }
 
 int main(void)
@@ -188,6 +192,14 @@ int main(void)
     }
 
     InitTimingCounter();
+
+    if (!counter_ready || !Timebase_UseCounter(BOARD_TIMING_COUNTER_CHANNEL, counter_per_us * 1000000U))
+    {
+        Validation_Log("[TIMEBASE] HARDWARE SOURCE ERROR\r\n");
+        Stop();
+    }
+
+    Validation_Log("[TIMEBASE] CH1 MONOTONIC; CH0 REFERENCE\r\n");
     Validation_Log("[SYS] EVB V2 J18 LCD / J17 BMA510; BLE OFF\r\n");
 
     if (!ProductBench_Init())
@@ -263,12 +275,22 @@ int main(void)
         RecordMaximum(&hardware.lcd_us, ElapsedUs(lcd_hw, Stamp()));
         const uint32_t storage_hw = Stamp();
         const uint32_t storage_tick = Timebase_NowMs();
+        const uint32_t storage_irq = Timebase_IrqNowMs();
         /* 仅本固件的隔离功率台架许可；禁止移植为车辆运行许可。 */
         ProductBench_RunStorage(storage_tick, true);
         const uint32_t storage_us = ElapsedUs(storage_hw, Stamp());
         RecordMaximum(&hardware.storage_us, storage_us);
-        const uint32_t tick_us = (Timebase_NowMs() - storage_tick) * 1000U;
+        const uint32_t mono_us = (Timebase_NowMs() - storage_tick) * 1000U;
+        const uint32_t tick_us = (Timebase_IrqNowMs() - storage_irq) * 1000U;
         RecordMaximum(&hardware.tick_loss_us, (storage_us > tick_us) ? storage_us - tick_us : 0U);
+        const uint32_t diff = (storage_us > mono_us) ? storage_us - mono_us : mono_us - storage_us;
+        RecordMaximum(&hardware.mono_diff_us, diff);
+
+        if (!Timebase_IsReady() || !counter_ready)
+        {
+            Validation_Log("[TIMEBASE] SOURCE FAILED; STOP BENCH\r\n");
+            Stop();
+        }
         UpdateIndicators(lcd_ready, sensor);
 
         const uint32_t log_start = Timebase_NowMs();
