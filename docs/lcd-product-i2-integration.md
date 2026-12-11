@@ -22,3 +22,7 @@ USB供电 J1 2-3，J2 2-3 3.3V；J3/J4/J5及J14保持已验证连接。DC上左�
 ## 实板反馈
 
 2026-12-10，负责人反馈“按键测试没问题”。记录为 I2 实体按键基本操作实测通过；未提供逐项长按、卡键、多键及启动按住记录，不将异常用例全部标为通过。当前固件交付基线 f83a6f3067804522d5e7c25adec1b4a73aea7f14，CI 48693769948 已通过；实际烧录 SHA 未单独报告。下一项为 DFlash 显式保存、带电复位及完全断电恢复、不同参数双槽更新；随后静态安装基线和合成制动曲线验证。无实际功率输出。本次仅更新文档，不修改固件。
+
+## I2 静态校准及合成制动场景实测（2026-12-10）
+
+负责人提交串口日志（粘贴的文本 (1).txt，433行，未单独报告烧录SHA）。启动 STORE FLASH EMPTY、I2C RECOVER result=00 pulses=00、RESET VERIFIED bus=04、INIT OK ID=0xC0、LCD TX OK。69个完整ACC TIME窗口累计69011ms，N合计6774，有效读取约98.16Hz（报告Hz算术均值98.17），57个98Hz、12个99Hz；gapMax=12ms共66窗、13ms共3窗；readMax/healthMax<=2ms、lcdMax<=5ms、logMax<=1ms、loopMax<=5ms、drop=0。69条真实PRODUCT均W=0 L=05 STATE=1 F=00 REQ=00000 AX=+X BRK/I/V=NA。两次CAL COLLECT均BASELINE OK，54条完成后报告BASE=-5mg、REL=0..1mg，均UNTRUSTED。SIM CURVES 60 VALID；SIM ONLY PASS DEC=400 REQ=1000 RELEASE=0 STALE=1，真实请求仍0。阶段验收：静态安装基线重复性、合成曲线合法性及固定隔离制动场景通过；静态累计运行正常。未覆盖动态姿态、运动中校准拒绝、最新动态LCD负荷、实际制动输入/反馈、车辆标定、安全输出或长时间可靠性。此次日志仅FLASH EMPTY，无SAVE/LOAD OK或重新上电证据；重量未配置，未输出当前配置曲线点值。下一项验证DFlash独占/备份后的显式保存及复位/断电恢复，再检查配置后的g输出、动态相对变化及拒绝路径。不修改固件，不启用真实功率。
