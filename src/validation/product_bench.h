@@ -32,7 +32,7 @@ LcdUi_Model ProductBench_Model(void);
 /** @brief 接受隔离功率台架的参数请求；不用于产品运行期配置许可。 */
 bool ProductBench_Apply(const LcdUi_Request *request);
 
-/** @brief RAM 双槽存储事务及模拟重新加载；不访问 Data Flash。 */
+/** @brief 显式保存/重新加载当前后端；物理Flash仅限隔离功率台架维护。 */
 void ProductBench_Save(void);
 void ProductBench_Reload(void);
 

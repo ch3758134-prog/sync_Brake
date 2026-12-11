@@ -72,6 +72,11 @@ def verify(hex_path, elf_path, nm):
     require(SRAM_START + 0xC0 <= symbols["__CODE_RAM"] <= symbols["__code_ram_end__"] <= STACK_BOTTOM,
             "invalid RAM code layout")
     require(max(memory) < symbols["__rom_end"] <= FLASH_END, "invalid ROM load image end")
+    if "Flash_Program" in symbols:
+        require("__code_ram_start__" in symbols and "FLASH_LaunchCommandSequence" in symbols,
+                "missing RAM flash command routine")
+        require(symbols["__code_ram_start__"] <= (symbols["FLASH_LaunchCommandSequence"] & ~1)
+                < symbols["__code_ram_end__"], "flash command routine not in RAM")
     print(f"Image layout PASS: {len(memory)} programmed bytes, MSP={sp:#010x}, reset={reset:#010x}")
     print(f"RAM data/heap end={symbols['__HeapLimit']:#010x}; reserved stack=1024 bytes")
 

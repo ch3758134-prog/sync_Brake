@@ -334,7 +334,6 @@ void ProductBench_Report(void)
         Decimal(&line[54], (uint32_t)((value < 0) ? -value : value), 5U);
     }
 
-    Validation_Log(line);
     char cal[] = "[CAL] STATE=0 BASE=------ REL=------ UNTRUSTED\r\n";
     cal[12] = (char)('0' + (uint8_t)calibration.status);
 
@@ -352,6 +351,7 @@ void ProductBench_Report(void)
     }
 
     Validation_Log(cal);
+    Validation_Log(line);
 }
 
 void ProductBench_TestCurves(void)
