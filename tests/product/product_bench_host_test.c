@@ -4,6 +4,7 @@
  */
 
 #include "product_bench.h"
+#include "candidate_bench.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -20,6 +21,46 @@ void Validation_Log(const char *text)
 
 int main(void)
 {
+    CandidateBench_State candidate = {0};
+    for (uint8_t w = 1U; w <= 6U; ++w)
+    {
+        uint16_t previous = 0U;
+
+        for (uint8_t l = 1U; l <= 10U; ++l)
+        {
+            const BrakeParameter_Value v = {w, l};
+            assert(CandidateBench_Start(&candidate, v, false, 0U));
+            assert(!CandidateBench_Start(&candidate, v, false, 0U));
+
+            for (uint32_t tick = 10U; tick <= 7000U; tick += 10U)
+            {
+                CandidateBench_Run(&candidate, tick);
+            }
+
+            assert(candidate.status == CANDIDATE_BENCH_DONE && candidate.failures == 0U);
+            assert(candidate.control.request == 0U && candidate.active_steps == 399U);
+            assert(candidate.peak >= previous);
+            previous = candidate.peak;
+        }
+    }
+
+    const BrakeParameter_Value v = {3U, 5U};
+    assert(CandidateBench_Start(&candidate, v, true, 0U));
+
+    for (uint32_t tick = 10U; tick <= 7000U; tick += 10U)
+    {
+        CandidateBench_Run(&candidate, tick);
+    }
+
+    assert(candidate.status == CANDIDATE_BENCH_DONE && candidate.failures == 0U);
+    assert(candidate.active_steps == 149U && candidate.fault_steps == 50U);
+    assert(CandidateBench_Start(&candidate, v, false, 0U));
+    CandidateBench_Run(&candidate, 50U);
+    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.control.request == 0U);
+    assert(CandidateBench_Start(&candidate, v, false, 0U));
+    CandidateBench_Cancel(&candidate);
+    assert(candidate.status == CANDIDATE_BENCH_ABORTED && candidate.control.request == 0U);
+
     assert(ProductBench_Init());
     Acceleration_State acceleration = {0};
     acceleration.quality = ACCELERATION_VALID;
@@ -54,18 +95,27 @@ int main(void)
     ProductBench_RunStorage(521U, true);
     assert(!ProductBench_Model().parameter_pending);
 
+    ProductBench_StartCandidate(false, 521U);
+    assert(strstr(last_log, "[R08 SIM] START NORMAL") != NULL);
+    acceleration.read_ms = 531U;
+    ProductBench_Run(&acceleration, false, true, 531U);
+    assert(ProductBench_Model().level == 8U);
+    ProductBench_Report();
+    assert(strstr(last_log, "REQ=00000") != NULL);
+    ProductBench_CancelCandidate();
     ProductBench_TestScenario();
     assert(strstr(last_log, "[SIM ONLY] PASS") != NULL);
     assert(ProductBench_Model().weight_index == 2U);
     ProductBench_SelectAxis(0U, -1);
-    ProductBench_Run(&acceleration, false, true, 30U);
+    acceleration.read_ms = 541U;
+    ProductBench_Run(&acceleration, false, true, 541U);
     ProductBench_Report();
     assert(strstr(last_log, "REQ=00000 AX=-X PROJ=-00123") != NULL);
 
     acceleration.quality = ACCELERATION_FAULT;
-    ProductBench_Run(&acceleration, true, true, 40U);
+    ProductBench_Run(&acceleration, true, true, 551U);
     assert(ProductBench_Model().status == LCD_UI_FAULT);
-    assert(!ProductBench_Apply(&request, 40U));
+    assert(!ProductBench_Apply(&request, 551U));
     ProductBench_Report();
     assert(strstr(last_log, "STATE=5 F=08 REQ=00000 AX=-X PROJ=------") != NULL);
 

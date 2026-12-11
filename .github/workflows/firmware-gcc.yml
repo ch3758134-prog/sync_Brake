@@ -52,6 +52,7 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -Isrc/validation -Isrc/asw/hmi -Isrc/asw/motion \
             -Isrc/asw/parameter -Isrc/bsw/service/parameter_store -Isrc/asw/input -Isrc/asw/system -Isrc/asw/brake \
             tests/product/product_bench_host_test.c src/validation/product_bench.c \
+            src/validation/candidate_bench.c src/validation/study_profile.c src/asw/brake/proportional_candidate.c \
             src/asw/motion/motion_observer.c src/asw/brake/brake_session.c \
             src/bsw/service/parameter_store/parameter_autosave.c \
             src/asw/motion/mount_calibration.c src/asw/brake/brake_curve_bench.c \

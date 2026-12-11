@@ -41,6 +41,10 @@ void ProductBench_SelectAxis(uint8_t axis, int8_t sign);
 /** @brief 独立合成制动场景单次验证，不更改真实输入、参数、状态或输出。 */
 void ProductBench_TestScenario(void);
 
+/** @brief 启动板内合成序列，使用当前档级快照。 */
+void ProductBench_StartCandidate(bool fault, uint32_t now_ms);
+void ProductBench_CancelCandidate(void);
+
 /** @brief 输出真实路径状态、RAM 参数及诊断投影；明确缺失信号。 */
 void ProductBench_Report(void);
 

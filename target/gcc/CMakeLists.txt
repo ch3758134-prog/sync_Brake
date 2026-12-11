@@ -9,8 +9,7 @@ if(BRAKESYNC_PIL)
     list(REMOVE_ITEM FIRMWARE_SOURCES "${ROOT}/src/main.c")
     list(APPEND FIRMWARE_SOURCES
         "${ROOT}/src/validation/pil_main.c"
-        "${ROOT}/src/validation/sim_link.c"
-        "${ROOT}/src/asw/brake/proportional_candidate.c")
+        "${ROOT}/src/validation/sim_link.c")
 endif()
 option(BRAKESYNC_LCD_HARDWARE_SPI "Use EVB LCD SPI2 on J18" ON)
 if(BRAKESYNC_LCD_HARDWARE_SPI)

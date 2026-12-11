@@ -17,6 +17,7 @@
 #include "parameter_store.h"
 #include "parameter_autosave.h"
 #include "validation_log.h"
+#include "candidate_bench.h"
 
 #define BENCH_PROFILE_ID UINT32_C(0x45564231)
 #define BENCH_WEIGHT_COUNT (6U)
@@ -41,6 +42,7 @@ static const ParameterStore_Backend *active_backend;
 static MountCalibration_State calibration;
 static int32_t relative_mg;
 static bool relative_valid;
+static CandidateBench_State candidate_bench;
 
 /* 模拟已擦除字，只在 RAM 操作；MCU 复位后清空。 */
 static bool RamRead(void *context, uint8_t slot, uint32_t words[PARAMETER_STORE_WORDS])
@@ -110,6 +112,7 @@ bool ProductBench_Init(void)
     calibration = (MountCalibration_State){0};
     relative_valid = false;
     status = (System_Status){0};
+    candidate_bench = (CandidateBench_State){0};
     BrakeSession_Init(&session);
     projection = (Motion_Observation){0};
     Validation_Log("[PRODUCT] BENCH; BRAKE/I/V NOT CONNECTED; POWER DISABLED\r\n");
@@ -141,6 +144,16 @@ void ProductBench_Calibrate(void)
 
 void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms)
 {
+    const CandidateBench_Status before = candidate_bench.status;
+    CandidateBench_Run(&candidate_bench, now_ms);
+
+    if (candidate_bench.status != before)
+    {
+        Validation_Log((candidate_bench.status == CANDIDATE_BENCH_DONE) ?
+                       (candidate_bench.failures == 0U ? "[R08 SIM] DONE PASS; NO POWER\r\n" :
+                        "[R08 SIM] DONE FAIL; NO POWER\r\n") : "[R08 SIM] ABORT TIMING; NO POWER\r\n");
+    }
+
     const MountCalibration_Status previous_cal = calibration.status;
     MountCalibration_Update(&calibration, acceleration, now_ms);
     relative_valid = MountCalibration_Relative(&calibration, acceleration, now_ms, &relative_mg);
@@ -352,8 +365,47 @@ static void Decimal(char *field, uint32_t value, uint8_t width)
     }
 }
 
+void ProductBench_StartCandidate(bool fault, uint32_t now_ms)
+{
+    if (storage_fault || !CandidateBench_Start(&candidate_bench, parameter, fault, now_ms))
+    {
+        Validation_Log("[R08 SIM] START DENIED; CONFIGURE WEIGHT / CHECK STATUS\r\n");
+        return;
+    }
+
+    Validation_Log(fault ? "[R08 SIM] START FAULT; SNAPSHOT; NO POWER\r\n" :
+                   "[R08 SIM] START NORMAL; SNAPSHOT; NO POWER\r\n");
+}
+
+void ProductBench_CancelCandidate(void)
+{
+    CandidateBench_Cancel(&candidate_bench);
+    Validation_Log("[R08 SIM] CANCEL COMMAND; NO POWER\r\n");
+}
+
+static void ReportCandidate(void)
+{
+    if (candidate_bench.status == CANDIDATE_BENCH_IDLE)
+    {
+        return;
+    }
+
+    char line[] = "[R08 SIM] S=0 W=0 L=00 STEP=000 REQ=00000 PEAK=00000 ON=000 FAULT=000 FAIL=0\r\n";
+    line[12] = (char)('0' + (uint8_t)candidate_bench.status);
+    line[16] = (char)('0' + candidate_bench.parameter.weight_id);
+    Decimal(&line[20], candidate_bench.parameter.level, 2U);
+    Decimal(&line[28], candidate_bench.step, 3U);
+    Decimal(&line[36], candidate_bench.control.request, 5U);
+    Decimal(&line[47], candidate_bench.peak, 5U);
+    Decimal(&line[56], candidate_bench.active_steps, 3U);
+    Decimal(&line[66], candidate_bench.fault_steps, 3U);
+    line[75] = (char)('0' + candidate_bench.failures);
+    Validation_Log(line);
+}
+
 void ProductBench_Report(void)
 {
+    ReportCandidate();
     char line[] = "[PRODUCT] W=0 L=00 STATE=0 F=00 REQ=00000 AX=+X PROJ=------ BRK/I/V=NA\r\n";
     line[12] = (char)('0' + parameter.weight_id);
     Decimal(&line[16], parameter.level, 2U);

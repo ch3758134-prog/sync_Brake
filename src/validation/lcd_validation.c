@@ -78,6 +78,7 @@ static void Help(void)
 {
     Validation_Log("a 加速度 h 首页 +/- 增减或选项 e 确认 q 返回\r\n");
     Validation_Log("AUTO SAVE; b SIM c CAL g CURVES m REPLAY x/y/z +axis X/Y/Z -axis t pattern\r\n");
+    Validation_Log("p R08 NORMAL; j R08 FAULT; P CANCEL\r\n");
 }
 
 bool LcdValidation_OnAction(LcdUi_Action action)
@@ -143,6 +144,13 @@ static bool HandleCommand(uint8_t command)
             Validation_Log(line);
             return true;
         }
+        case 'p':
+        case 'j':
+            ProductBench_StartCandidate(command == 'j', Timebase_NowMs());
+            return true;
+        case 'P':
+            ProductBench_CancelCandidate();
+            return true;
         case 'b':
             ProductBench_TestScenario();
             return true;
