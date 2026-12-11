@@ -2,7 +2,7 @@
 import pathlib
 import tempfile
 
-from lab import Endpoint, build_host, decode, frame, run
+from lab import Endpoint, build_host, decode, frame, metrics, run
 
 
 def test(host):
@@ -24,6 +24,19 @@ def test(host):
                 if name in ("fault", "voltage"):
                     assert any(r["faults"] for r in result)
                     assert all(r["request"] == 0 for r in result if r["ms"] >= 3000)
+        # Exercise all product combinations without inventing a physical pass threshold.
+        for weight in range(1, 7):
+            previous = -1
+            for level in range(1, 11):
+                result = run(endpoint, weight=weight, level=level, closed=False, duration=3)
+                peak = metrics(result)["peak_request"]
+                assert peak >= previous
+                previous = peak
+        baseline = run(endpoint, actuator=False)
+        controlled = run(endpoint)
+        assert all(r["trailer_force_n"] == 0 for r in baseline)
+        assert max(r["trailer_force_n"] for r in controlled) > 0
+        assert any(a["ax"] != b["ax"] for a, b in zip(baseline, controlled))
         # Sequence rejection and explicit reinitialization.
         decode(endpoint.exchange(frame(0, 0, 0, (0, 0, 1000), 12600, 0, 0, 14, 3, 5, 0)), 0, 0, 1)
         rejected = decode(endpoint.exchange(frame(1, 2, 10, (0, 0, 1000), 12600, 0, 0, 14, 3, 5, 0)),

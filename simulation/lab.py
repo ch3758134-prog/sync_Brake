@@ -2,6 +2,7 @@
 import argparse
 import binascii
 import csv
+import json
 import math
 import pathlib
 import struct
@@ -16,7 +17,7 @@ FIELDS = ("seq", "ms", "fx", "fy", "fz", "projection", "relative", "minimum",
           "proportional", "target", "request", "faults", "quality", "phase",
           "relative_valid", "mode", "exec_ms")
 EXTRA = ("brake", "ax", "ay", "az", "supply_mv", "output_mv", "current_ma",
-         "speed_kph", "actual_decel", "hitch_n", "trailer_force_n", "duty")
+         "speed_kph", "actual_decel", "hitch_n", "trailer_force_n", "duty", "roundtrip_ms")
 
 
 def frame(op, seq, tick, xyz, supply, voltage, current, flags, weight, level, mode):
@@ -105,7 +106,7 @@ def scenario(name, t):
 
 
 def run(endpoint, *, name="normal", mode=0, weight=3, level=5, trailer_mass=2500,
-        tow_mass=2000, speed_kph=80, duration=7, closed=True, manual_mg=300, pace=False):
+        tow_mass=2000, speed_kph=80, duration=7, closed=True, manual_mg=300, pace=False, actuator=True):
     if not (1 <= weight <= 6 and 1 <= level <= 10 and mode in (0, 1)):
         raise ValueError("Invalid parameter")
     if not (500 <= trailer_mass <= 5000 and 500 <= tow_mass <= 5000 and 0 < speed_kph <= 150
@@ -140,9 +141,11 @@ def run(endpoint, *, name="normal", mode=0, weight=3, level=5, trailer_mass=2500
         voltage = round(duty * supply)
         amps = round(current * 1000)
         sent = frame(1, seq, tick, (ax, 0, az), supply, voltage, amps, flags, weight, level, mode)
+        tx_start = time.monotonic()
         out = decode(endpoint.exchange(sent), seq, tick)
+        roundtrip_ms = (time.monotonic() - tx_start) * 1000
         # Only here is logical request mapped to synthetic duty, never on MCU output pins.
-        duty = out["request"] / 10000
+        duty = out["request"] / 10000 if actuator else 0.0
         # Assumptions: equivalent 1.5 ohm, 50ms current and 150ms force time constants,
         # 600N/A and 150ms transport lag. Not calibrated hardware.
         next_current = duty * supply / 1000 / 1.5
@@ -153,7 +156,7 @@ def run(endpoint, *, name="normal", mode=0, weight=3, level=5, trailer_mass=2500
         rows.append({**out, "brake": int(active), "ax": ax, "ay": 0, "az": az,
                      "supply_mv": supply, "output_mv": voltage, "current_ma": amps,
                      "speed_kph": speed * 3.6, "actual_decel": decel, "hitch_n": hitch,
-                     "trailer_force_n": force, "duty": duty})
+                     "trailer_force_n": force, "duty": duty, "roundtrip_ms": roundtrip_ms})
         force += (target_force - force) * (1 - math.exp(-DT / 0.15))
         speed = max(0.0, speed - decel * DT)
         if pace:
@@ -161,13 +164,51 @@ def run(endpoint, *, name="normal", mode=0, weight=3, level=5, trailer_mass=2500
     return rows
 
 
-def save(rows, path):
+def metrics(rows):
+    active = [r for r in rows if r["brake"]]
+    first = next((r["ms"] for r in active if r["request"] > 0), None)
+    return {"frames": len(rows), "peak_request": max(r["request"] for r in rows),
+            "response_ms": None if first is None else first - active[0]["ms"],
+            "peak_compression_n": max(0, max(r["hitch_n"] for r in rows)),
+            "peak_tension_n": max(0, -min(r["hitch_n"] for r in rows)),
+            "mean_abs_active_hitch_n": sum(abs(r["hitch_n"]) for r in active) / max(1, len(active)),
+            "fault_frames": sum(bool(r["faults"]) for r in rows),
+            "peak_roundtrip_ms": max(r["roundtrip_ms"] for r in rows),
+            "peak_exec_ms": max(r["exec_ms"] for r in rows)}
+
+
+def save(rows, path, settings=None):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS + EXTRA)
         writer.writeheader()
         writer.writerows(rows)
+    try:
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = "unknown"
+    metadata = {"source_checkout": revision, "target_sha": "not authenticated by protocol",
+                "protocol": 1, "step_ms": 10, "settings": settings or {}, "metrics": metrics(rows),
+                "model": "rigid-synthetic-v1", "physical_output": False}
+    path.with_suffix(".json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
+
+def suite(endpoint, destination, pace=False, weight=3, level=5):
+    destination = pathlib.Path(destination)
+    summaries = []
+    for name in ("normal", "light", "strong", "grade", "fault", "voltage", "coast"):
+        for label, mode, actuator in (("no_trailer_brake", 0, False), ("direct", 0, True),
+                                      ("relative", 1, True)):
+            settings = dict(name=name, mode=mode, actuator=actuator, weight=weight, level=level)
+            rows = run(endpoint, **settings, pace=pace)
+            save(rows, destination / f"{name}_{label}.csv", settings)
+            summaries.append({"scenario": name, "algorithm": label, **metrics(rows)})
+    with (destination / "summary.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(summaries[0]))
+        writer.writeheader()
+        writer.writerows(summaries)
+    return summaries
 
 
 def main():
@@ -185,6 +226,7 @@ def main():
     parser.add_argument("--open-loop", action="store_true")
     parser.add_argument("--manual-mg", type=int, default=300)
     parser.add_argument("--csv", default="build/simulation/result.csv")
+    parser.add_argument("--suite", metavar="DIRECTORY", help="21 closed-loop runs with no-trailer baseline")
     args = parser.parse_args()
     if args.build_host:
         build_host(args.build_host)
@@ -192,10 +234,15 @@ def main():
     if bool(args.port) == bool(args.host):
         parser.error("Specify exactly one --port or --host")
     with Endpoint(args.port, args.host) as endpoint:
-        rows = run(endpoint, name=args.scenario, mode=args.mode, weight=args.weight, level=args.level,
-                   trailer_mass=args.trailer_mass, tow_mass=args.tow_mass, closed=not args.open_loop,
-                   manual_mg=args.manual_mg, pace=bool(args.port))
-    save(rows, args.csv)
+        if args.suite:
+            summaries = suite(endpoint, args.suite, pace=bool(args.port), weight=args.weight, level=args.level)
+            print(f"SIM ONLY: {len(summaries)} runs; {args.suite}/summary.csv")
+            return
+        settings = dict(name=args.scenario, mode=args.mode, weight=args.weight, level=args.level,
+                        trailer_mass=args.trailer_mass, tow_mass=args.tow_mass, closed=not args.open_loop,
+                        manual_mg=args.manual_mg)
+        rows = run(endpoint, **settings, pace=bool(args.port))
+    save(rows, args.csv, settings)
     print(f"SIM ONLY: {len(rows)} frames, peak request={max(r['request'] for r in rows)}, "
           f"peak compression={max(r['hitch_n'] for r in rows):.0f} N; {args.csv}")
 
