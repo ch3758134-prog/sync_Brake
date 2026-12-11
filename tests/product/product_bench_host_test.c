@@ -32,21 +32,27 @@ int main(void)
     assert(strstr(last_log, "W=0 L=05 STATE=1 F=00 REQ=00000 AX=+X PROJ=+00123 BRK/I/V=NA") != NULL);
 
     LcdUi_Request request = {LCD_UI_REQUEST_WEIGHT, 2U};
-    assert(ProductBench_Apply(&request));
+    assert(ProductBench_Apply(&request, 10U));
     ProductBench_Run(&acceleration, false, true, 20U);
     model = ProductBench_Model();
     assert(model.status == LCD_UI_BENCH && model.weight_index == 2U);
     ProductBench_Report();
     assert(strstr(last_log, "W=3 L=05 STATE=2 F=00 REQ=00000") != NULL);
 
-    ProductBench_Save();
-    assert(strstr(last_log, "SAVE OK; NOT PERSISTENT") != NULL);
+    assert(ProductBench_Model().parameter_pending);
+    ProductBench_RunStorage(20U, false);
+    assert(ProductBench_Model().parameter_pending);
+    ProductBench_RunStorage(20U, true);
+    assert(strstr(last_log, "AUTO SAVE OK") != NULL);
+    assert(!ProductBench_Model().parameter_pending);
     request.type = LCD_UI_REQUEST_LEVEL;
     request.value = 8U;
-    assert(ProductBench_Apply(&request));
+    assert(ProductBench_Apply(&request, 21U));
     assert(ProductBench_Model().level == 8U);
-    ProductBench_Reload();
-    assert(ProductBench_Model().level == 5U);
+    ProductBench_RunStorage(520U, true);
+    assert(ProductBench_Model().parameter_pending);
+    ProductBench_RunStorage(521U, true);
+    assert(!ProductBench_Model().parameter_pending);
 
     ProductBench_TestScenario();
     assert(strstr(last_log, "[SIM ONLY] PASS") != NULL);
@@ -59,14 +65,13 @@ int main(void)
     acceleration.quality = ACCELERATION_FAULT;
     ProductBench_Run(&acceleration, true, true, 40U);
     assert(ProductBench_Model().status == LCD_UI_FAULT);
-    assert(!ProductBench_Apply(&request));
+    assert(!ProductBench_Apply(&request, 40U));
     ProductBench_Report();
     assert(strstr(last_log, "STATE=5 F=08 REQ=00000 AX=-X PROJ=------") != NULL);
 
     assert(ProductBench_Init());
     assert(ProductBench_Model().status == LCD_UI_UNCONFIGURED);
-    ProductBench_Reload();
-    assert(strstr(last_log, "EMPTY") != NULL);
+    assert(!ProductBench_Model().parameter_pending);
     puts("PASS: product bench integration");
     return 0;
 }

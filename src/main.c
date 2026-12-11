@@ -180,6 +180,8 @@ int main(void)
         }
 
         RecordMaximum(&lcd_max_ms, Timebase_NowMs() - lcd_start);
+        /* 仅本固件的隔离功率台架许可；禁止移植为车辆运行许可。 */
+        ProductBench_RunStorage(Timebase_NowMs(), true);
         UpdateIndicators(lcd_ready, sensor);
 
         const uint32_t log_start = Timebase_NowMs();

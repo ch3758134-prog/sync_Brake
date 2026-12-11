@@ -30,11 +30,10 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 LcdUi_Model ProductBench_Model(void);
 
 /** @brief 接受隔离功率台架的参数请求；不用于产品运行期配置许可。 */
-bool ProductBench_Apply(const LcdUi_Request *request);
+bool ProductBench_Apply(const LcdUi_Request *request, uint32_t now_ms);
 
-/** @brief 显式保存/重新加载当前后端；物理Flash仅限隔离功率台架维护。 */
-void ProductBench_Save(void);
-void ProductBench_Reload(void);
+/** @brief 自动提交维护任务；真实产品须提供独立的安全擦写许可。 */
+void ProductBench_RunStorage(uint32_t now_ms, bool maintenance_allowed);
 
 /** @brief 选择诊断投影轴；不确认实际车辆安装坐标。 */
 void ProductBench_SelectAxis(uint8_t axis, int8_t sign);

@@ -13,6 +13,7 @@
 #include "brake_curve_bench.h"
 #include "mount_calibration.h"
 #include "parameter_store.h"
+#include "parameter_autosave.h"
 #include "validation_log.h"
 
 #define BENCH_PROFILE_ID UINT32_C(0x45564231)
@@ -31,6 +32,8 @@ static uint32_t last_run_ms;
 static uint32_t slots[2][PARAMETER_STORE_WORDS];
 static bool started;
 static bool storage_fault;
+static ParameterAutosave_State autosave;
+static void LoadStorage(void);
 static bool persistent;
 static const ParameterStore_Backend *active_backend;
 static MountCalibration_State calibration;
@@ -99,6 +102,7 @@ bool ProductBench_Init(void)
     memset(slots, 0xFF, sizeof(slots));
     started = false;
     storage_fault = false;
+    ParameterAutosave_Init(&autosave);
     persistent = false;
     active_backend = &backend;
     calibration = (MountCalibration_State){0};
@@ -122,7 +126,7 @@ void ProductBench_UseStorage(const ParameterStore_Backend *storage)
     }
     else
     {
-        ProductBench_Reload();
+        LoadStorage();
     }
 }
 
@@ -184,7 +188,7 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
 LcdUi_Model ProductBench_Model(void)
 {
-    LcdUi_Model model = {parameter.level, 0U, LCD_UI_UNCONFIGURED};
+    LcdUi_Model model = {parameter.level, 0U, LCD_UI_UNCONFIGURED, autosave.pending, storage_fault};
 
     if (BrakeParameter_IsValid(&profile, &parameter))
     {
@@ -200,7 +204,7 @@ LcdUi_Model ProductBench_Model(void)
     return model;
 }
 
-bool ProductBench_Apply(const LcdUi_Request *request)
+bool ProductBench_Apply(const LcdUi_Request *request, uint32_t now_ms)
 {
     if (request == NULL)
     {
@@ -234,33 +238,56 @@ bool ProductBench_Apply(const LcdUi_Request *request)
             return false;
     }
 
-    /* 仅当前隔离功率验证允许调整；实际产品许可须另行接入。 */
-    return BrakeParameter_Apply(&profile, &parameter, &candidate,
-                                !storage_fault && ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) == 0U));
+    /* 配置许可仅限隔离功率台架；先校验候选，再调度持久化，最后更新有效 RAM。 */
+    if (storage_fault || (active_backend == NULL) || ((status.faults & ~(uint32_t)SYSTEM_FAULT_DISPLAY) != 0U) ||
+        !BrakeParameter_IsValid(&profile, &candidate))
+    {
+        return false;
+    }
+
+    if ((parameter.weight_id == candidate.weight_id) && (parameter.level == candidate.level))
+    {
+        return true;
+    }
+
+    const ParameterStore_Value value = {profile.profile_id, candidate.weight_id, candidate.level};
+    const bool immediate = request->type != LCD_UI_REQUEST_LEVEL;
+
+    if (!ParameterAutosave_Queue(&autosave, &value, now_ms, immediate))
+    {
+        return false;
+    }
+
+    parameter = candidate;
+    return true;
 }
 
-void ProductBench_Save(void)
+void ProductBench_RunStorage(uint32_t now_ms, bool maintenance_allowed)
 {
-    if (!BrakeParameter_IsValid(&profile, &parameter) || storage_fault || (active_backend == NULL))
+    if (storage_fault || !autosave.pending)
     {
-        Validation_Log("[STORE] SAVE DENIED\r\n");
         return;
     }
 
-    const ParameterStore_Value value = {profile.profile_id, parameter.weight_id, parameter.level};
-    const ParameterStore_Result result = ParameterStore_Save(active_backend, profile.profile_id, &value, true);
-    storage_fault = (result != PARAMETER_STORE_OK) && (result != PARAMETER_STORE_RECOVERED);
-    if (persistent)
+    const ParameterAutosave_Result result = ParameterAutosave_Run(&autosave, active_backend, now_ms,
+                                                                   maintenance_allowed);
+
+    if (result == PARAMETER_AUTOSAVE_SAVED)
     {
-        Validation_Log(storage_fault ? "[STORE FLASH] SAVE ERROR\r\n" : "[STORE FLASH] SAVE OK\r\n");
+        Validation_Log(persistent ? "[STORE FLASH] AUTO SAVE OK\r\n" : "[STORE RAM] AUTO SAVE OK\r\n");
     }
-    else
+    else if (result == PARAMETER_AUTOSAVE_RETRY)
     {
-        Validation_Log(storage_fault ? "[STORE RAM] SAVE ERROR\r\n" : "[STORE RAM] SAVE OK; NOT PERSISTENT\r\n");
+        Validation_Log("[STORE] AUTO SAVE RETRY\r\n");
+    }
+    else if (result == PARAMETER_AUTOSAVE_FAULT)
+    {
+        storage_fault = true;
+        Validation_Log("[STORE] AUTO SAVE ERROR\r\n");
     }
 }
 
-void ProductBench_Reload(void)
+static void LoadStorage(void)
 {
     ParameterStore_Value value;
     const ParameterStore_Result result = ParameterStore_Load(active_backend, profile.profile_id, &value);
@@ -279,6 +306,7 @@ void ProductBench_Reload(void)
         parameter = candidate;
     }
 
+    ParameterAutosave_Init(&autosave);
     storage_fault = !valid;
     if (persistent)
     {
@@ -351,6 +379,7 @@ void ProductBench_Report(void)
     }
 
     Validation_Log(cal);
+    Validation_Log(storage_fault ? "[NVM] FAULT\r\n" : autosave.pending ? "[NVM] PENDING\r\n" : "[NVM] IDLE\r\n");
     Validation_Log(line);
 }
 

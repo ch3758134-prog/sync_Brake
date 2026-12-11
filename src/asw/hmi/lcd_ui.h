@@ -41,6 +41,8 @@ typedef struct
     uint8_t level;
     uint8_t weight_index;
     LcdUi_Status status;
+    bool parameter_pending;
+    bool storage_fault;
 } LcdUi_Model;
 
 /** @brief 显示固定模型；非法数据拒绝，故障状态优先于其他页面。 */

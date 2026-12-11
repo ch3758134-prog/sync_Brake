@@ -240,7 +240,7 @@ int main(void)
         assert(ink != 0U);
     }
 
-    const LcdUi_Model model = {5U, 2U, LCD_UI_READY};
+    const LcdUi_Model model = {5U, 2U, LCD_UI_READY, false, false};
     LcdUi_Request request;
     LcdUi_Reset();
     assert(LcdUi_Render(&model));
@@ -260,11 +260,11 @@ int main(void)
     assert(request.type == LCD_UI_REQUEST_WEIGHT);
     assert(request.value == 3U);
     assert(model.weight_index == 2U);
-    const LcdUi_Model braking = {5U, 2U, LCD_UI_BRAKING};
+    const LcdUi_Model braking = {5U, 2U, LCD_UI_BRAKING, false, false};
     assert(!LcdUi_OnAction(LCD_UI_PLUS, &braking, &request));
-    const LcdUi_Model fault = {5U, 2U, LCD_UI_FAULT};
+    const LcdUi_Model fault = {5U, 2U, LCD_UI_FAULT, false, false};
     assert(!LcdUi_OnAction(LCD_UI_CONFIRM, &fault, &request));
-    const LcdUi_Model maximum = {10U, 2U, LCD_UI_READY};
+    const LcdUi_Model maximum = {10U, 2U, LCD_UI_READY, false, false};
     LcdUi_Reset();
     assert(LcdUi_OnAction(LCD_UI_PLUS, &maximum, &request));
     assert(request.type == LCD_UI_REQUEST_NONE);
@@ -276,7 +276,7 @@ int main(void)
     assert(Pixel(6U, 30U));
     assert(Pixel(121U, 30U));
     assert(!Pixel(0U, 30U));
-    const LcdUi_Model unconfigured = {5U, 2U, LCD_UI_UNCONFIGURED};
+    const LcdUi_Model unconfigured = {5U, 2U, LCD_UI_UNCONFIGURED, false, false};
     LcdUi_Reset();
     assert(LcdUi_Render(&unconfigured));
     Flush();

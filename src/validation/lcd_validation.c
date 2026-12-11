@@ -76,7 +76,7 @@ static bool Render(void)
 static void Help(void)
 {
     Validation_Log("a 加速度 h 首页 +/- 增减或选项 e 确认 q 返回\r\n");
-    Validation_Log("s FLASH save r reload b SIM c CAL g CURVES x/y/z +axis X/Y/Z -axis t pattern\r\n");
+    Validation_Log("AUTO SAVE; b SIM c CAL g CURVES x/y/z +axis X/Y/Z -axis t pattern\r\n");
 }
 
 bool LcdValidation_OnAction(LcdUi_Action action)
@@ -97,7 +97,7 @@ bool LcdValidation_OnAction(LcdUi_Action action)
         return true;
     }
 
-    if (!ProductBench_Apply(&request))
+    if (!ProductBench_Apply(&request, Timebase_NowMs()))
     {
         Validation_Log("[HMI] REQUEST DENIED\r\n");
         LcdUi_Reset();
@@ -125,13 +125,6 @@ static bool HandleCommand(uint8_t command)
             DrawPattern();
             return true;
         case 'h':
-            LcdUi_Reset();
-            return Render();
-        case 's':
-            ProductBench_Save();
-            return true;
-        case 'r':
-            ProductBench_Reload();
             LcdUi_Reset();
             return Render();
         case 'c':
@@ -376,13 +369,7 @@ static bool RunPanel(void)
 
         if (event[index] == KEY_EVENT_LONG)
         {
-            if (index == 2U)
-            {
-                ProductBench_Save();
-                return true;
-            }
-
-            return LcdValidation_OnAction(LCD_UI_BACK);
+            return (index == 1U) ? LcdValidation_OnAction(LCD_UI_BACK) : true;
         }
     }
 
@@ -397,6 +384,15 @@ bool LcdValidation_Run(const Acceleration_State *acceleration)
     {
         LcdUi_Reset();
 
+        if (!Render())
+        {
+            return false;
+        }
+    }
+
+    /* 保存状态变化只刷新当前产品页，不能清除菜单草稿或切换诊断页。 */
+    if (!pattern_mode && !acceleration_page && (next.parameter_pending != model.parameter_pending))
+    {
         if (!Render())
         {
             return false;

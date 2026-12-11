@@ -62,7 +62,7 @@ static void Home(const LcdUi_Model *model)
     Display_Text(103U, 31U, "/10", 1U, true);
     const char *label = (model->status == LCD_UI_BENCH) ? "TEST" :
                         (model->status == LCD_UI_BRAKING) ? "制动中" : "正常";
-    Display_Text(6U, 47U, label, 1U, true);
+    Display_Text(6U, 47U, model->parameter_pending ? "保存中" : label, 1U, true);
 
     /* 底部左侧预留三字状态，右侧十格为用户设定等级而非实际制动力。 */
     for (uint8_t index = 0U; index < 10U; ++index)
@@ -92,9 +92,9 @@ static void Menu(void)
     }
 }
 
-static void Fault(void)
+static void Fault(bool storage_fault)
 {
-    Display_Text(47U, 6U, "故障", 1U, true);
+    Display_Text(storage_fault ? 31U : 47U, 6U, storage_fault ? "保存故障" : "故障", 1U, true);
     Display_Line(6U, 30U, 121U, 30U, true);
     Display_Text(13U, 37U, "请停车后检查", 1U, true);
 }
@@ -110,7 +110,7 @@ bool LcdUi_Render(const LcdUi_Model *model)
 
     if (model->status == LCD_UI_FAULT)
     {
-        Fault();
+        Fault(model->storage_fault);
     }
     else if ((model->status == LCD_UI_UNCONFIGURED) && (current_page != LCD_UI_WEIGHT))
     {
@@ -161,6 +161,11 @@ bool LcdUi_Render(const LcdUi_Model *model)
         Display_Rect(confirm_default ? 65U : 6U, 44U, 57U, 18U, false, true);
         Display_Text(18U, 45U, "取消", 1U, true);
         Display_Text(77U, 45U, "确认", 1U, true);
+    }
+
+    if (model->parameter_pending && (model->status != LCD_UI_FAULT) && (current_page != LCD_UI_HOME))
+    {
+        Display_Text(108U, 6U, "...", 1U, true);
     }
 
     return true;

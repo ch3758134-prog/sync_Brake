@@ -61,6 +61,7 @@ set(FIRMWARE_SOURCES
     "${ROOT}/src/asw/motion/acceleration.c"
     "${ROOT}/src/asw/parameter/brake_parameter.c"
     "${ROOT}/src/bsw/service/parameter_store/parameter_store.c"
+    "${ROOT}/src/bsw/service/parameter_store/parameter_autosave.c"
     "${ROOT}/src/asw/input/brake_input.c"
     "${ROOT}/src/asw/motion/vehicle_motion.c"
     "${ROOT}/src/asw/motion/mount_calibration.c"
