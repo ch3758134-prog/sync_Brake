@@ -261,11 +261,14 @@ int main(void)
         const Bma510Validation_State sensor = Bma510Validation_Run();
         const Acceleration_State acceleration = Acceleration_Get(Timebase_NowMs());
 
-        ProductBench_Run(&acceleration, sensor == BMA510_VALIDATION_FAULT, lcd_ready, Timebase_NowMs());
+        const bool cycle_ran = ProductBench_Run(&acceleration, sensor == BMA510_VALIDATION_FAULT,
+                                                lcd_ready, Timebase_NowMs());
+        /* 台架：仅在业务检查刚完成时安排到期保存，与LCD工作互斥。 */
+        const bool store_due = cycle_ran && ProductBench_StorageDue(Timebase_NowMs());
         const uint32_t lcd_hw = Stamp();
         const uint32_t lcd_start = Timebase_NowMs();
 
-        if (lcd_ready && !LcdValidation_Run(&acceleration))
+        if (!store_due && lcd_ready && !LcdValidation_Run(&acceleration))
         {
             lcd_ready = false;
             DisableBacklight();
@@ -277,7 +280,7 @@ int main(void)
         const uint32_t storage_tick = Timebase_NowMs();
         const uint32_t storage_irq = Timebase_IrqNowMs();
         /* 仅本固件的隔离功率台架许可；禁止移植为车辆运行许可。 */
-        ProductBench_RunStorage(storage_tick, true);
+        ProductBench_RunStorage(storage_tick, store_due);
         const uint32_t storage_us = ElapsedUs(storage_hw, Stamp());
         RecordMaximum(&hardware.storage_us, storage_us);
         const uint32_t mono_us = (Timebase_NowMs() - storage_tick) * 1000U;

@@ -22,15 +22,19 @@ void ProductBench_Calibrate(void);
 void ProductBench_TestCurves(void);
 
 /** @brief 以真实加速度及设备健康更新候选状态，每10ms检查一次。
+ * @return true 表示本次已执行真实路径周期检查。
  * @note 未确认安装、无真实制动输入和标定曲线，真实路径不发布非零请求。
  */
-void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms);
+bool ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms);
 
 /** @brief 从统一参数及真实状态构建 HMI 快照；台架不会显示制动就绪。 */
 LcdUi_Model ProductBench_Model(void);
 
 /** @brief 接受隔离功率台架的参数请求；不用于产品运行期配置许可。 */
 bool ProductBench_Apply(const LcdUi_Request *request, uint32_t now_ms);
+
+/** @brief 到期的自动提交任务；不表示具备车辆维护许可。 */
+bool ProductBench_StorageDue(uint32_t now_ms);
 
 /** @brief 自动提交维护任务；真实产品须提供独立的安全擦写许可。 */
 void ProductBench_RunStorage(uint32_t now_ms, bool maintenance_allowed);

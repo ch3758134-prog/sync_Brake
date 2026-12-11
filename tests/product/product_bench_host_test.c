@@ -66,7 +66,9 @@ int main(void)
     acceleration.quality = ACCELERATION_VALID;
     acceleration.filtered_mg[0] = 123;
     acceleration.read_ms = 10U;
-    ProductBench_Run(&acceleration, false, true, 10U);
+    assert(ProductBench_Run(&acceleration, false, true, 10U));
+    assert(!ProductBench_Run(&acceleration, false, true, 11U));
+    assert(!ProductBench_StorageDue(11U));
     LcdUi_Model model = ProductBench_Model();
     assert(model.status == LCD_UI_UNCONFIGURED && model.level == 5U);
     ProductBench_Report();
@@ -81,6 +83,7 @@ int main(void)
     assert(strstr(last_log, "W=3 L=05 STATE=2 F=00 REQ=00000") != NULL);
 
     assert(ProductBench_Model().parameter_pending);
+    assert(ProductBench_StorageDue(20U));
     ProductBench_RunStorage(20U, false);
     assert(ProductBench_Model().parameter_pending);
     ProductBench_RunStorage(20U, true);
@@ -90,10 +93,12 @@ int main(void)
     request.value = 8U;
     assert(ProductBench_Apply(&request, 21U));
     assert(ProductBench_Model().level == 8U);
+    assert(!ProductBench_StorageDue(520U));
+    assert(ProductBench_StorageDue(521U));
     ProductBench_RunStorage(520U, true);
     assert(ProductBench_Model().parameter_pending);
     ProductBench_RunStorage(521U, true);
-    assert(!ProductBench_Model().parameter_pending);
+    assert(!ProductBench_Model().parameter_pending && !ProductBench_StorageDue(521U));
 
     ProductBench_StartCandidate(false, 521U);
     assert(strstr(last_log, "[R08 SIM] START NORMAL") != NULL);

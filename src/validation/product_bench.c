@@ -145,7 +145,7 @@ void ProductBench_Calibrate(void)
     Validation_Log("[CAL] COLLECT 2S; HOLD STILL; BENCH ONLY\r\n");
 }
 
-void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms)
+bool ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault, bool lcd_ready, uint32_t now_ms)
 {
     const CandidateBench_Status before = candidate_bench.status;
     CandidateBench_Run(&candidate_bench, now_ms);
@@ -172,7 +172,7 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
 
     if (started && (dt_ms < BRAKE_CYCLE_PERIOD_MS))
     {
-        return;
+        return false;
     }
 
     if (started)
@@ -219,6 +219,7 @@ void ProductBench_Run(const Acceleration_State *acceleration, bool sensor_fault,
     /* 诊断轴选择不代表车辆安装已确认；无真实输入、坡度参考或量产曲线。 */
     status = SystemStatus_Evaluate(&input);
     /* 实际功率接口仍未接入；此状态只供诊断。 */
+    return true;
 }
 
 LcdUi_Model ProductBench_Model(void)
@@ -295,6 +296,11 @@ bool ProductBench_Apply(const LcdUi_Request *request, uint32_t now_ms)
 
     parameter = candidate;
     return true;
+}
+
+bool ProductBench_StorageDue(uint32_t now_ms)
+{
+    return !storage_fault && autosave.pending && ((now_ms - autosave.since_ms) >= autosave.delay_ms);
 }
 
 void ProductBench_RunStorage(uint32_t now_ms, bool maintenance_allowed)
